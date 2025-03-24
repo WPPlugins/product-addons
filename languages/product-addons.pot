@@ -1,0 +1,684 @@
+# Copyright (C) 2025 WPXPO
+# This file is distributed under the GPLv3.
+msgid ""
+msgstr ""
+"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.1-beta\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/product-addons\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-03-24T10:15:56+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.8.1\n"
+"X-Domain: product-addons\n"
+
+#. Plugin Name of the plugin
+msgid "WowAddons - Product Addons for WooCommerce"
+msgstr ""
+
+#. Description of the plugin
+msgid "The ultimate WooCommerce product addons plugin to add extra product options, including, swatches, image uploads, text area, and more!"
+msgstr ""
+
+#. Author of the plugin
+msgid "WPXPO"
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://www.wpxpo.com/about"
+msgstr ""
+
+#: includes/admin/class-options.php:44
+msgid "Docs"
+msgstr ""
+
+#: includes/admin/class-options.php:45
+msgid "Tutorials"
+msgstr ""
+
+#: includes/admin/class-options.php:46
+msgid "Support"
+msgstr ""
+
+#: includes/admin/class-options.php:63
+msgid "Get Pro"
+msgstr ""
+
+#: includes/admin/class-options.php:76
+#: includes/admin/class-options.php:77
+msgid "WowAddons"
+msgstr ""
+
+#: includes/admin/class-options.php:94
+msgid "Option Lists"
+msgstr ""
+
+#: includes/admin/class-options.php:95
+msgid "Analytics"
+msgstr ""
+
+#: includes/blocks/upload.php:85
+#: assets/js/wowaddons.js:2
+msgid "Click to upload"
+msgstr ""
+
+#: includes/blocks/upload.php:88
+#: assets/js/wowaddons.js:2
+msgid "or drag and drop"
+msgstr ""
+
+#: includes/blocks/upload.php:107
+msgid "Allowed types are: "
+msgstr ""
+
+#: includes/class-post-type.php:34
+#: includes/class-post-type.php:35
+msgctxt "Option"
+msgid "Option"
+msgstr ""
+
+#: includes/class-post-type.php:36
+#: includes/class-post-type.php:38
+msgid "Option"
+msgstr ""
+
+#: includes/class-post-type.php:37
+msgid "Parent Option"
+msgstr ""
+
+#: includes/class-post-type.php:39
+msgid "View Option"
+msgstr ""
+
+#: includes/class-post-type.php:40
+#: includes/class-post-type.php:41
+#: assets/js/wowaddons.js:2
+msgid "Add New"
+msgstr ""
+
+#: includes/class-post-type.php:42
+msgid "Edit Option"
+msgstr ""
+
+#: includes/class-post-type.php:43
+msgid "Update Option"
+msgstr ""
+
+#: includes/class-post-type.php:44
+msgid "Search Option"
+msgstr ""
+
+#: includes/class-post-type.php:45
+msgid "No Option Found"
+msgstr ""
+
+#: includes/class-post-type.php:46
+msgid "Not Option found in Trash"
+msgstr ""
+
+#: includes/class-render-blocks.php:355
+msgid "Addons Price: "
+msgstr ""
+
+#: includes/order/class-cart-page.php:222
+#: assets/js/wowaddons.js:2
+msgid "Name"
+msgstr ""
+
+#: includes/order/class-cart-page.php:222
+msgid "Path"
+msgstr ""
+
+#: includes/order/class-cart-page.php:230
+msgid "Count"
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:214
+#: includes/rest_api/class-request-api.php:450
+msgid "Post not found."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:269
+msgid "Failed to create a new option."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:280
+msgid "New option added."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:293
+msgid "Failed to update the option."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:305
+msgid "Option updated."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:329
+#: includes/rest_api/class-request-api.php:389
+msgid "No IDs provided."
+msgstr ""
+
+#. translators: %1s - Post Id, %2s - Error Message
+#: includes/rest_api/class-request-api.php:351
+msgid "Failed to update post ID: %1$s. Error: %2$s"
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:366
+msgid "Items updated successfully."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:413
+msgid "Items deleted successfully."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:438
+msgid "No ID provided."
+msgstr ""
+
+#. translators: %1s - Post Id
+#: includes/rest_api/class-request-api.php:475
+msgid "Failed to duplicate post ID: %s."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:491
+msgid "Item duplicated successfully."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:522
+msgid "Imported successfully."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:686
+msgid "No ID found"
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:753
+msgid "Option Assigned Updated successfully"
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:858
+msgid "Style saved successfully."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:917
+msgid "No file found or invalid nonce."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:935
+msgid "File size exceeds the maximum allowed limit."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:940
+msgid "Invalid file extension. Allowed types are: jpg, jpeg, png, txt, pdf, csv, doc, ppt."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:945
+msgid "Invalid MIME type. Allowed types are: image/jpeg, image/png, text/plain, application/pdf."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:997
+msgid "Analytics data updated."
+msgstr ""
+
+#: includes/rest_api/class-request-api.php:1005
+msgid "Invalid Analytics data."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Allowed types are:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Uploaded product name"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Pro"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Hide Title"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Field Title"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Date Format"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Disable Days"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Disable Dates"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Time Limit (Minimum)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Time Limit (Maximum)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Width"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Height"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Field Label"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Heading Tag"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Price Position"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Minimum Quantity"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Hide Section Title"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Accordion Style"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Shortcode"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Maximum File Size"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Error Message"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "File Size Prefix Text"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Maximum Number of Files"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "File Number Prefix Text"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Allowed File Types"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Use as Paragraph"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Minimum Character"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Minimum Value"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Maximum Character"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Maximum Value"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Row"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Steps"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Default Value"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Title"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Price Type"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Regular"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Sales"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Active"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add New Option"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Create Ad-dons"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Our Plugins"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Are you sure you want to delete this option?"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "ID"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Status"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Assigned Product"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Option Applied"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Action"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "is a WooCommerce wholesale plugin with dynamicpricing, user roles,"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "is a WooCommerce builder with sales optimization, cart tools,"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "boosts WooCommerce sales with discounts, bundles, BOGO"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Install"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Plugin Details"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Unlock Customizations without Boundaries"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Effortlessly add custom product options—text fields, images, swatches, and more!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "View All"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Build end-to-end WooCommerce stores without any code!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Improve Online Store Sales and AOV with custom campaigns!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "The complete B2B Wholesale store management solution."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Join The Community"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Documentation"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Read Now"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Beginner Tutorials"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Watch Video"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Feature Requests"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Request a Feature"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Leave a review!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Love the features and functionalities of WowAddons - show your support by sharing a 5-star review."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Write a Review"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "This is Dummy Data"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Applied to (Product)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Click Rate"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add to Cart Rate"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "All"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "All Product"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Options Statistics Analytics"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Track Sales, Orders, Clicks, and Add-to-Cart Rate."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "All Analytics"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Performance Insights"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Ready to Use Product Addons Pro?"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enter Your License Key Here…"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Activate License"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Congratulations!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "You've unlocked Product Addons Pro - all you have to do is build campaigns and deploy. Product Addons will take care of the rest!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Do I need the free version of the plugin on my site?"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Yes. You can use the free version of the plugin, which includes the free features of Product Addons. However, please note that to use the pro features, you need the free version of the plugin installed on your WordPress site."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "How do I get the pro version?"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Please note that you need both WooCommerce and the free version of Product Addons installed on your WordPress site to use the pro features. You need to download the pro version of the plugin from your buyer’s dashboard, install it on your WordPress site, and activate the product license."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Where do I get my product license?"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "You can copy the product license from the client dashboard. Once you copy it, paste the license key into the Product Addons License validation page."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "How do I get help to use Product Addons Pro?"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Please go to the support link: <a href='https://www.wpxpo.com/contact/.' target='_blank'>www.wpxpo.com/contact</a>"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Product Addons is a product of WPXPO. The contact support team is ready to help you with any queries, including how to use the pro version of Product Addons."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "License Type"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Expire On"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Deactivate License"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add Option"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Image Style"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Image Display"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Label Position"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Import Lists"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Select at least item from the list"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Uploading:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Get Support"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Join Community"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "YouTube Tutorials"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Element Conditional Logic"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "this field if"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "of these rules match:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Field"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Comparison"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Value"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Color selected"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "dates selected"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Click here to select"
+msgstr ""
