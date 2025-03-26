@@ -95,9 +95,9 @@ class Options {
 		$menu_lists['analytics'] = esc_html__( 'Analytics', 'product-addons' );
 		// $menu_lists['settings']  = esc_html__( 'Settings', 'product-addons' );
 
-		// if ( is_plugin_active( 'product-addons-pro/product-addons-pro.php' ) ) {
-		// 	$menu_lists['license'] = esc_html__( 'License', 'product-addons' );
-		// }
+		if ( is_plugin_active( 'product-addons-pro/product-addons-pro.php' ) ) {
+			$menu_lists['license'] = esc_html__( 'License', 'product-addons' );
+		}
 		foreach ( $menu_lists as $key => $val ) {
 			add_submenu_page(
 				'prad-dashboard',
@@ -108,18 +108,16 @@ class Options {
 				array( __CLASS__, 'render_main' )
 			);
 		}
-		/*
-		if ( ! product_addons()->is_lc_active() ) {
-			add_submenu_page(
-				'prad-dashboard',
-				'',
-				esc_html__( 'Upgrade to Pro', 'product-addons' ),
-				'manage_options',
-				'go_prad_pro',
-				array( self::class, 'handle_external_redirects' )
-			);
-		}
-		*/
+		// if ( ! product_addons()->is_lc_active() ) {
+		// add_submenu_page(
+		// 'prad-dashboard',
+		// '',
+		// esc_html__( 'Upgrade to Pro', 'product-addons' ),
+		// 'manage_options',
+		// 'go_prad_pro',
+		// array( self::class, 'handle_external_redirects' )
+		// );
+		// }
 	}
 
 	/**

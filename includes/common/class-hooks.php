@@ -346,7 +346,7 @@ class Hooks {
 				$option_settings = json_decode( stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
 
 				if ( is_array( $option_settings ) ) {
-					if ( in_array( $option_id, $option_settings, true ) ) {
+					if ( in_array( $option_id, $option_settings, false ) ) {
 						$option_settings = array_values( array_diff( $option_settings, array( $option_id ) ) );
 					}
 				} else {
@@ -363,7 +363,7 @@ class Hooks {
 							$meta_inc = json_decode( stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
 						}
 						if ( is_array( $meta_inc ) ) {
-							if ( in_array( $option_id, $meta_inc, true ) ) {
+							if ( in_array( $option_id, $meta_inc, false ) ) {
 								$meta_inc = array_values( array_diff( $meta_inc, array( $option_id ) ) );
 							}
 						} else {
@@ -381,7 +381,7 @@ class Hooks {
 					foreach ( $assigned_data['excludes'] as $key => $exclude ) {
 						$meta_exc = json_decode( stripslashes( get_term_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
 						if ( is_array( $meta_exc ) ) {
-							if ( in_array( $option_id, $meta_exc, true ) ) {
+							if ( in_array( $option_id, $meta_exc, false ) ) {
 								$meta_exc = array_values( array_diff( $meta_exc, array( $option_id ) ) );
 							}
 						} else {

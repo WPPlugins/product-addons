@@ -35,6 +35,7 @@ class PRAD_Initialization {
 		require_once PRAD_PATH . 'includes/class-post-type.php';
 		require_once PRAD_PATH . 'includes/admin/class-options.php';
 		require_once PRAD_PATH . 'includes/admin/class-notice.php';
+		require_once PRAD_PATH . 'includes/admin/product/class-product-edit.php';
 		require_once PRAD_PATH . 'includes/rest_api/class-request-api.php';
 		require_once PRAD_PATH . 'includes/class-render-blocks.php';
 		require_once PRAD_PATH . 'includes/order/class-cart-page.php';
@@ -43,6 +44,7 @@ class PRAD_Initialization {
 		require_once PRAD_PATH . 'includes/class-prad-analytics.php';
 		new \PRAD\Options();
 		new \PRAD\Notice();
+		new \PRAD\Product_Edit();
 		new \PRAD\PostType();
 		new \PRAD\RequestAPI();
 		new \PRAD\Render_Blocks();
@@ -76,23 +78,30 @@ class PRAD_Initialization {
 					'prad-editor-script',
 					'prad_backend',
 					array(
-						'url'            => PRAD_URL,
-						'db_url'         => admin_url( 'admin.php?page=prad-dashboard#' ),
-						'ajax'           => admin_url( 'admin-ajax.php' ),
-						'version'        => PRAD_VER,
-						'isActive'       => product_addons()->is_lc_active(),
-						'license'        => get_option( 'edd_prad_license_key' ),
-						'nonce'          => wp_create_nonce( 'prad-nonce' ),
-						'decimal_sep'    => get_option( 'woocommerce_price_decimal_sep', '.' ),
-						'num_decimals'   => get_option( 'woocommerce_price_num_decimals', '2' ),
-						'currency_pos'   => get_option( 'woocommerce_currency_pos', 'left' ),
-						'currencySymbol' => function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$',
-						'products'       => array(
+						'url'             => PRAD_URL,
+						'db_url'          => admin_url( 'admin.php?page=prad-dashboard#' ),
+						'ajax'            => admin_url( 'admin-ajax.php' ),
+						'version'         => PRAD_VER,
+						'isActive'        => product_addons()->is_lc_active(),
+						'license'         => get_option( 'edd_prad_license_key' ),
+						'nonce'           => wp_create_nonce( 'prad-nonce' ),
+						'decimal_sep'     => get_option( 'woocommerce_price_decimal_sep', '.' ),
+						'num_decimals'    => get_option( 'woocommerce_price_num_decimals', '2' ),
+						'currency_pos'    => get_option( 'woocommerce_currency_pos', 'left' ),
+						'currencySymbol'  => function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$',
+						'products'        => array(
 							'post_x'      => file_exists( WP_PLUGIN_DIR . '/ultimate-post/ultimate-post.php' ),
 							'wow_store'   => file_exists( WP_PLUGIN_DIR . '/product-blocks/product-blocks.php' ),
 							'wow_optin'   => file_exists( WP_PLUGIN_DIR . '/optin/optin.php' ),
 							'wow_revenue' => file_exists( WP_PLUGIN_DIR . '/revenue/revenue.php' ),
 							'wholesale_x' => file_exists( WP_PLUGIN_DIR . '/wholesalex/wholesalex.php' ),
+						),
+						'products_active' => array(
+							'post_x'      => is_plugin_active( 'ultimate-post/ultimate-post.php' ),
+							'wow_store'   => is_plugin_active( 'product-blocks/product-blocks.php' ),
+							'wow_optin'   => is_plugin_active( 'optin/optin.php' ),
+							'wow_revenue' => is_plugin_active( 'revenue/revenue.php' ),
+							'wholesale_x' => is_plugin_active( 'wholesalex/wholesalex.php' ),
 						),
 					)
 				);

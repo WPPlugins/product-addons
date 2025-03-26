@@ -5,6 +5,7 @@
  * @package PRAD
  * @since 1.0.0
  */
+
 namespace PRAD;
 
 defined( 'ABSPATH' ) || exit;
@@ -13,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
  * Render_Blocks class.
  */
 class Render_Blocks {
+
 
 	/**
 	 * Setup class.
@@ -63,60 +65,65 @@ class Render_Blocks {
 				$hide           = $this->get_property( $single_option, 'hide', false );
 
 				?>
-					<div 
-						class="prad-parent prad-section-block prad-section-wrapper"
-						data-btype="section"
-						data-bid="<?php echo esc_attr( $this->get_property( $single_option, 'blockid' ) ); // phpcs:ignore ?>"
-						data-sectionid="<?php echo esc_attr( $this->get_property( $single_option, 'sectionid' ) ); // phpcs:ignore ?>"
-						data-label="<?php echo esc_attr( $this->get_property( $single_option, 'label' ) ); // phpcs:ignore ?>"
-						data-enlogic="<?php echo esc_attr( $this->get_property( $single_option, 'en_logic' ) ? 'yes' : 'no' ); ?>"
-						data-fieldconditions="<?php echo esc_attr( wp_json_encode( $this->get_property( $single_option, 'fieldConditions' ) ) ); // phpcs:ignore ?>"
-					>
-						<div class="prad-section-header prad-accordion-header prad-cursor-<?php echo esc_attr( $show_accordion ? 'pointer' : 'default' ); ?> prad-section-head-<?php echo esc_attr( ( $show_accordion || ! $hide ) ? 'active' : 'inactive' ); ?>">
+				<div
+					class="prad-parent prad-section-block prad-section-wrapper"
+					data-btype="section"
+					data-bid="<?php echo esc_attr($this->get_property($single_option, 'blockid')); // phpcs:ignore 
+					?>
+								"
+					data-sectionid="<?php echo esc_attr($this->get_property($single_option, 'sectionid')); // phpcs:ignore 
+					?>
+									"
+					data-label="<?php echo esc_attr($this->get_property($single_option, 'label')); // phpcs:ignore 
+					?>
+								"
+					data-enlogic="<?php echo esc_attr( $this->get_property( $single_option, 'en_logic' ) ? 'yes' : 'no' ); ?>"
+					data-fieldconditions="<?php echo esc_attr(wp_json_encode($this->get_property($single_option, 'fieldConditions'))); // phpcs:ignore 
+					?>
+											">
+					<div class="prad-section-header prad-accordion-header prad-cursor-<?php echo esc_attr( $show_accordion ? 'pointer' : 'default' ); ?> prad-section-head-<?php echo esc_attr( ( $show_accordion || ! $hide ) ? 'active' : 'inactive' ); ?>">
 						<?php if ( ! $hide ) : ?>
-								<div class="prad-relative prad-w-fit">
-									<div class="prad-block-title">
+							<div class="prad-relative prad-w-fit">
+								<div class="prad-block-title">
 									<?php
-										$section_label = $this->get_property( $single_option, 'label' );
-										echo wp_kses( $section_label, $prad_allowed_html_tags );
+									$section_label = $this->get_property( $single_option, 'label' );
+									echo wp_kses( $section_label, $prad_allowed_html_tags );
 									?>
-									</div>
 								</div>
-							<?php endif; ?>
-								<?php if ( $hide && $show_accordion ) : ?>
-								<div class="">
-								</div>
-							<?php endif; ?>
-								<?php if ( $show_accordion ) : ?>
-								<div class="prad-section-accordion">
-									<div
-										data-active="active"
-										class="prad-accordion-icon prad-inactive">
-											<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" fill="none">
-												<path
-													stroke="currentColor"
-													stroke-linecap="round"
-													stroke-linejoin="round"
-													stroke-width="1.5"
-													d="m1 1 6 6 6-6"
-												/>
-											</svg>
-									</div>
-								</div>
-							<?php endif; ?> 
-						</div>
-						<div
-							class="prad-section-body <?php echo esc_attr( ( $show_accordion ) ? 'prad-section-accordian' : '' ); ?> <?php echo esc_attr( ( $show_accordion || ! $hide ) ? 'prad-block-border-top' : '' ); ?> prad-active"
-							style="max-height: 100%"
-						>
-							<div class="prad-section-container">
-									<?php
-									echo wp_kses( $this->build_prad_blocks( $this->get_property( $single_option, 'innerBlocks' ), $productid, '' ), $prad_allowed_html_tags );
-									?>
 							</div>
+						<?php endif; ?>
+						<?php if ( $hide && $show_accordion ) : ?>
+							<div class="">
+							</div>
+						<?php endif; ?>
+						<?php if ( $show_accordion ) : ?>
+							<div class="prad-section-accordion">
+								<div
+									data-active="active"
+									class="prad-accordion-icon prad-inactive">
+									<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" fill="none">
+										<path
+											stroke="currentColor"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											stroke-width="1.5"
+											d="m1 1 6 6 6-6" />
+									</svg>
+								</div>
+							</div>
+						<?php endif; ?>
+					</div>
+					<div
+						class="prad-section-body <?php echo esc_attr( ( $show_accordion ) ? 'prad-section-accordian' : '' ); ?> <?php echo esc_attr( ( $show_accordion || ! $hide ) ? 'prad-block-border-top' : '' ); ?> prad-active"
+						style="max-height: 100%">
+						<div class="prad-section-container">
+							<?php
+							echo wp_kses( $this->build_prad_blocks( $this->get_property( $single_option, 'innerBlocks' ), $productid, '' ), $prad_allowed_html_tags );
+							?>
 						</div>
 					</div>
-									<?php
+				</div>
+				<?php
 			} elseif ( file_exists( $file_path ) ) {
 				$def_args = array(
 					'productid'              => $productid,
@@ -196,12 +203,14 @@ class Render_Blocks {
 						);
 						break;
 					case 'date':
+					case 'time':
 						$args = array(
 							'format'        => $this->get_property( $single_option, 'dateFormat', '' ),
 							'disable_dates' => wp_json_encode( $this->get_property( $single_option, 'disableDates', '[]' ) ),
 							'disable_days'  => wp_json_encode( $this->get_property( $single_option, 'disableDays', '[]' ) ),
 							'max_date'      => $this->get_property( $single_option, 'maxDate', '' ),
 							'min_date'      => $this->get_property( $single_option, 'minDate', '' ),
+							'pricePosition' => $this->get_property( $single_option, 'pricePosition', 'with_title' ),
 						);
 						break;
 					case 'range':
@@ -277,7 +286,7 @@ class Render_Blocks {
 					$args,
 					$def_args,
 				);
-				extract( $args ); // phpcs:ignore
+				extract($args); // phpcs:ignore
 				include $file_path;
 			}
 			$output .= ob_get_clean();
@@ -323,7 +332,8 @@ class Render_Blocks {
 		$published_ids = array();
 		if ( is_array( $option_ids ) && ! empty( $option_ids ) ) {
 			foreach ( $option_ids as $k => $opt_id ) {
-				if ( get_post_status( $opt_id ) === 'publish' ) {
+				$status = get_post_status( $opt_id );
+				if ( 'publish' === $status ) {
 					$content = get_post_meta( $opt_id, 'prad_addons_blocks', true );
 					$content = wp_json_encode( $content );
 					$content = json_decode( $content );
@@ -332,6 +342,9 @@ class Render_Blocks {
 						$option_data[ $opt_id ] = $content;
 						$published_ids[]        = $opt_id;
 					}
+				}
+				if ( ! $status ) {
+					do_action( 'prad_delete_option_product_meta', $opt_id );
 				}
 			}
 		}
@@ -405,8 +418,8 @@ class Render_Blocks {
 				) {
 					return $field->_options ?? null;
 				}
-				if ( isset( $field->innerBlocks ) ) { // phpcs:ignore
-					$result = $this->get_options_by_blockid( $field->innerBlocks, $blockid ); // phpcs:ignore
+				if (isset($field->innerBlocks)) { // phpcs:ignore
+					$result = $this->get_options_by_blockid($field->innerBlocks, $blockid); // phpcs:ignore
 					if ( null !== $result ) {
 						return $result;
 					}

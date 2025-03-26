@@ -702,7 +702,7 @@ class RequestAPI {
 					$meta_inc = json_decode( stripslashes( get_post_meta( $include, 'prad_product_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( ! in_array( $option_id, $meta_inc, true ) ) {
+					if ( ! in_array( $option_id, $meta_inc, false ) ) {
 						$meta_inc[] = $option_id;
 					}
 					update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
@@ -714,7 +714,7 @@ class RequestAPI {
 					$meta_inc = json_decode( stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( ! in_array( $option_id, $meta_inc, true ) ) {
+					if ( ! in_array( $option_id, $meta_inc, false ) ) {
 						$meta_inc[] = $option_id;
 					}
 					update_term_meta( $include, 'prad_term_assigned_meta_inc', wp_json_encode( $meta_inc ) );
@@ -724,7 +724,7 @@ class RequestAPI {
 			$option_settings = json_decode( stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
 			$option_settings = is_array( $option_settings ) ? $option_settings : array();
 
-			if ( ! in_array( $option_id, $option_settings, true ) ) {
+			if ( ! in_array( $option_id, $option_settings, false ) ) {
 				$option_settings[] = $option_id;
 			}
 			update_option( 'prad_option_assign_all', wp_json_encode( $option_settings ) );
@@ -736,7 +736,7 @@ class RequestAPI {
 				$meta_exc = json_decode( stripslashes( get_post_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
 				$meta_exc = is_array( $meta_exc ) ? $meta_exc : array();
 
-				if ( ! in_array( $option_id, $meta_exc, true ) ) {
+				if ( ! in_array( $option_id, $meta_exc, false ) ) {
 					$meta_exc[] = $option_id;
 				}
 				update_post_meta( $exclude, 'prad_product_assigned_meta_exc', wp_json_encode( $meta_exc ) );
@@ -772,7 +772,7 @@ class RequestAPI {
 			$option_settings = json_decode( stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
 			$option_settings = is_array( $option_settings ) ? $option_settings : array();
 
-			if ( in_array( $option_id, $option_settings, true ) ) {
+			if ( in_array( $option_id, $option_settings, false ) ) {
 				$option_settings = array_diff( $option_settings, array( $option_id ) );
 			}
 			update_option( 'prad_option_assign_all', wp_json_encode( $option_settings ) );
@@ -782,7 +782,7 @@ class RequestAPI {
 					$meta_inc = json_decode( stripslashes( get_post_meta( $include, 'prad_product_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( in_array( $option_id, $meta_inc, true ) ) {
+					if ( in_array( $option_id, $meta_inc, false ) ) {
 						$meta_inc = array_diff( $meta_inc, array( $option_id ) );
 					}
 					update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
@@ -794,7 +794,7 @@ class RequestAPI {
 					$meta_inc = json_decode( stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( in_array( $option_id, $meta_inc, true ) ) {
+					if ( in_array( $option_id, $meta_inc, false ) ) {
 						$meta_inc = array_diff( $meta_inc, array( $option_id ) );
 					}
 					update_term_meta( $include, 'prad_term_assigned_meta_inc', wp_json_encode( $meta_inc ) );
@@ -806,7 +806,7 @@ class RequestAPI {
 				$meta_exc = json_decode( stripslashes( get_post_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
 				$meta_exc = is_array( $meta_exc ) ? $meta_exc : array();
 
-				if ( in_array( $option_id, $meta_exc, true ) ) {
+				if ( in_array( $option_id, $meta_exc, false ) ) {
 					$meta_exc = array_diff( $meta_exc, array( $option_id ) );
 				}
 				update_post_meta( $exclude, 'prad_product_assigned_meta_exc', wp_json_encode( $meta_exc ) );

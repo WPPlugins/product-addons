@@ -94,7 +94,7 @@ if (2 == $columns) {
 							placeholder="1"
 							min="<?php echo esc_attr($min ? $min : 0); ?>"
 							max="<?php echo esc_attr($max ? $max : 0); ?>"
-							class="prad-block-input switcher-count"
+							class="prad-block-input prad-quantity-input switcher-count"
 							data-counter="<?php echo esc_attr($blockid . $index); ?>-switcher-count" />
 					<?php endif ?>
 				</div>

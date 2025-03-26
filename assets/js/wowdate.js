@@ -293,10 +293,10 @@
 					$picker.show();
 				}
 
-				$picker.css( {
-					top: topPosition,
-					left: rect.left,
-				} );
+				// $picker.css( {
+				// 	top: topPosition,
+				// 	left: rect.left,
+				// } );
 			} );
 
 			$picker.find( '.prad-custom-prev-month' ).on( 'click', () => {
@@ -420,10 +420,10 @@
 					$picker.show();
 				}
 
-				$picker.css( {
-					top: topPosition,
-					left: rect.left,
-				} );
+				// $picker.css( {
+				// 	top: topPosition,
+				// 	left: rect.left,
+				// } );
 			} );
 
 			$( document ).on( 'click', ( e ) => {

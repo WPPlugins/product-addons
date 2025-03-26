@@ -4,7 +4,7 @@ Tags: Product Addons, WooCommerce Product Addons, WooCommerce Product Options, E
 Requires at least: 5.0    
 Tested up to: 6.7
 Requires PHP: 5.6
-Stable tag: 1.0.1-beta
+Stable tag: 1.0.2-beta
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -46,7 +46,7 @@ WowAddons comes with various components for adding custom fields and extra produ
 
 ## Next Gen Builder
 
-WowRevenue has the most simplified and efficient builder, allowing you to add extra product options effortlessly. Drag and drop your desired components and customize them as per your requirements.
+WowAddons has the most simplified and efficient builder, allowing you to add extra product options effortlessly. Drag and drop your desired components and customize them as per your requirements.
 
 ## Color/Image Swatches
 
@@ -76,9 +76,9 @@ With the product assigning option, you can instantly add product options to spec
 WowAddons is not just for creating product personalization experiences with additional fields. You can also use it to increase the average order value of your WooCommerce store. How?
 Explore the following upselling and cross-selling examples that can be achieved with WowAddons.
 
-** Upselling: ** You can encourage shoppers to get a high-end product variation with beautiful color or image swatches. And, you can charge extra to increase the order value.
+**Upselling:** You can encourage shoppers to get a high-end product variation with beautiful color or image swatches. And, you can charge extra to increase the order value.
 
-** Cross-selling: ** Suppose you sell birthday cakes online. You can effortlessly cross-sell sparking candles at an extra charge and get better order value every Time.
+**Cross-selling:** Suppose you sell birthday cakes online. You can effortlessly cross-sell sparking candles at an extra charge and get better order value every Time.
 
 
 ## More Wow Plugins by WPXPO!
@@ -175,6 +175,9 @@ Yes, you can assign extra options to specific products or products from specific
 
 
 == Changelog ==
+= 1.0.2-beta – 26 March 2025 =
+* Update: Option Builder drag and drop functionality
+
 = 1.0.1-beta – 24 March 2025 =
 * Update: Beta Version
 

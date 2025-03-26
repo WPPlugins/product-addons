@@ -57,8 +57,7 @@ if ( empty( $allowed_file_types ) || ! is_array( $allowed_file_types ) ) {
 			<?php echo wp_kses( $price_obj['html'], $prad_allowed_html_tags ); ?>
 		</div>
 	</div>
-	<div class="prad-upload-wrapper">
-		<label for="prad_block_upload_<?php echo esc_attr( $blockid ); ?>" class=" prad-drop-zone prad-upload-container">
+	<label for="prad_block_upload_<?php echo esc_attr( $blockid ); ?>" class=" prad-drop-zone prad-upload-container">
 			<div class="prad-lh-0 prad-mb-8">
 				<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="none">
 					<path
@@ -112,5 +111,4 @@ if ( empty( $allowed_file_types ) || ! is_array( $allowed_file_types ) ) {
 		<div class="prad-upload-result">
 
 		</div>
-	</div>
 </div>

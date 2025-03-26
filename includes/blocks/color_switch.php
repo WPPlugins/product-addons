@@ -91,7 +91,7 @@ $input_type = $multiple ? 'checkbox' : 'radio';
 							min="<?php echo esc_attr($min ? $min : 0); ?>"
 							max="<?php echo esc_attr($max ? $max : 0); ?>"
 							value="<?php echo esc_attr($item->quantity); ?>"
-							class="prad-block-input switcher-count"
+							class="prad-block-input prad-quantity-input switcher-count"
 							data-counter="<?php echo esc_attr($blockid . $index); ?>-switcher-count" />
 					<?php endif ?>
 				</div>
