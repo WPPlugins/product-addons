@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 ( function ( $ ) {
 	'use strict';
 	/*	Initialize data  */
@@ -89,14 +90,13 @@
 
 		return this.each( function () {
 			const $input = $( this );
-			const currentDate = new Date();
 			let defDate = new Date();
 
 			if ( settings.defValue ) {
 				defDate = new Date( settings.defValue );
 			}
-
-			let selectedDate = currentDate;
+			let currentDate = new Date( defDate );
+			let selectedDate = new Date( currentDate );
 
 			// Create picker HTML structure
 			// <span class="prad-custom-current-month"></span>
@@ -104,15 +104,47 @@
 				class: 'prad-custom-date-picker',
 			} ).html( `
             <div class="prad-custom-calendar-header">
-              <button class="prad-custom-prev-month">&lt;</button>
-			  <select class="prad-custom-month-dropdown prad-scrollbar">
+              <button class="prad-custom-prev-month">
+			  	<svg
+					xmlns="http://www.w3.org/2000/svg"
+					width="6"
+					height="12"
+					fill="none"
+					viewBox="0 0 9 14"
+				>
+					<path
+						stroke="#0B0E04"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="1.5"
+						d="m7.5 13-6-6 6-6"
+					/>
+				</svg>
+			</button>
+			  <select class="prad-select prad-custom-month-dropdown prad-scrollbar">
 			  </select>
-			  <select class="prad-custom-year-dropdown prad-scrollbar">
+			  <select class="prad-select prad-custom-year-dropdown prad-scrollbar">
 			  </select>
-              <button class="prad-custom-next-month">&gt;</button>
+              <button class="prad-custom-next-month">
+			  	<svg
+					xmlns="http://www.w3.org/2000/svg"
+					width="6"
+					height="12"
+					fill="none"
+					viewBox="0 0 9 14"
+				>
+					<path
+						stroke="currentColor"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="1.5"
+						d="m1.5 13 6-6-6-6"
+					/>
+				</svg>
+			</button>
             </div>
             <div class="prad-custom-calendar-body">
-              <div class="prad-custom-weekdays">
+              <div class="prad-custom-date-container prad-custom-weekdays">
                 <span>Sun</span>
                 <span>Mon</span>
                 <span>Tue</span>
@@ -121,7 +153,7 @@
                 <span>Fri</span>
                 <span>Sat</span>
               </div>
-              <div class="prad-custom-days"></div>
+              <div class="prad-custom-date-container prad-custom-days"></div>
             </div>
           ` );
 
@@ -194,9 +226,9 @@
 					const date = new Date( year, month, day );
 					const isDisabled = isDateDisabled( date );
 					const isSelected =
-						defDate.getFullYear() === date.getFullYear() &&
-						defDate.getDate() === date.getDate() &&
-						defDate.getMonth() === date.getMonth();
+						selectedDate.getFullYear() === date.getFullYear() &&
+						selectedDate.getDate() === date.getDate() &&
+						selectedDate.getMonth() === date.getMonth();
 
 					const $dayElement = $( '<div>', {
 						class: `prad-custom-day${
@@ -291,6 +323,7 @@
 				} else {
 					$( '.prad-custom-date-picker' ).hide(); // Hide other open pickers
 					$picker.show();
+					currentDate = new Date( selectedDate );
 				}
 
 				// $picker.css( {
@@ -299,15 +332,21 @@
 				// } );
 			} );
 
-			$picker.find( '.prad-custom-prev-month' ).on( 'click', () => {
-				currentDate.setMonth( currentDate.getMonth() - 1 );
-				renderCalendar();
-			} );
+			$picker
+				.find( '.prad-custom-prev-month' )
+				.on( 'click', ( event ) => {
+					event.preventDefault(); // Prevent default action of the button
+					currentDate.setMonth( currentDate.getMonth() - 1 );
+					renderCalendar();
+				} );
 
-			$picker.find( '.prad-custom-next-month' ).on( 'click', () => {
-				currentDate.setMonth( currentDate.getMonth() + 1 );
-				renderCalendar();
-			} );
+			$picker
+				.find( '.prad-custom-next-month' )
+				.on( 'click', ( event ) => {
+					event.preventDefault(); // Prevent default action of the button
+					currentDate.setMonth( currentDate.getMonth() + 1 );
+					renderCalendar();
+				} );
 
 			$picker
 				.find( '.prad-custom-month-dropdown' )
@@ -346,49 +385,258 @@
 
 	$.fn.timePicker = function () {
 		return this.each( function () {
+			const parseTimeString = ( str ) => {
+				if ( ! str ) {
+					return null;
+				}
+				const match = str.match( /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i );
+				if ( ! match ) {
+					return null;
+				}
+				let [ _, hour, minute, ampm ] = match;
+				hour = parseInt( hour );
+				minute = parseInt( minute );
+				if ( ampm.toUpperCase() === 'PM' && hour !== 12 ) {
+					hour += 12;
+				}
+				if ( ampm.toUpperCase() === 'AM' && hour === 12 ) {
+					hour = 0;
+				}
+				return hour * 60 + minute;
+			};
+
+			const updateDropdownStates = ( $parentPicker ) => {
+				const min = parseTimeString(
+					$input.attr( 'data-min-time' )?.trim()
+				);
+				const max = parseTimeString(
+					$input.attr( 'data-max-time' )?.trim()
+				);
+
+				// AM/PM dropdown
+				[ 'AM', 'PM' ].forEach( ( ampm ) => {
+					let valid = false;
+					for ( let h = 1; h <= 12; h++ ) {
+						for ( let m = 0; m < 60; m++ ) {
+							const time =
+								( ampm === 'PM' && h !== 12
+									? h + 12
+									: ampm === 'AM' && h === 12
+									? 0
+									: h ) *
+									60 +
+								m;
+							if (
+								min === null ||
+								max === null ||
+								( min <= max
+									? time >= min && time <= max
+									: time >= min || time <= max )
+							) {
+								// if (
+								// 	( min === null || time >= min ) &&
+								// 	( max === null || time <= max )
+								// ) {
+								valid = true;
+								break;
+							}
+						}
+					}
+					$parentPicker
+						.find(
+							`#prad-custom-ampmPicker .prad-custom-option:contains("${ ampm }")`
+						)
+						.toggleClass( 'prad-custom-disabled', ! valid );
+				} );
+
+				// Hour dropdown
+				const ampm = $parentPicker
+					.find( '#prad-custom-ampmPicker .prad-custom-selected' )
+					.text();
+				for ( let h = 1; h <= 12; h++ ) {
+					let valid = false;
+					for ( let m = 0; m < 60; m++ ) {
+						const time =
+							( ampm === 'PM' && h !== 12
+								? h + 12
+								: ampm === 'AM' && h === 12
+								? 0
+								: h ) *
+								60 +
+							m;
+						if (
+							min === null ||
+							max === null ||
+							( min <= max
+								? time >= min && time <= max
+								: time >= min || time <= max )
+						) {
+							// if (
+							// 	( min === null || time >= min ) &&
+							// 	( max === null || time <= max )
+							// ) {
+							valid = true;
+							break;
+						}
+					}
+					$parentPicker
+						.find(
+							`#prad-custom-hourPicker .prad-custom-option:contains("${ h }")`
+						)
+						.toggleClass( 'prad-custom-disabled', ! valid );
+				}
+
+				// Minute dropdown
+				const hour = parseInt(
+					$parentPicker
+						.find( '#prad-custom-hourPicker .prad-custom-selected' )
+						.text()
+				);
+				for ( let m = 0; m < 60; m++ ) {
+					const time =
+						( ampm === 'PM' && hour !== 12
+							? hour + 12
+							: ampm === 'AM' && hour === 12
+							? 0
+							: hour ) *
+							60 +
+						m;
+					const valid =
+						min === null ||
+						max === null ||
+						( min <= max
+							? time >= min && time <= max
+							: time >= min || time <= max );
+					// const valid =
+					// 	( min === null || time >= min ) &&
+					// 	( max === null || time <= max );
+					$parentPicker
+						.find(
+							`#prad-custom-minutePicker .prad-custom-option:contains("${ m
+								.toString()
+								.padStart( 2, '0' ) }")`
+						)
+						.toggleClass( 'prad-custom-disabled', ! valid );
+				}
+			};
+			const initDropdown = ( selector ) => {
+				$( selector ).on( 'click', function () {
+					const $this = $( this );
+					$this.toggleClass( 'prad-custom-active' );
+					$( '.prad-custom-dropdown' )
+						.not( $this )
+						.removeClass( 'prad-custom-active' )
+						.find( '.prad-custom-options' )
+						.hide();
+					$this.find( '.prad-custom-options' ).toggle();
+				} );
+
+				$( selector ).on(
+					'click',
+					'.prad-custom-option:not(.prad-custom-disabled)',
+					function ( e ) {
+						e.stopPropagation();
+						const text = $( this ).text();
+						$( this )
+							.closest( '.prad-custom-dropdown' )
+							.find( '.prad-custom-selected' )
+							.text( text )
+							.trigger( 'change' );
+						$( this )
+							.closest( '.prad-custom-dropdown' )
+							.find( '.prad-custom-options' )
+							.hide();
+						updateDropdownStates(
+							$( this ).closest( '.prad-custom-time-picker' )
+						);
+					}
+				);
+			};
+
 			const $input = $( this );
+			const defTime = $input.attr( 'data-deftime' ) || '';
+			const [ _time, _ampm ] = defTime.split( ' ' );
+			const [ _hours, _minutes ] = _time.split( ':' );
 
 			const $picker = $( '<div>', {
 				class: 'prad-custom-time-field-picker',
 			} ).html( `
-            <div class="prad-custom-time-picker">
-              <select class="prad-hour-select prad-scrollbar"></select>
-              :
-              <select class="prad-minute-select prad-scrollbar"></select>
-            </div>
-          ` );
+				<div class="prad-custom-time-picker">
+					<div class="prad-custom-dropdown" id="prad-custom-hourPicker">
+						<div class="prad-custom-selected">${ _hours || 'HH' }</div>
+						<div class="prad-custom-options prad-scrollbar"></div>
+						<div class="prad-custom-selected-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m1 1 6 6 6-6"></path></svg></div>
+					</div>
+					<div class="prad-custom-dropdown" id="prad-custom-minutePicker">
+						<div class="prad-custom-selected">${ _minutes || 'MM' }</div>
+						<div class="prad-custom-selected-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m1 1 6 6 6-6"></path></svg></div>
+						<div class="prad-custom-options prad-scrollbar"></div>
+					</div>
+					<div class="prad-custom-dropdown" id="prad-custom-ampmPicker">
+						<div class="prad-custom-selected">${ _ampm || 'AM' }</div>
+						<div class="prad-custom-selected-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m1 1 6 6 6-6"></path></svg></div>
+						<div class="prad-custom-options prad-scrollbar"></div>
+					</div>
+				</div>
+			` );
 
 			$input.after( $picker );
 			$input.attr( 'readonly', true );
 
 			// Initialize time selects
-			const $hourSelect = $picker.find( '.prad-hour-select' );
-			const $minuteSelect = $picker.find( '.prad-minute-select' );
+			const $hourSelect = $picker.find( '#prad-custom-hourPicker' );
+			const $minuteSelect = $picker.find( '#prad-custom-minutePicker' );
+			const $ampmSelect = $picker.find( '#prad-custom-ampmPicker' );
 
-			for ( let i = 0; i < 24; i++ ) {
-				$hourSelect.append(
-					`<option value="${ i.toString().padStart( 2, '0' ) }">${ i
-						.toString()
-						.padStart( 2, '0' ) }</option>`
+			const hoursOptions = $hourSelect.find( '.prad-custom-options' );
+			hoursOptions.empty();
+			Array.from( { length: 12 }, ( _, i ) => i + 1 ).forEach(
+				( val ) => {
+					const display = val.toString().padStart( 2, '0' );
+					hoursOptions.append(
+						`<div class="prad-custom-option">${ display }</div>`
+					);
+				}
+			);
+
+			// Minute options
+			const minutesOptions = $minuteSelect.find( '.prad-custom-options' );
+			minutesOptions.empty();
+			Array.from( { length: 60 }, ( _, i ) => i ).forEach( ( val ) => {
+				const display = val.toString().padStart( 2, '0' );
+				minutesOptions.append(
+					`<div class="prad-custom-option">${ display }</div>`
 				);
-			}
+			} );
 
-			for ( let i = 0; i < 60; i++ ) {
-				$minuteSelect.append(
-					`<option value="${ i.toString().padStart( 2, '0' ) }">${ i
-						.toString()
-						.padStart( 2, '0' ) }</option>`
+			// AM PM options
+			const ampmOptions = $ampmSelect.find( '.prad-custom-options' );
+			ampmOptions.empty();
+			[ 'AM', 'PM' ].forEach( ( val ) => {
+				const display = val.toString().padStart( 2, '0' );
+				ampmOptions.append(
+					`<div class="prad-custom-option">${ display }</div>`
 				);
-			}
+			} );
 
-			$picker.find( 'select' ).on( 'change', function () {
-				const hours = $hourSelect.val();
-				const minutes = $minuteSelect.val();
-				const timeString =
-					( '0' + hours ).slice( -2 ) +
-					':' +
-					( '0' + minutes ).slice( -2 );
-				$input.val( timeString ).trigger( 'change' );
+			initDropdown( $hourSelect );
+			initDropdown( $minuteSelect );
+			initDropdown( $ampmSelect );
+			updateDropdownStates( $picker.find( '.prad-custom-time-picker' ) );
+
+			$picker.find( '.prad-custom-selected' ).on( 'change', function () {
+				const hours = $hourSelect
+					.find( '.prad-custom-selected' )
+					.text();
+				const minutes = $minuteSelect
+					.find( '.prad-custom-selected' )
+					.text();
+				const ampm = $ampmSelect.find( '.prad-custom-selected' ).text();
+				$input
+					.val( hours + ':' + minutes + ' ' + ampm )
+					.trigger( 'change' );
+
+				$input.get( 0 ).dispatchEvent( new Event( 'change' ) );
 			} );
 
 			// Event handlers
@@ -411,19 +659,16 @@
 					topPosition = rect.top + inputHeight + 1;
 				}
 
-				// $( '.prad-custom-time-field-picker' ).not( $picker ).hide();
-				// $picker.show();
 				if ( $picker.is( ':visible' ) ) {
 					$picker.hide();
+					$picker.find( '.prad-custom-options' ).hide();
 				} else {
+					$(
+						'.prad-custom-time-field-picker .prad-custom-options'
+					).hide();
 					$( '.prad-custom-time-field-picker' ).hide(); // Hide other open pickers
 					$picker.show();
 				}
-
-				// $picker.css( {
-				// 	top: topPosition,
-				// 	left: rect.left,
-				// } );
 			} );
 
 			$( document ).on( 'click', ( e ) => {
@@ -435,6 +680,7 @@
 					$container.has( e.target ).length === 0
 				) {
 					$picker.hide();
+					$picker.find( '.prad-custom-options' ).hide();
 				}
 			} );
 		} );
@@ -474,6 +720,7 @@
 			const $input = $( this );
 
 			if ( $input.attr( 'data-inittime' ) !== 'yes' ) {
+				$input.siblings( '.prad-custom-time-field-picker' ).remove();
 				$input.timePicker();
 				$input.attr( 'data-inittime', 'yes' );
 			}

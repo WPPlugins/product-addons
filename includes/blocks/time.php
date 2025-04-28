@@ -8,39 +8,42 @@ namespace PRAD;
  * This template is used to render the checkbox container
  */
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
 $item      = $_options[0];
-$price_obj = apply_filters('prad_blocks_price_both_show', $item->type, $item->regular, $item->sale, $productid);
+$price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->regular, $item->sale, $productid );
 
 ?>
 
 <div
-	class="prad-parent prad-block-time"
-	data-bid="<?php echo esc_attr($blockid); ?>"
-	data-sectionid="<?php echo esc_attr($sectionid); ?>"
-	data-label="<?php echo esc_attr($label); ?>"
-	data-ptype="<?php echo esc_attr($item->type); ?>"
-	data-enlogic="<?php echo esc_attr($en_logic ? 'yes' : 'no'); ?>"
-	data-required="<?php echo esc_attr($required ? 'yes' : 'no'); ?>"
-	data-fieldconditions="<?php echo esc_attr(wp_json_encode($fieldConditions)); ?>">
-	<div class="prad-d-flex prad-item-center prad-gap-12 prad-mb-12">
-		<?php if (! $hide) : ?>
-			<div class="prad-relative prad-w-fit">
-				<div class="prad-block-title"><?php echo wp_kses($label, $prad_allowed_html_tags); ?></div>
-				<?php if ($required) : ?>
-					<div class="prad-block-required prad-absolute">
-						*
-					</div>
-				<?php endif; ?>
-			</div>
-		<?php endif; ?>
-		<?php if ($pricePosition === 'with_title') : ?>
-			<div class="prad-block-price prad-text-upper">
-				<?php echo wp_kses($price_obj['html'], $prad_allowed_html_tags); ?>
-			</div>
-		<?php endif; ?>
-	</div>
+	class="prad-parent prad-block-time prad-block-<?php echo esc_attr( $blockid . ' ' . $class ); ?>"
+	data-bid="<?php echo esc_attr( $blockid ); ?>"
+	id="prad-bid-<?php echo esc_attr( $blockid ); ?>"
+	data-sectionid="<?php echo esc_attr( $sectionid ); ?>"
+	data-label="<?php echo esc_attr( $label ); ?>"
+	data-ptype="<?php echo esc_attr( $item->type ); ?>"
+	data-enlogic="<?php echo esc_attr( $en_logic ? 'yes' : 'no' ); ?>"
+	data-required="<?php echo esc_attr( $required ? 'yes' : 'no' ); ?>"
+	data-fieldconditions="<?php echo esc_attr( wp_json_encode( $fieldConditions ) ); ?>">
+	<?php if ( ! $hide || ( $pricePosition === 'with_title' && $item->type != 'no_cost' ) ) { ?>
+		<div class="prad-d-flex prad-item-center prad-gap-12 prad-mb-12">
+			<?php if ( ! $hide ) : ?>
+				<div class="prad-relative prad-w-fit">
+					<div class="prad-block-title"><?php echo wp_kses( $label, $prad_allowed_html_tags ); ?></div>
+					<?php if ( $required ) : ?>
+						<div class="prad-block-required prad-absolute">
+							*
+						</div>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
+			<?php if ( $pricePosition === 'with_title' && $item->type != 'no_cost' ) : ?>
+				<div class="prad-block-price prad-text-upper">
+					<?php echo wp_kses( $price_obj['html'], $prad_allowed_html_tags ); ?>
+				</div>
+			<?php endif; ?>
+		</div>
+	<?php } ?>
 	<div class="prad-custom-datetime-picker-container prad-d-flex prad-item-center prad-gap-12 prad-w-full">
 		<div class="prad-time-picker-container prad-block-input prad-w-full prad-d-flex prad-item-center prad-gap-8">
 			<div class="prad-lh-0">
@@ -68,14 +71,18 @@ $price_obj = apply_filters('prad_blocks_price_both_show', $item->type, $item->re
 			</div>
 			<input
 				type="text"
-				class="prad-time-input prad-custom-time-input prad-w-auto prad-cursor-pointer"
+				class="prad-time-input prad-custom-time-input prad-w-95 prad-cursor-pointer prad-input"
 				readonly
-				placeholder="Select Time"
-				data-val="<?php echo esc_attr($price_obj['price']); ?>" />
+				placeholder="HH:MM AM"
+				data-val="<?php echo esc_attr( $price_obj['price'] ); ?>" 
+				data-min-time="<?php echo esc_attr( $min_time ); ?>"
+				data-max-time="<?php echo esc_attr( $max_time ); ?>"
+			/>
+				
 		</div>
-		<?php if ($pricePosition !== 'with_title') : ?>
+		<?php if ( $pricePosition !== 'with_title' && $item->type != 'no_cost' ) : ?>
 			<div class="prad-block-price prad-text-upper">
-				<?php echo wp_kses($price_obj['html'], $prad_allowed_html_tags); ?>
+				<?php echo wp_kses( $price_obj['html'], $prad_allowed_html_tags ); ?>
 			</div>
 		<?php endif; ?>
 	</div>

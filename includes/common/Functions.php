@@ -1,10 +1,13 @@
-<?php
+<?php //phpcs:ignore
 namespace PRAD\includes;
 
 use WC_Data_Store;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Functions class.
+ */
 class Functions {
 
 	/**
@@ -15,10 +18,50 @@ class Functions {
 	public function __construct() {
 	}
 
+	/**
+	 * Checks if the Product Addons Pro plugin is active and its license is valid.
+	 *
+	 * Verifies whether the plugin located at 'product-addons-pro/product-addons-pro.php'
+	 * is currently active. If active, it then checks the license status stored in the
+	 * 'edd_prad_license_data' option to ensure it is marked as 'valid'.
+	 *
+	 * @return bool True if the plugin is active and the license is valid, false otherwise.
+	 */
 	public function is_lc_active() {
-		if ( is_plugin_active( 'product-addons-pro/product-addons-pro.php' ) ) {
+		if ( defined( 'PRAD_PRO_VER' ) ) {
 			$license_data = get_option( 'edd_prad_license_data', array() );
-			return isset( $license_data['license'] ) && $license_data['license'] === 'valid' ? true : false;
+			return isset( $license_data['license'] ) && 'valid' === $license_data['license'] ? true : false;
+		}
+		return false;
+	}
+
+	/**
+	 * Checks if the license has expired.
+	 *
+	 * This method checks the stored license data in the WordPress options table
+	 * and determines if the license status is set to 'expired'. It returns `true`
+	 * if the license is expired, otherwise `false`.
+	 *
+	 * @return bool True if the license is expired, otherwise false.
+	 */
+	public function is_lc_expired() {
+		$license_data = get_option( 'edd_prad_license_data', array() );
+		return isset( $license_data['license'] ) && 'expired' === $license_data['license'] ? true : false;
+	}
+
+	/**
+	 * Checks if the license has expired.
+	 *
+	 * This method checks the stored license data in the WordPress options table
+	 * and determines if the license status is set to 'expired'. It returns `true`
+	 * if the license is expired, otherwise `false`.
+	 *
+	 * @return bool True if the license is expired, otherwise false.
+	 */
+	public function handle_all_pro_block() {
+		if ( defined( 'PRAD_PRO_VER' ) ) {
+			$license_data = get_option( 'edd_prad_license_data', array() );
+			return isset( $license_data['license'] ) && ( 'valid' === $license_data['license'] || 'expired' === $license_data['license'] ) ? true : false;
 		}
 		return false;
 	}
@@ -140,48 +183,66 @@ class Functions {
 		return $found_categories;
 	}
 
+	/**
+	 * Installs and activates a plugin by its name or slug.
+	 *
+	 * This function handles the process of installing the plugin (e.g., downloading from
+	 * the WordPress plugin repository) and then activates it if the installation is successful.
+	 *
+	 * @param string $name The name or slug of the plugin to install and activate.
+	 */
 	public function install_and_active_plugin( $name ) {
-		$toR = array( 'done' => true );
+		$to_r = array( 'done' => true );
 		switch ( $name ) {
 			case 'post_x':
 				if ( ! file_exists( WP_PLUGIN_DIR . '/ultimate-post/ultimate-post.php' ) ) {
-					$toR = $this->plugin_install( 'ultimate-post/ultimate-post.php', 'ultimate-post' );
+					$to_r = $this->plugin_install( 'ultimate-post/ultimate-post.php', 'ultimate-post' );
 				} else {
 					activate_plugin( 'ultimate-post/ultimate-post.php' );
 				}
 				break;
 			case 'wow_store':
 				if ( ! file_exists( WP_PLUGIN_DIR . '/product-blocks/product-blocks.php' ) ) {
-					$toR = $this->plugin_install( 'product-blocks/product-blocks.php', 'product-blocks' );
+					$to_r = $this->plugin_install( 'product-blocks/product-blocks.php', 'product-blocks' );
 				} else {
 					activate_plugin( 'product-blocks/product-blocks.php' );
 				}
 				break;
 			case 'wow_optin':
 				if ( ! file_exists( WP_PLUGIN_DIR . '/optin/optin.php' ) ) {
-					$toR = $this->plugin_install( 'optin/optin.php', 'optin' );
+					$to_r = $this->plugin_install( 'optin/optin.php', 'optin' );
 				} else {
 					activate_plugin( 'optin/optin.php' );
 				}
 				break;
 			case 'wow_revenue':
 				if ( ! file_exists( WP_PLUGIN_DIR . '/revenue/revenue.php' ) ) {
-					$toR = $this->plugin_install( 'revenue/revenue.php', 'revenue' );
+					$to_r = $this->plugin_install( 'revenue/revenue.php', 'revenue' );
 				} else {
 					activate_plugin( 'revenue/revenue.php' );
 				}
 				break;
 			case 'wholesale_x':
 				if ( ! file_exists( WP_PLUGIN_DIR . '/wholesalex/wholesalex.php' ) ) {
-					$toR = $this->plugin_install( 'wholesalex/wholesalex.php', 'wholesalex' );
+					$to_r = $this->plugin_install( 'wholesalex/wholesalex.php', 'wholesalex' );
 				} else {
 					activate_plugin( 'wholesalex/wholesalex.php' );
 				}
 				break;
 		}
-		return $toR;
+		return $to_r;
 	}
 
+	/**
+	 * Installs a plugin based on the provided plugin file and slug.
+	 *
+	 * This function is expected to handle the logic required to install a plugin,
+	 * such as downloading, unpacking, and activating the plugin using the provided
+	 * plugin file and slug.
+	 *
+	 * @param string $plugin The plugin file path or identifier (e.g., 'plugin-directory/plugin-file.php').
+	 * @param string $slug   The plugin slug (typically the directory name of the plugin).
+	 */
 	public function plugin_install( $plugin, $slug ) {
 		include ABSPATH . 'wp-admin/includes/plugin-install.php';
 		include ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
@@ -228,5 +289,84 @@ class Functions {
 		}
 
 		return array( 'done' => true );
+	}
+
+	/**
+	 * Renders and enqueues inline CSS for a specific addon post.
+	 *
+	 * Retrieves the custom CSS stored in the post meta with key 'prad_addons_css'
+	 * for the given post ID. If CSS is found, it registers a dummy style handle,
+	 * enqueues it, and adds the CSS inline using `wp_add_inline_style`.
+	 *
+	 * @param int $id The post ID from which to retrieve and render the addon CSS.
+	 */
+	public function render_addon_css( $id ) {
+		$prad_addons_css = get_post_meta( $id, 'prad_addons_css', true );
+		if ( $prad_addons_css ) {
+			wp_register_style( 'prad-addons-css-'. $id, false ); // phpcs:ignore
+			wp_enqueue_style( 'prad-addons-css-' . $id );
+			wp_add_inline_style( 'prad-addons-css-' . $id, $prad_addons_css );
+		}
+	}
+
+	/**
+	 * Generate dummy options based on an array of IDs.
+	 *
+	 * Each option contains:
+	 * - id (int): The unique identifier.
+	 * - value (string): A label derived from the ID.
+	 * - regular (float): The regular price.
+	 * - sale (float): The sale price.
+	 * - type (string): The pricing type, e.g., 'flat'.
+	 * - img (string): A placeholder image URL based on the ID.
+	 *
+	 * @param int[] $ids Array of numeric IDs to generate dummy options for.
+	 *
+	 * @return array[] Array of associative arrays representing options.
+	 */
+	public function generate_dummy_options_by_ids( $ids ) {
+		$options = array();
+
+		foreach ( $ids as $index => $id ) {
+			$obj          = new \stdClass();
+			$obj->value   = 'Option ' . ( $index + 1 );
+			$obj->type    = 'fixed';
+			$obj->regular = ( $index === 0 ) ? '5' : ( ( $index === 1 ) ? '3' : '15' );
+			$obj->sale    = '';
+
+			$options[] = $obj;
+		}
+
+		return $options;
+	}
+
+	/**
+	 * Sanitize Params
+	 *
+	 * Recursively sanitizes the given parameters to ensure safe data handling.
+	 *
+	 * @param mixed $params The data to be sanitized. Can be an array, boolean, object, or string.
+	 *
+	 * @return mixed The sanitized data.
+	 */
+	public function sanitize_rest_params( $params ) {
+		if ( is_array( $params ) ) {
+			return array_map( array( $this, 'sanitize_rest_params' ), $params );
+		} elseif ( is_bool( $params ) ) {
+				return rest_sanitize_boolean( $params );
+		} elseif ( is_object( $params ) ) {
+			return $params;
+		} elseif ( is_string( $params ) ) {
+			return sanitize_text_field( $params );
+		} else {
+			return $params;
+		}
+	}
+
+	public function get_price_object( $regular, $sale ) {
+		return array(
+			'price' => $sale ? floatval( $sale ) : floatval( $regular ),
+			'html'  => $sale ? '<span class="pricex"><del>' . wc_price( $regular ) . '</del> <ins>' . wc_price( $sale ) . '</ins></span>' : '<span class="pricex">' . wc_price( $regular ) . '</span>',
+		);
 	}
 }

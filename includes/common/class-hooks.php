@@ -88,7 +88,7 @@ class Hooks {
 	 * @return bool True if both prices should be shown, false otherwise.
 	 */
 	public function handle_prad_sale_price( $sale ) {
-		if ( ! product_addons()->is_lc_active() ) {
+		if ( ! product_addons()->handle_all_pro_block() ) {
 			$sale = null;
 		}
 		return $sale ? floatval( $sale ) : null;
@@ -121,7 +121,7 @@ class Hooks {
 			case 'per_unit':
 				return $this->get_price_html( $regular, $sale );
 			case 'no_cost':
-				return '<span class="pricex prad-visible-hidden">10</span>';
+				return '<span class="pricex prad-d-none">10</span>';
 			default:
 				return $this->get_price_html( $regular, $sale );
 		}
@@ -231,7 +231,11 @@ class Hooks {
 		$html = '<span class="pricex">' . wc_price( $regular ) . '</span>';
 		if ( $sale ) {
 			// $html = '<span class="pricex"><del>' . $regular . $currency_symbol . '</del> <ins>' . $sale . $currency_symbol . '</ins></span>';
-			$html = '<span class="pricex"><del>' . wc_price( $regular ) . '</del> <ins>' . wc_price( $sale ) . '</ins></span>';
+			if ( $regular ) {
+				$html = '<span class="pricex"><del>' . wc_price( $regular ) . '</del> <ins>' . wc_price( $sale ) . '</ins></span>';
+			} else {
+				$html = '<span class="pricex">' . wc_price( $sale ) . '</span>';
+			}
 		}
 
 		return wp_kses(
@@ -274,6 +278,28 @@ class Hooks {
 				'max'          => true,
 				'format'       => true,
 				'class'        => true,
+				'step'        => true,
+				'disabled'     => true,
+				'readonly'     => true,
+				'required'     => true,
+				'maxlength'    => true,
+				'minlength'    => true,
+				'pattern'      => true,
+				'autocomplete' => true,
+				'accept'       => true,
+			),
+			'textarea' => array(
+				'data-*'       => true,
+				'type'         => true,
+				'value'        => true,
+				'placeholder'  => true,
+				'name'         => true,
+				'id'           => true,
+				'min'          => true,
+				'max'          => true,
+				'rows'         => true,
+				'format'       => true,
+				'class'        => true,
 				'disabled'     => true,
 				'readonly'     => true,
 				'required'     => true,
@@ -287,7 +313,7 @@ class Hooks {
 				'xmlns'        => true,
 				'width'        => true,
 				'height'       => true,
-				'viewBox'      => true,
+				'viewbox'      => true,
 				'fill'         => true,
 				'stroke'       => true,
 				'stroke-width' => true,

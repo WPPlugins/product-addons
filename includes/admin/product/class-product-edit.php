@@ -67,12 +67,12 @@ class Product_Edit {
 		$counter    = 1;
 
 		?>
-		<div class="panel woocommerce_options_panel" id="prad_tab_data" style="padding: 20px; max-width: 560px;">
-			<div style="font-size: 14px;font-weight: 500;margin-bottom: 16px;color:#0b0e04">Option Lists:</div>
+		<div class="panel woocommerce_options_panel" id="prad_tab_data" style="padding: 20px !important; max-width: 560px;">
+			<div style="font-size: 14px;font-weight: 500;margin-bottom: 16px !important;color:#0b0e04">Option Lists:</div>
 			<div style="display: flex;flex-direction:column;gap: 16px;">
 				<?php foreach ( $option_ids as $id ) : ?>
 					<?php if ( 'publish' === get_post_status( $id ) ) : ?>
-						<div style="display: flex;align-items:center;justify-content: space-between;gap: 16px;padding: 10px 20px;background-color:#fafdef;border-radius: 4px;box-shadow: 0px 2px 4px 0px rgba(92, 95, 88, 0.16)"><div style="font-size: 13px;font-weight: 500;color:0b0e04"><?php echo esc_html( get_the_title( $id ) ); ?></div><a target="_blank" href="<?php echo esc_attr( admin_url( 'admin.php?page=prad-dashboard#lists/' . $id ) ); ?>">
+						<div style="display: flex;align-items:center;justify-content: space-between;gap: 16px;padding: 10px 20px !important;background-color:#fafdef;border-radius: 4px;box-shadow: 0px 2px 4px 0px rgba(92, 95, 88, 0.16)"><div style="font-size: 13px;font-weight: 500;color:0b0e04"><?php echo esc_html( get_the_title( $id ) ); ?></div><a target="_blank" href="<?php echo esc_attr( admin_url( 'admin.php?page=prad-dashboard#lists/' . $id ) ); ?>">
 							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none">
 								<path
 									stroke="currentColor"

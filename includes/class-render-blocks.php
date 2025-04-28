@@ -52,11 +52,11 @@ class Render_Blocks {
 	 * @return string
 	 */
 	public function build_prad_blocks( $option_data, $productid, $output = '' ) {
-		$pro_lock               = ! product_addons()->is_lc_active();
+		$pro_lock               = ! product_addons()->handle_all_pro_block();
 		$prad_allowed_html_tags = apply_filters( 'get_prad_allowed_html_tags', array() );
 		foreach ( $option_data as $single_option ) {
 			$name      = $this->get_property( $single_option, 'type', '' );
-			$file_path = product_addons()->is_lc_active() && in_array( $name, array( 'switch', 'color_switch', 'img_switch', 'upload', 'button' ) ) ? PRAD_PRO_PATH . "frontend/blocks/$name.php" : PRAD_PATH . "includes/blocks/$name.php";
+			$file_path = product_addons()->handle_all_pro_block() && in_array( $name, array( 'switch', 'color_switch', 'img_switch', 'upload', 'button' ) ) ? PRAD_PRO_PATH . "frontend/blocks/$name.php" : PRAD_PATH . "includes/blocks/$name.php";
 			$args      = array();
 
 			ob_start();
@@ -65,69 +65,63 @@ class Render_Blocks {
 				$hide           = $this->get_property( $single_option, 'hide', false );
 
 				?>
-				<div
-					class="prad-parent prad-section-block prad-section-wrapper"
-					data-btype="section"
-					data-bid="<?php echo esc_attr($this->get_property($single_option, 'blockid')); // phpcs:ignore 
-					?>
-								"
-					data-sectionid="<?php echo esc_attr($this->get_property($single_option, 'sectionid')); // phpcs:ignore 
-					?>
-									"
-					data-label="<?php echo esc_attr($this->get_property($single_option, 'label')); // phpcs:ignore 
-					?>
-								"
-					data-enlogic="<?php echo esc_attr( $this->get_property( $single_option, 'en_logic' ) ? 'yes' : 'no' ); ?>"
-					data-fieldconditions="<?php echo esc_attr(wp_json_encode($this->get_property($single_option, 'fieldConditions'))); // phpcs:ignore 
-					?>
-											">
-					<div class="prad-section-header prad-accordion-header prad-cursor-<?php echo esc_attr( $show_accordion ? 'pointer' : 'default' ); ?> prad-section-head-<?php echo esc_attr( ( $show_accordion || ! $hide ) ? 'active' : 'inactive' ); ?>">
-						<?php if ( ! $hide ) : ?>
-							<div class="prad-relative prad-w-fit">
-								<div class="prad-block-title">
-									<?php
-									$section_label = $this->get_property( $single_option, 'label' );
-									echo wp_kses( $section_label, $prad_allowed_html_tags );
-									?>
-								</div>
-							</div>
-						<?php endif; ?>
-						<?php if ( $hide && $show_accordion ) : ?>
-							<div class="">
-							</div>
-						<?php endif; ?>
-						<?php if ( $show_accordion ) : ?>
-							<div class="prad-section-accordion">
-								<div
-									data-active="active"
-									class="prad-accordion-icon prad-inactive">
-									<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" fill="none">
-										<path
-											stroke="currentColor"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											stroke-width="1.5"
-											d="m1 1 6 6 6-6" />
-									</svg>
-								</div>
-							</div>
-						<?php endif; ?>
-					</div>
 					<div
-						class="prad-section-body <?php echo esc_attr( ( $show_accordion ) ? 'prad-section-accordian' : '' ); ?> <?php echo esc_attr( ( $show_accordion || ! $hide ) ? 'prad-block-border-top' : '' ); ?> prad-active"
-						style="max-height: 100%">
-						<div class="prad-section-container">
-							<?php
-							echo wp_kses( $this->build_prad_blocks( $this->get_property( $single_option, 'innerBlocks' ), $productid, '' ), $prad_allowed_html_tags );
-							?>
+						class="prad-parent prad-section-block prad-section-wrapper <?php echo esc_attr( $this->get_property( $single_option, 'class' ) ); ?>"
+						id="prad-bid-<?php echo esc_attr( $this->get_property( $single_option, 'blockid' ) ); ?>"
+						data-btype="section"
+						data-bid="<?php echo esc_attr( $this->get_property( $single_option, 'blockid' ) ); ?>"
+						data-sectionid="<?php echo esc_attr( $this->get_property( $single_option, 'sectionid' ) ); ?>"
+						data-label="<?php echo esc_attr( $this->get_property( $single_option, 'label' ) ); ?>"
+						data-enlogic="<?php echo esc_attr( $this->get_property( $single_option, 'en_logic' ) ? 'yes' : 'no' ); ?>"
+						data-fieldconditions="<?php echo esc_attr( wp_json_encode( $this->get_property( $single_option, 'fieldConditions' ) ) ); ?>">
+						<div class="prad-section-header prad-accordion-header prad-cursor-<?php echo esc_attr( $show_accordion ? 'pointer' : 'default' ); ?> prad-section-head-<?php echo esc_attr( ( $show_accordion || ! $hide ) ? 'active' : 'inactive' ); ?>">
+							<?php if ( ! $hide ) : ?>
+								<div class="prad-relative prad-w-fit">
+									<div class="prad-block-title">
+										<?php
+										$section_label = $this->get_property( $single_option, 'label' );
+										echo wp_kses( $section_label, $prad_allowed_html_tags );
+										?>
+									</div>
+								</div>
+							<?php endif; ?>
+							<?php if ( $hide && $show_accordion ) : ?>
+								<div>
+								</div>
+							<?php endif; ?>
+							<?php if ( $show_accordion ) : ?>
+								<div class="prad-section-accordion">
+									<div
+										data-active="active"
+										class="prad-accordion-icon prad-active">
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" fill="none">
+											<path
+												stroke="currentColor"
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="1.5"
+												d="m1 1 6 6 6-6" />
+										</svg>
+									</div>
+								</div>
+							<?php endif; ?>
+						</div>
+						<div
+							class="prad-section-body <?php echo esc_attr( ( $show_accordion ) ? 'prad-section-accordian' : '' ); ?> <?php echo esc_attr( ( $show_accordion || ! $hide ) ? 'prad-block-border-top' : '' ); ?> prad-active"
+							style="max-height: 100%">
+							<div class="prad-section-container">
+								<?php
+								echo wp_kses( $this->build_prad_blocks( $this->get_property( $single_option, 'innerBlocks' ), $productid, '' ), $prad_allowed_html_tags );
+								?>
+							</div>
 						</div>
 					</div>
-				</div>
 				<?php
 			} elseif ( file_exists( $file_path ) ) {
 				$def_args = array(
 					'productid'              => $productid,
 					'btype'                  => $name,
+					'class'                  => $this->get_property( $single_option, 'class' ),
 					'blockid'                => $this->get_property( $single_option, 'blockid' ),
 					'sectionid'              => $this->get_property( $single_option, 'sectionid' ),
 					'hide'                   => $this->get_property( $single_option, 'hide' ),
@@ -169,13 +163,17 @@ class Render_Blocks {
 							$lists = array_slice( $lists, 0, 3 );
 						}
 						$args = array(
-							'multiple'    => $this->get_property( $single_option, 'multiple', false ),
-							'enableCount' => $pro_lock ? false : $this->get_property( $single_option, 'enableCount' ),
-							'min'         => $this->get_property( $single_option, 'min', 1 ),
-							'max'         => $this->get_property( $single_option, 'max', 100 ),
-							'countData'   => $this->get_property( $single_option, 'countData' ),
-							'defval'      => wp_json_encode( $this->get_property( $single_option, 'defval', null ) ),
-							'_options'    => $lists,
+							'layout'           => $this->get_property( $single_option, 'layout', '_default' ),
+							'layoutVisibility' => $this->get_property( $single_option, 'layoutVisibility', 'always_show' ),
+							'multiple'         => $this->get_property( $single_option, 'multiple', false ),
+							'enableCount'      => $pro_lock ? false : $this->get_property( $single_option, 'enableCount' ),
+							'min'              => $this->get_property( $single_option, 'min', 1 ),
+							'max'              => $this->get_property( $single_option, 'max', 100 ),
+							'countData'        => $this->get_property( $single_option, 'countData' ),
+							'defval'           => wp_json_encode( $this->get_property( $single_option, 'defval', null ) ),
+							'_options'         => $lists,
+							'minSelect'        => $this->get_property( $single_option, 'minSelect', '' ),
+							'maxSelect'        => $this->get_property( $single_option, 'maxSelect', '' ),
 						);
 						break;
 					case 'radio':
@@ -185,6 +183,8 @@ class Render_Blocks {
 							'enableCount'   => $pro_lock ? false : $this->get_property( $single_option, 'enableCount' ),
 							'min'           => $this->get_property( $single_option, 'min', 1 ),
 							'max'           => $this->get_property( $single_option, 'max', 100 ),
+							'minSelect'     => $this->get_property( $single_option, 'minSelect', '' ),
+							'maxSelect'     => $this->get_property( $single_option, 'maxSelect', '' ),
 							'pricePosition' => $this->get_property( $single_option, 'pricePosition', 'with_distributed' ),
 							'countData'     => $this->get_property( $single_option, 'countData' ),
 							'defval'        => wp_json_encode( $this->get_property( $single_option, 'defval', null ) ),
@@ -196,10 +196,12 @@ class Render_Blocks {
 							$lists = array_slice( $lists, 0, 3 );
 						}
 						$args = array(
-							'multiple' => $this->get_property( $single_option, 'multiple', false ),
-							'vertical' => $this->get_property( $single_option, 'vertical', false ),
-							'defval'   => wp_json_encode( $this->get_property( $single_option, 'defval', null ) ),
-							'_options' => $lists,
+							'multiple'  => $this->get_property( $single_option, 'multiple', false ),
+							'vertical'  => $this->get_property( $single_option, 'vertical', false ),
+							'defval'    => wp_json_encode( $this->get_property( $single_option, 'defval', null ) ),
+							'_options'  => $lists,
+							'minSelect' => $this->get_property( $single_option, 'minSelect', '' ),
+							'maxSelect' => $this->get_property( $single_option, 'maxSelect', '' ),
 						);
 						break;
 					case 'date':
@@ -211,6 +213,8 @@ class Render_Blocks {
 							'max_date'      => $this->get_property( $single_option, 'maxDate', '' ),
 							'min_date'      => $this->get_property( $single_option, 'minDate', '' ),
 							'pricePosition' => $this->get_property( $single_option, 'pricePosition', 'with_title' ),
+							'max_time'      => $this->get_property( $single_option, 'maxTime', '' ),
+							'min_time'      => $this->get_property( $single_option, 'minTime', '' ),
 						);
 						break;
 					case 'range':
@@ -238,14 +242,13 @@ class Render_Blocks {
 						$args = array(
 							'placeholder'        => $this->get_property( $single_option, 'placeholder' ),
 							'allowed_file_types' => $allowed,
-							'show_size'          => $this->get_property( $single_option, 'sizeShow', '' ),
 							'max_size'           => $this->get_property( $single_option, 'maxSize', '' ),
 							'size_prefix'        => $this->get_property( $single_option, 'sizePrefix', '' ),
 							'size_error'         => $this->get_property( $single_option, 'sizeError', '' ),
-							'show_number'        => $this->get_property( $single_option, 'numberShow', '' ),
 							'max_number'         => $this->get_property( $single_option, 'maxNumber', '' ),
 							'number_prefix'      => $this->get_property( $single_option, 'numberPrefix', '' ),
 							'number_error'       => $this->get_property( $single_option, 'numberError', '' ),
+							'allowed_prefix'     => $this->get_property( $single_option, 'allowedPrefix', '' ),
 						);
 						break;
 					case 'number':
@@ -278,6 +281,22 @@ class Render_Blocks {
 						$args = array(
 							'height' => $this->get_property( $single_option, 'height' ),
 							'width'  => $this->get_property( $single_option, 'width' ),
+						);
+						break;
+					case 'products':
+						$args = array(
+							'columns'           => $this->get_property( $single_option, 'columns' ),
+							'enableCount'       => $pro_lock ? false : $this->get_property( $single_option, 'enableCount' ),
+							'min'               => $this->get_property( $single_option, 'min', 1 ),
+							'max'               => $this->get_property( $single_option, 'max', 100 ),
+							'minSelect'         => $this->get_property( $single_option, 'minSelect', '' ),
+							'maxSelect'         => $this->get_property( $single_option, 'maxSelect', '' ),
+							'countData'         => $this->get_property( $single_option, 'countData' ),
+							'layout'            => $this->get_property( $single_option, 'layout', '_default' ),
+							'layout_visibility' => $this->get_property( $single_option, 'layoutVisibility', 'always_show' ),
+							'multiple'          => $this->get_property( $single_option, 'multiple', false ),
+							'block_type'        => $this->get_property( $single_option, 'blockType', '' ),
+							'manual_products'   => $this->get_property( $single_option, 'manualProducts', array() ),
 						);
 						break;
 				}
@@ -339,6 +358,7 @@ class Render_Blocks {
 					$content = json_decode( $content );
 
 					if ( ! empty( $content ) ) {
+						product_addons()->render_addon_css( $opt_id );
 						$option_data[ $opt_id ] = $content;
 						$published_ids[]        = $opt_id;
 					}
@@ -354,10 +374,11 @@ class Render_Blocks {
 			do_action( 'prad_enqueue_block_js' );
 			$prad_allowed_html_tags = apply_filters( 'get_prad_allowed_html_tags', array() );
 
-			$prad_blocks  = '<div class="prad-addons-wrapper">';
-			$prad_blocks .= '<span class="prad-field-none" id="prad_base_price">' . esc_html( $product->get_price( 'edit' ) ) . '</span><br>';
-			$prad_blocks .= '<input type="hidden" name="prad_selection" id="prad_selection" />';
-			$prad_blocks .= '<input type="hidden" name="prad_option_published_ids" id="prad_option_published_ids" value="' . esc_html( wp_json_encode( $published_ids ) ) . '"/>';
+			$prad_blocks      = '<div class="prad-addons-wrapper">';
+				$prad_blocks .= '<span class="prad-field-none" id="prad_base_price">' . esc_html( $product->get_price( 'edit' ) ) . '</span>';
+				$prad_blocks .= '<input type="hidden" name="prad_selection" id="prad_selection" />';
+				$prad_blocks .= '<input type="hidden" name="prad_products_selection" id="prad_products_selection" />';
+				$prad_blocks .= '<input type="hidden" name="prad_option_published_ids" id="prad_option_published_ids" value="' . esc_html( wp_json_encode( $published_ids ) ) . '"/>';
 
 			foreach ( $option_data as $k => $optn ) {
 				$prad_blocks .= '<div  class="prad-blocks-container" data-productid="' . esc_attr( $product_id ) . '" data-optionid="' . esc_attr( $k ) . '">';
@@ -365,8 +386,17 @@ class Render_Blocks {
 				$prad_blocks .= '</div>';
 			}
 
-			$prad_blocks .= '<strong>' . __( 'Addons Price: ', 'product-addons' ) . '</strong><span id="prad_option_price">0</span><br><br>';
-			$prad_blocks .= '</div>';
+				$prad_blocks         .= '<div class="prad-mb-32 prad-mt-48">';
+					$prad_blocks     .= '<div>';
+						$prad_blocks .= '<strong>' . __( 'Addons Price ', 'product-addons' ) . '&nbsp;&nbsp;:&nbsp;</strong>';
+						$prad_blocks .= '<span id="prad_option_price">' . wc_price( 0 ) . '</span>';
+					$prad_blocks     .= '</div>';
+					$prad_blocks     .= '<div>';
+						$prad_blocks .= '<strong>' . __( 'Total ', 'product-addons' ) . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;</strong>';
+						$prad_blocks .= '<span id="prad_option_total_price">' . wc_price( $product->get_price( 'edit' ) ) . '</span>';
+					$prad_blocks     .= '</div>';
+				$prad_blocks         .= '</div>';
+			$prad_blocks             .= '</div>';
 
 			echo wp_kses( $prad_blocks, $prad_allowed_html_tags );
 		}
@@ -400,7 +430,7 @@ class Render_Blocks {
 	}
 
 	/**
-	 * Setup class.
+	 * Swatch content.
 	 *
 	 * @since 1.0.0
 	 *
@@ -409,25 +439,34 @@ class Render_Blocks {
 	 *
 	 * @return any
 	 */
-	public function get_options_by_blockid( $option_array, $blockid ) {
-		try {
-			foreach ( $option_array as $field ) {
-				if (
-					isset( $field->blockid ) &&
-					$field->blockid === $blockid
-				) {
-					return $field->_options ?? null;
-				}
-				if (isset($field->innerBlocks)) { // phpcs:ignore
-					$result = $this->get_options_by_blockid($field->innerBlocks, $blockid); // phpcs:ignore
-					if ( null !== $result ) {
-						return $result;
-					}
-				}
-			}
-		} catch ( \Exception $e ) {
-			return null;
-		}
-		return null;
+	public static function prad_render_block_content( $item, $index, $blockid, $price_obj, $enableCount, $min, $max, $allowed_html_tags ) {
+		ob_start();
+		?>
+		<div class="prad-d-flex prad-flex-column prad-item-center prad-gap-2 prad-text-center prad-mt-8 prad-block-content-wrapper prad-effect-container">
+			<div>
+				<div title="<?php echo wp_kses( $item->value, $allowed_html_tags ); ?>" class="prad-block-content prad-ellipsis-2">
+					<?php echo wp_kses( $item->value, $allowed_html_tags ); ?>
+				</div>
+				<?php if ( $item->type != 'no_cost' ) { ?>
+					<div class="prad-block-price prad-text-upper">
+						<?php echo wp_kses( $price_obj['html'], $allowed_html_tags ); ?>
+					</div>
+				<?php } ?>
+			</div>
+			<?php if ( $enableCount ) : ?>
+				<input
+					id="prad_quantity_<?php echo esc_attr( $blockid . $index ); ?>"
+					name="prad_quantity_<?php echo esc_attr( $blockid . $index ); ?>"
+					type="number"
+					placeholder="<?php echo esc_attr( $min ? $min : 1 ); ?>"
+					value="<?php echo esc_attr( $min ? $min : 1 ); ?>"
+					min="<?php echo esc_attr( $min ? $min : 1 ); ?>"
+					max="<?php echo esc_attr( $max ); ?>"
+					class="prad-block-input prad-quantity-input switcher-count prad-input prad-w-full"
+					data-counter="<?php echo esc_attr( $blockid . $index ); ?>-switcher-count" />
+			<?php endif; ?>
+		</div>
+		<?php
+		return ob_get_clean();
 	}
 }

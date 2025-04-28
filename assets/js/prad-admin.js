@@ -99,9 +99,46 @@
 			$( this ).addClass( 'prad-go-pro' );
 			$( this ).attr(
 				'href',
-				'https://www.wpxpo.com/product-addons-for-woocommerce/'
+				'https://www.wpxpo.com/product-addons-for-woocommerce/?utm_source=db-wowaddons-sidebar&utm_medium=switch-to-pro&utm_campaign=wowaddons-dashboard'
+			);
+		}
+
+		if ( $( this ).attr( 'href' ).indexOf( '?page=go_prad_renew' ) > 0 ) {
+			$( this ).attr( 'target', '_blank' );
+			$( this ).addClass( 'prad-go-pro' );
+			$( this ).attr(
+				'href',
+				`https://account.wpxpo.com/checkout/?edd_license_key=${ prad_admin.license }&download_id=181&renew=1`
+			);
+		}
+	} );
+
+	$( '.wp-submenu > li > a' ).each( function () {
+		if (
+			$( this )
+				.attr( 'href' )
+				.indexOf( '?post_type=product&page=wowaddons-page' ) > 0
+		) {
+			$( this ).attr(
+				'href',
+				$( this )
+					.attr( 'href' )
+					.replace(
+						'edit.php?post_type=product&page=wowaddons-page',
+						'admin.php?page=prad-dashboard#dashboard'
+					)
 			);
 		}
 	} );
 	// eslint-disable-next-line no-undef
+
+	// Plugin Homepage URL Change
+	if ( $( '#plugin-information-content' ).length > 0 ) {
+		$(
+			'a[href$="https://account.wpxpo.com/downloads/wowaddons-pro/"]'
+		).attr(
+			'href',
+			'https://www.wpxpo.com/product-addons-for-woocommerce/'
+		);
+	}
 } )( jQuery );

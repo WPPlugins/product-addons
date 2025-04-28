@@ -14,8 +14,9 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 ?>
 
 <div 
-	class="prad-parent prad-block-textarea"
+	class="prad-parent prad-block-textarea prad-block-<?php echo esc_attr( $blockid . ' ' . $class ); ?>"
 	data-bid="<?php echo esc_attr( $blockid ); ?>"
+	id="prad-bid-<?php echo esc_attr( $blockid ); ?>"
 	data-sectionid="<?php echo esc_attr( $sectionid ); ?>"
 	data-label="<?php echo esc_attr( $label ); ?>"
 	data-ptype="<?php echo esc_attr( $item->type ); ?>"
@@ -23,21 +24,25 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 	data-required="<?php echo esc_attr( $required ? 'yes' : 'no' ); ?>"
 	data-fieldconditions="<?php echo esc_attr( wp_json_encode( $fieldConditions ) ); ?>"
 >
-	<div class="prad-d-flex prad-item-center prad-gap-12 prad-mb-12">
-		<?php if ( ! $hide ) : ?>
-			<div class="prad-relative prad-w-fit">
-				<div class="prad-block-title"><?php echo wp_kses( $label, $prad_allowed_html_tags ); ?></div>
-				<?php if ( $required ) : ?>
-					<div class="prad-block-required prad-absolute">
-						*
-					</div>
-				<?php endif; ?> 
-			</div>
-		<?php endif; ?>
-		<div class="prad-block-price prad-text-upper">
-			<?php echo wp_kses( $price_obj['html'], $prad_allowed_html_tags ); ?>
+	<?php if ( ! $hide || $item->type != 'no_cost' ) { ?>
+		<div class="prad-d-flex prad-item-center prad-gap-12 prad-mb-12">
+			<?php if ( ! $hide ) : ?>
+				<div class="prad-relative prad-w-fit">
+					<div class="prad-block-title"><?php echo wp_kses( $label, $prad_allowed_html_tags ); ?></div>
+					<?php if ( $required ) : ?>
+						<div class="prad-block-required prad-absolute">
+							*
+						</div>
+					<?php endif; ?> 
+				</div>
+			<?php endif; ?>
+			<?php if ( $item->type != 'no_cost' ) { ?>
+				<div class="prad-block-price prad-text-upper">
+					<?php echo wp_kses( $price_obj['html'], $prad_allowed_html_tags ); ?>
+				</div>
+			<?php } ?>
 		</div>
-	</div>
+	<?php } ?>
 	<textarea 
 			class="prad-block-input prad-w-full"
 			id="<?php echo esc_attr( $blockid ); ?>-prad-textarea-field" 

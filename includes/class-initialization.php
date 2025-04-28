@@ -42,6 +42,7 @@ class PRAD_Initialization {
 		require_once PRAD_PATH . 'includes/order/class-checkout-page.php';
 		require_once PRAD_PATH . 'includes/common/class-hooks.php';
 		require_once PRAD_PATH . 'includes/class-prad-analytics.php';
+		require_once PRAD_PATH . 'includes/class-deactive.php';
 		new \PRAD\Options();
 		new \PRAD\Notice();
 		new \PRAD\Product_Edit();
@@ -52,6 +53,7 @@ class PRAD_Initialization {
 		new \PRAD\Checkout_Page();
 		new \PRAD\Hooks();
 		new \PRAD\PRAD_Analytics();
+		new \PRAD\Deactive();
 	}
 
 
@@ -68,7 +70,15 @@ class PRAD_Initialization {
 		wp_enqueue_script( 'prad-admin-script', PRAD_URL . 'assets/js/prad-admin.js', array( 'jquery' ), PRAD_VER, true );
 
 		if ( 'admin.php' === $pagenow ) {
+			wp_localize_script(
+				'prad-admin-script',
+				'prad_admin',
+				array(
+					'license' => get_option( 'edd_prad_license_key' ),
+				)
+			);
 			if ( 'prad-dashboard' === $page ) {
+				$user_info = get_userdata( get_current_user_id() );
 				wp_enqueue_style( 'prad-editor-css', PRAD_URL . 'assets/css/wowaddons-backend.css', array(), PRAD_VER );
 				wp_enqueue_style( 'prad-blocks-css', PRAD_URL . 'assets/css/wowaddons-blocks.css', array(), PRAD_VER );
 				wp_enqueue_script( 'prad-editor-script', PRAD_URL . 'assets/js/wowaddons.js', array( 'wp-api-fetch' ), PRAD_VER, true );
@@ -97,11 +107,15 @@ class PRAD_Initialization {
 							'wholesale_x' => file_exists( WP_PLUGIN_DIR . '/wholesalex/wholesalex.php' ),
 						),
 						'products_active' => array(
-							'post_x'      => is_plugin_active( 'ultimate-post/ultimate-post.php' ),
-							'wow_store'   => is_plugin_active( 'product-blocks/product-blocks.php' ),
-							'wow_optin'   => is_plugin_active( 'optin/optin.php' ),
-							'wow_revenue' => is_plugin_active( 'revenue/revenue.php' ),
-							'wholesale_x' => is_plugin_active( 'wholesalex/wholesalex.php' ),
+							'post_x'      => defined( 'ULTP_VER' ),
+							'wow_store'   => defined( 'WOPB_VER' ),
+							'wow_optin'   => defined( 'OPTN_VERSION' ),
+							'wow_revenue' => defined( 'REVENUE_VER' ),
+							'wholesale_x' => defined( 'WHOLESALEX_VER' ),
+						),
+						'userinfo'        => array(
+							'name'  => $user_info->first_name ? $user_info->first_name . ( $user_info->last_name ? ' ' . $user_info->last_name : '' ) : $user_info->user_login,
+							'email' => $user_info->user_email,
 						),
 					)
 				);

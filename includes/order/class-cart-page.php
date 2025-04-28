@@ -21,6 +21,34 @@ class Cart_Page {
 		add_filter( 'woocommerce_get_item_data', array( $this, 'display_custom_meta_in_cart' ), 10, 2 );
 		// add_action( 'woocommerce_add_order_item_meta', array( $this, 'save_custom_meta_to_order' ), 10, 2 );
 		add_action( 'woocommerce_before_calculate_totals', array( $this, 'woocommerce_before_calculate_totals' ), 99, 1 );
+		add_action( 'woocommerce_add_to_cart', array( $this, 'prad_add_option_product_to_cart' ), 10, 6 );
+	}
+
+	/**
+	 * Handles additional logic when a product is added to the WooCommerce cart.
+	 *
+	 * This function is triggered after a product is successfully added to the cart. It can be used to
+	 * perform follow-up actions such as logging, adding related products, modifying session data,
+	 * or handling custom cart behavior based on metadata passed during the add-to-cart process.
+	 *
+	 * @param string $cart_item_key   Unique key for the added cart item.
+	 * @param int    $product_id      ID of the product being added to the cart.
+	 * @param int    $quantity        Quantity of the product being added.
+	 * @param int    $variation_id    ID of the variation (if applicable).
+	 * @param array  $variation       Array of variation attributes for the product.
+	 * @param array  $cart_item_data  Additional data passed during the add-to-cart process.
+	 */
+	public function prad_add_option_product_to_cart( $cart_item_key, $product_id, $quantity, $variation_id, $variation, $cart_item_data ) {
+		$prad_products_selection = isset( $cart_item_data['prad_products_selection'] ) ? $cart_item_data['prad_products_selection'] : array();
+		if ( is_array( $prad_products_selection ) ) {
+			foreach ( $prad_products_selection as $item ) {
+				$_id    = isset( $item['id'] ) ? (int) $item['id'] : '';
+				$_count = isset( $item['count'] ) ? (int) $item['count'] : 1;
+				if ( $_id ) {
+					WC()->cart->add_to_cart( $_id, $_count );
+				}
+			}
+		}
 	}
 
 	/**
@@ -74,8 +102,14 @@ class Cart_Page {
 	 * @return object
 	 */
 	public function save_custom_meta_to_cart( $cart_item_data, $product_id ) {
-		$prad_selection = isset( $_POST['prad_selection'] ) ? $this->sanitize_rest_params( $_POST['prad_selection'] ) : ''; //phpcs:ignore
-		$option_ids     = isset( $_POST['prad_option_published_ids'] ) ? $this->sanitize_rest_params( json_decode( wp_unslash( $_POST['prad_option_published_ids'] ), true ) ) : array();//phpcs:ignore
+		$prad_selection = isset( $_POST['prad_selection'] ) ? product_addons()->sanitize_rest_params( $_POST['prad_selection'] ) : ''; //phpcs:ignore
+		$option_ids     = isset( $_POST['prad_option_published_ids'] ) ? product_addons()->sanitize_rest_params( json_decode( wp_unslash( $_POST['prad_option_published_ids'] ), true ) ) : array();//phpcs:ignore
+		$prad_products_selection = isset( $_POST['prad_products_selection'] ) ? product_addons()->sanitize_rest_params( $_POST['prad_products_selection'] ) : ''; // phpcs:ignore
+		$prad_products_selection = json_decode( stripslashes( $prad_products_selection ), true );
+
+		$_POST['prad_selection']            = '';
+		$_POST['prad_option_published_ids'] = '';
+		$_POST['prad_products_selection']   = '';
 
 		if ( ! empty( $option_ids ) ) {
 			foreach ( $option_ids as $id ) {
@@ -86,34 +120,12 @@ class Cart_Page {
 			$data = $this->calculate_option_price( $prad_selection, $product_id, $option_ids );
 
 			$cart_item_data['prad_selection']            = $data;
+			$cart_item_data['prad_products_selection']   = $prad_products_selection;
 			$cart_item_data['prad_selection_base_price'] = wc_get_product( $product_id )->get_price();
 			$cart_item_data['prad_selection_raw']        = $prad_selection;
 			$cart_item_data['prad_option_published_ids'] = $option_ids;
 		}
 		return $cart_item_data;
-	}
-
-	/**
-	 * Sanitize Params
-	 *
-	 * Recursively sanitizes the given parameters to ensure safe data handling.
-	 *
-	 * @param mixed $params The data to be sanitized. Can be an array, boolean, object, or string.
-	 *
-	 * @return mixed The sanitized data.
-	 */
-	public function sanitize_rest_params( $params ) {
-		if ( is_array( $params ) ) {
-			return array_map( array( $this, 'sanitize_rest_params' ), $params );
-		} elseif ( is_bool( $params ) ) {
-				return rest_sanitize_boolean( $params );
-		} elseif ( is_object( $params ) ) {
-			return $params;
-		} elseif ( is_string( $params ) ) {
-			return sanitize_text_field( $params );
-		} else {
-			return $params;
-		}
 	}
 
 	/**
@@ -132,8 +144,20 @@ class Cart_Page {
 		// $item_data = array_merge( $item_data, $data['extra_data'] );
 		// }
 		// }
+		// $prad_products_selection = $cart_item['prad_products_selection'];
+		// if ( is_array( $prad_products_selection ) ) {
+		// foreach ( $prad_products_selection as $item ) {
+		// $_id    = isset( $item['id'] ) ? (int) $item['id'] : '';
+		// $_count = isset( $item['count'] ) ? (int) $item['count'] : 1;
+		// if ( $_id ) {
+		// WC()->cart->add_to_cart( $_id, $_count );
+		// }
+		// }
+		// }
 
 		if ( isset( $cart_item['prad_selection']['extra_data'] ) ) {
+			wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
+			wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
 			$item_data = array_merge( $item_data, $cart_item['prad_selection']['extra_data'] );
 		}
 		return $item_data;
@@ -149,7 +173,7 @@ class Cart_Page {
 	 * @return array
 	 */
 	public function calculate_option_price( $prad_selection, $product_id, $option_ids ) {
-		$pro_active = product_addons()->is_lc_active();
+		$pro_active = product_addons()->handle_all_pro_block();
 		$extra_data = array();
 		$price      = 0;
 		$price_data = array();
@@ -201,6 +225,9 @@ class Cart_Page {
 				foreach ( $prad_cart_item_selection as $key => $field ) {
 					$option_data = $this->get_options_by_blockid( $merged_content, $key );
 					if ( $option_data ) {
+						if ( isset( $field['type'] ) && 'products' === $field['type'] ) {
+							continue;
+						}
 						if ( isset( $field['type'] ) && 'upload' === $field['type'] ) {
 							if ( isset( $field['value'] ) && ! empty( $field['value'] ) ) {
 								$res = '<span>';
@@ -243,7 +270,7 @@ class Cart_Page {
 
 						$opt_price = 0;
 						if ( isset( $field['_vDatas'] ) ) {
-							foreach ( $field['_vDatas'] as $index ) {
+							foreach ( $field['_vDatas'] as $i => $index ) {
 								if ( isset( $option_data[ $index ] ) ) {
 									$cost   = ( isset( $option_data[ $index ]->sale ) && $option_data[ $index ]->sale && $pro_active ) ? $option_data[ $index ]->sale : $option_data[ $index ]->regular;
 									$p_type = $option_data[ $index ]->type;
@@ -254,7 +281,17 @@ class Cart_Page {
 									) {
 										$opt_price = $opt_price + floatval( $cost );
 									} elseif ( 'per_unit' === $p_type ) {
+										if ( isset( $field['type'] ) && in_array( $field['type'], array( 'radio', 'checkbox', 'switch', 'img_switch', 'color_switch' ), true ) ) {
+											$value = 1;
+											if ( isset( $field['value'] ) && isset( $field['value'][ $i ] ) ) {
+												if ( isset( $field['value'][ $i ]['count'] ) ) {
+													$value = $field['value'][ $i ]['count'];
+												}
+											}
 											$opt_price = $opt_price + floatval( $value ) * floatval( $cost );
+										} else {
+											$opt_price = $opt_price + floatval( $value ) * floatval( $cost );
+										}
 									} elseif ( 'per_char' === $p_type ) {
 										$char_count = mb_strlen( $value ); // Get the number of characters in the string.
 										$opt_price  = $opt_price + ( $char_count * floatval( $cost ) );
@@ -315,7 +352,7 @@ class Cart_Page {
 
 						$extra_data[] = array(
 							'name'  => $field['label'],
-							'value' => $res . '<strong>  +<span class="prad-price">' . $opt_price . '</span><span class="prad-price-symbol">' . get_woocommerce_currency_symbol() . '</span></strong>',
+							'value' => $opt_price ? $res . '<strong>  +<span class="prad-price">' . $opt_price . '</span><span class="prad-price-symbol">' . get_woocommerce_currency_symbol() . '</span></strong>' : $res,
 						);
 
 						$price = $price + $opt_price;
