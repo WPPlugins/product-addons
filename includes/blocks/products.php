@@ -40,8 +40,8 @@ foreach ( $manual_products as $item ) {
 					'url'     => get_permalink( $v_id ),
 					'value'   => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
 					'img'     => wp_get_attachment_url( $product->get_image_id() ),
-					'regular' => $product->get_regular_price( 'edit' ),
-					'sale'    => $product->get_sale_price( 'edit' ),
+					'regular' => $product->get_regular_price(),
+					'sale'    => $product->get_sale_price(),
 				);
 			}
 			$_options[] = (object) $data;
@@ -55,8 +55,8 @@ foreach ( $manual_products as $item ) {
 				'url'     => get_permalink( $item->id ),
 				'value'   => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
 				'img'     => wp_get_attachment_url( $product->get_image_id() ),
-				'regular' => $product->get_regular_price( 'edit' ),
-				'sale'    => $product->get_sale_price( 'edit' ),
+				'regular' => $product->get_regular_price(),
+				'sale'    => $product->get_sale_price(),
 			);
 			$_options[] = (object) $data;
 		}

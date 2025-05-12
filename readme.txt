@@ -1,25 +1,31 @@
 === Product Addons for WooCommerce and Product Options With Custom Fields - WowAddons ===
 Contributors: wpxpo, anik4e, jakirhasan
-Tags: product addons, woocommerce product addons, extra product options, product fields, woocommerce custom field
-Requires at least: 5.0    
-Tested up to: 6.7
+Tags: product addons, woocommerce product addons, extra product options, product fields, WooCommerce product fields
+Requires at least: 5.0
+Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-Product addons for WooCommerce is the ultimate plugin that lets you add extra product options, product fields, and woocommerce custom fields.
+Product addons for WooCommerce is the ultimate plugin that lets you add extra product options, product fields, and WooCommerce product fields.
 
 == Description ==
 
-🥇 The Ultimate Product Addons Plugin - With UX That Wows.
-💲  Other Plugins Add Options. We Add Revenue.
-💞 A WPXPO Plugin Trusted by 60K+ Businesses.
-🤝 Backed by a Dedicated Support Team with 4.9/5 [Trustpilot Rating](https://uk.trustpilot.com/review/wpxpo.com).
+🥇 The Ultimate **Product Addons** Plugin - With **UX That Wows**.
+💲  Other Plugins Add Options. We Add **Revenue**.
+💞 A WPXPO Plugin **Trusted by 60K+** Businesses.
+🤝 Backed by a Dedicated Support Team with **4.9/5** [Trustpilot Rating](https://uk.trustpilot.com/review/wpxpo.com).
+
+😲[Free Demo](https://trywowaddons.wpxpo.com/) | 🔥[WowAddons Pro](https://www.wpxpo.com/product-addons-for-woocommerce/) | 📃[Documentation](https://wpxpo.com/docs/wowaddons/)
 
 Simplify product customization with our WooCommerce Custom Fields plugin! Build extra product options, including swatches, radio buttons, file uploads, sliders, date, time, and more with our state-of-the-art product addons customizer.
 
 Allow customers to purchase items tailored to their needs while upselling through priced product addons. With advanced conditional logic and a lightweight design, this custom fields plugin is perfect for upselling and cross-selling. Try the WowAddons Product Fields now and create a standout shopping experience! 
+
+## Check Out the Promo Video - Know the Power of WowAddons! ##
+
+[youtube https://www.youtube.com/watch?v=riSx5n8ae8k]
 
 ## How is it Useful? ##
 
@@ -29,9 +35,10 @@ With the 23+ custom WooCommerce product fields and a state-of-the-art product cu
 
 And if it’s too advanced, don’t worry. The custom product options logic settings will help you make personal adjustments, helping you to offer products to buyers without hassle! Whether it’s designing based on uploaded images, getting item numbers, or delivery dates, custom selections, etc. WowAddons is the ultimate product fields solution for WooCommerce! 
 
-## Check Out the Promo Video - Know the Power of WowAddons! ##
+## Curious about what WowAddons can do? Watch the video below to see its features in action! ##
 
-[youtube https://www.youtube.com/watch?v=riSx5n8ae8k]
+[youtube https://www.youtube.com/watch?v=9kyPFC7SuG4]
+
 
 ## Features of WowAddons - The Ultimate WooCommerce Product Addons Plugin! ##
 
@@ -43,22 +50,23 @@ Here are the core custom fields of WowAddons:
 ✅ **Radio Button and Checkboxes:** Use radio buttons and checkboxes to offer pricing for different product options. 
 ✅ **Switches and Dropdowns:** Let users look through and buy from different variations of your offerings using custom switches and dropdowns. 
 ✅ **File Uploads:** Let users upload design files - allow them to buy custom-designed t-shirts, mugs, and more from your store. 
-✅ **Button:**  Buyers can make educated choices using custom buttons you create with WowAddons. 
+✅ **Button:** Buyers can make educated choices using custom buttons you create with WowAddons. 
 ✅ **Image and Color Swatches:** Give the option to browse through image and color options of your products - offer extra product options to buyers. 
-✅ **Custom Color Picker:**  Create color choices for your products and let users get the color they want. 
+✅ **Products:** Add additional products as cross-sell subitems to the main products, allowing you to increase the average order value.
+✅ **Custom Color Picker:** Create color choices for your products and let users get the color they want. 
 ✅ **Date and Time:** Offer ‘on-time’ delivery by getting the date and time from the customers. 
 ✅ **Range Slider:** Buyers can select products within certain ranges with the slider. 
 ✅ **URL/Link:** Sending something to a customer online? Collect the link from them using the URL addon. 
 ✅ **Mail:** Collect emails from users to send them their order details. 
 ✅ **Number:** Let users select the number of products (or anything else) with the number block. 
-✅ **Telephone:** Collect a user’s telephone number - offer them details of their purchases.  
+✅ **Telephone:** Collect a user’s telephone number - offer them details of their purchases. 
 ✅ **Text Area:** Collect user information using the text area field. 
 ✅ **Heading and Section:** Use custom headings and sections in the product customizer on your WooCommerce store. 
 ✅ **Short Code:** Use shortcodes to offer extra product options on your store. 
 ✅ **Separator and Spacer:** Use spacers and separators to personalize your product customizer with WowAddons. 
 
 
-## Why Use WowAddons WooCommerce Custom Product Options Plugin?  ##
+## Why Use WowAddons WooCommerce Custom Product Options Plugin? ##
 
 **Show Options - for Any or All Products**
 
@@ -98,7 +106,7 @@ Thank you for considering WowAddons. We have more plugins that can be beneficial
 
 💸 [**WowRevenue:**](https://wordpress.org/plugins/revenue/) The premier WooCommerce plugin for discounts, offering product bundles, BOGO deals, bulk discounts, and more. Increase order value and revenue with seamless WooCommerce Product Options.
 
-🧲 [**WowOptin:**](https://wordpress.org/plugins/optin/)  A cutting-edge plugin for creating opt-ins and popups to capture leads and drive sales. It's Canva-like builder ensures quick, customized designs to meet your goals.
+🧲 [**WowOptin:**](https://wordpress.org/plugins/optin/) A cutting-edge plugin for creating opt-ins and popups to capture leads and drive sales. It's Canva-like builder ensures quick, customized designs to meet your goals.
 
 📦 [**WholesaleX:**](https://wordpress.org/plugins/wholesalex/) An all-in-one WooCommerce solution for wholesaling, with features for B2B and B2C hybrid stores. Manage retail and wholesale effortlessly with advanced tools.
 
@@ -161,7 +169,7 @@ Yes, you can allow your customers to upload images or files by using WowAddons.
 
 Yes, you can assign extra options to specific products or products from specific categories.
 
-= Is custom logic available for all product option fields?  =
+= Is custom logic available for all product option fields? =
 
 No, for some product fields like Headings, Texts, advanced custom logic options are not available. But it’s available for other addon options. 
 
@@ -176,6 +184,15 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.0.4 – 7 May 2025 =
+* Update: Compatibility with WowStore Currency Switcher addon.
+* Update: Compatibility with FOX – Currency Switcher Professional for WooCommerce plugin.
+* Update: Compatibility with YayCurrency – WooCommerce Multi-Currency Switcher plugin.
+* Update: Compatibility with CURCY – Multi Currency for WooCommerce plugin.
+* Update: Compatibility with Currency Switcher for WooCommerce plugin by WPExperts.
+* Update: Compatibility with YITH Multi Currency Switcher for WooCommerce plugin.
+* Update: Compatibility with Currency Switcher for WooCommerce plugin by WP Wham.
+
 = 1.0.3 – 28 April 2025 =
 * Fix: Theme compatibility issues with popular themes.
 * Fix: Block style mismatch between frontend and backend.

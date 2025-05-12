@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.3\n"
+"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/product-addons\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-04-28T10:43:09+00:00\n"
+"POT-Creation-Date: 2025-05-07T11:15:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -44,8 +44,8 @@ msgstr ""
 
 #: includes/admin/class-options.php:80
 #: includes/admin/class-options.php:81
+#: includes/admin/class-options.php:103
 #: includes/admin/class-options.php:104
-#: includes/admin/class-options.php:105
 msgid "WowAddons"
 msgstr ""
 
@@ -65,15 +65,15 @@ msgstr ""
 msgid "Analytics"
 msgstr ""
 
-#: includes/admin/class-options.php:112
+#: includes/admin/class-options.php:111
 msgid "License"
 msgstr ""
 
-#: includes/admin/class-options.php:135
+#: includes/admin/class-options.php:134
 msgid "Switch to Pro"
 msgstr ""
 
-#: includes/admin/class-options.php:137
+#: includes/admin/class-options.php:136
 #: assets/js/wowaddons.js:2
 msgid "Renew License"
 msgstr ""
@@ -88,55 +88,55 @@ msgstr ""
 msgid "or drag and drop"
 msgstr ""
 
-#: includes/class-deactive.php:82
+#: includes/class-deactive.php:86
 msgid "I no longer need the plugin."
 msgstr ""
 
-#: includes/class-deactive.php:87
+#: includes/class-deactive.php:91
 msgid "I found a better plugin."
 msgstr ""
 
-#: includes/class-deactive.php:88
+#: includes/class-deactive.php:92
 msgid "Please share which plugin."
 msgstr ""
 
-#: includes/class-deactive.php:93
+#: includes/class-deactive.php:97
 msgid "The plugin suddenly stopped working."
 msgstr ""
 
-#: includes/class-deactive.php:94
+#: includes/class-deactive.php:98
 msgid "Please share more details."
 msgstr ""
 
-#: includes/class-deactive.php:99
+#: includes/class-deactive.php:103
 msgid "I could not get the plugin to work."
 msgstr ""
 
-#: includes/class-deactive.php:104
+#: includes/class-deactive.php:108
 msgid "It's a temporary deactivation."
 msgstr ""
 
-#: includes/class-deactive.php:109
+#: includes/class-deactive.php:113
 msgid "Other."
 msgstr ""
 
-#: includes/class-deactive.php:110
+#: includes/class-deactive.php:114
 msgid "Please share the reason."
 msgstr ""
 
-#: includes/class-deactive.php:135
+#: includes/class-deactive.php:142
 msgid "Quick Feedback"
 msgstr ""
 
-#: includes/class-deactive.php:140
+#: includes/class-deactive.php:147
 msgid "If you have a moment, please let us know why you are deactivating WowAddons:"
 msgstr ""
 
-#: includes/class-deactive.php:157
+#: includes/class-deactive.php:164
 msgid "Submit & Deactivate"
 msgstr ""
 
-#: includes/class-deactive.php:158
+#: includes/class-deactive.php:165
 msgid "Skip & Deactivate"
 msgstr ""
 
@@ -185,24 +185,24 @@ msgstr ""
 msgid "Not Option found in Trash"
 msgstr ""
 
-#: includes/class-render-blocks.php:391
+#: includes/class-render-blocks.php:401
 msgid "Addons Price "
 msgstr ""
 
-#: includes/class-render-blocks.php:395
+#: includes/class-render-blocks.php:405
 msgid "Total "
 msgstr ""
 
-#: includes/order/class-cart-page.php:249
+#: includes/order/class-cart-page.php:253
 #: assets/js/wowaddons.js:2
 msgid "Name"
 msgstr ""
 
-#: includes/order/class-cart-page.php:249
+#: includes/order/class-cart-page.php:253
 msgid "Path"
 msgstr ""
 
-#: includes/order/class-cart-page.php:257
+#: includes/order/class-cart-page.php:261
 msgid "Count"
 msgstr ""
 

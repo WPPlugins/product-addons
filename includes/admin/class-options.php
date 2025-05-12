@@ -1,4 +1,4 @@
-<?php
+<?php //phpcs:ignore
 /**
  * Options Action.
  *
@@ -97,7 +97,6 @@ class Options {
 		$menu_lists              = array();
 		$menu_lists['lists']     = esc_html__( 'Option Lists', 'product-addons' );
 		$menu_lists['analytics'] = esc_html__( 'Analytics', 'product-addons' );
-		// $menu_lists['settings']  = esc_html__( 'Settings', 'product-addons' );
 
 		add_submenu_page(
 			'edit.php?post_type=product',

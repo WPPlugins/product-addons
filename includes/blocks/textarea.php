@@ -51,6 +51,6 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 			maxlength="<?php echo esc_attr( $max ? $max : 0 ); ?>"
 			rows="<?php echo esc_attr( $step ? $step : 0 ); ?>"
 			value="<?php echo esc_html( $value ); ?>"
-			data-val="<?php echo esc_attr( apply_filters( 'prad_handle_blocks_pricing', 'price', $item->regular, $item->sale ) ); ?>"
+			data-val="<?php echo esc_attr( $price_obj['price'] ); ?>"
 		></textarea>
 </div>

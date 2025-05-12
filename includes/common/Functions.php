@@ -285,7 +285,6 @@ class Functions {
 		if ( ! is_wp_error( $install_result ) ) {
 			activate_plugin( $plugin );
 			return array( 'done' => false );
-			die();
 		}
 
 		return array( 'done' => true );
@@ -307,37 +306,6 @@ class Functions {
 			wp_enqueue_style( 'prad-addons-css-' . $id );
 			wp_add_inline_style( 'prad-addons-css-' . $id, $prad_addons_css );
 		}
-	}
-
-	/**
-	 * Generate dummy options based on an array of IDs.
-	 *
-	 * Each option contains:
-	 * - id (int): The unique identifier.
-	 * - value (string): A label derived from the ID.
-	 * - regular (float): The regular price.
-	 * - sale (float): The sale price.
-	 * - type (string): The pricing type, e.g., 'flat'.
-	 * - img (string): A placeholder image URL based on the ID.
-	 *
-	 * @param int[] $ids Array of numeric IDs to generate dummy options for.
-	 *
-	 * @return array[] Array of associative arrays representing options.
-	 */
-	public function generate_dummy_options_by_ids( $ids ) {
-		$options = array();
-
-		foreach ( $ids as $index => $id ) {
-			$obj          = new \stdClass();
-			$obj->value   = 'Option ' . ( $index + 1 );
-			$obj->type    = 'fixed';
-			$obj->regular = ( $index === 0 ) ? '5' : ( ( $index === 1 ) ? '3' : '15' );
-			$obj->sale    = '';
-
-			$options[] = $obj;
-		}
-
-		return $options;
 	}
 
 	/**
@@ -363,10 +331,137 @@ class Functions {
 		}
 	}
 
+	/**
+	 * Returns a structured price object with numeric and formatted HTML price.
+	 *
+	 * If a sale price is provided, the returned price is the sale price, and the
+	 * HTML includes both the regular and sale prices. Otherwise, it returns only
+	 * the regular price.
+	 *
+	 * @since 1.0.3
+	 *
+	 * @param float|string $regular The regular price.
+	 * @param float|string $sale    The sale price. If empty or false, regular price is used.
+	 *
+	 * @return array {
+	 *     @type float  $price The numeric value of the applicable price.
+	 *     @type string $html  The formatted HTML price string.
+	 * }
+	 */
 	public function get_price_object( $regular, $sale ) {
 		return array(
 			'price' => $sale ? floatval( $sale ) : floatval( $regular ),
 			'html'  => $sale ? '<span class="pricex"><del>' . wc_price( $regular ) . '</del> <ins>' . wc_price( $sale ) . '</ins></span>' : '<span class="pricex">' . wc_price( $regular ) . '</span>',
 		);
+	}
+
+	/**
+	 * Converts the given price to the current currency based on active currency switchers.
+	 *
+	 * This function checks for various currency switcher plugins (e.g., WowStore Switcher,
+	 * WooCommerce Currency Switcher, CURCY, Yay_Currency, etc.) and applies the appropriate
+	 * conversion logic to the provided price. If no currency switcher is active, the original
+	 * price is returned.
+	 *
+	 * @since 1.0.4
+	 *
+	 * @param float $price The original price to be converted.
+	 *
+	 * @return float The converted price based on the active currency switcher, or the original price if no switcher is active.
+	 */
+	public function get_currency_converted_price( $price ) {
+		$price = floatval( $price );
+
+		// WowStore Switcher.
+		if ( defined( 'WOPB_VER' ) && defined( 'WOPB_PRO_VER' ) && class_exists( 'WOPB_PRO\Currency_Switcher_Action' ) ) {
+			$current_currency_code = wopb_function()->get_setting( 'wopb_current_currency' );
+			$default_currency      = wopb_function()->get_setting( 'wopb_default_currency' );
+			$current_currency      = \WOPB_PRO\Currency_Switcher_Action::get_currency( $current_currency_code );
+			if ( ! $current_currency ) {
+				$current_currency = $default_currency;
+			}
+
+			if ( $current_currency_code !== $default_currency ) {
+				$wopb_current_currency_rate = floatval( ( isset( $current_currency['wopb_currency_rate'] ) && $current_currency['wopb_currency_rate'] > 0 && ! ( '' === $current_currency['wopb_currency_rate'] ) ) ? $current_currency['wopb_currency_rate'] : 1 );
+				$wopb_current_exchange_fee  = floatval( ( isset( $current_currency['wopb_currency_exchange_fee'] ) && $current_currency['wopb_currency_exchange_fee'] >= 0 && ! ( '' === $current_currency['wopb_currency_exchange_fee'] ) ) ? $current_currency['wopb_currency_exchange_fee'] : 0 );
+				$total_rate                 = ( $wopb_current_currency_rate + $wopb_current_exchange_fee );
+				return $price * $total_rate;
+			}
+		}
+
+		// WooCommerce Currency Switcher by WPExperts.
+		if ( defined( 'WCCS_VERSION' ) ) {
+			$price = apply_filters( 'woocommerce_product_addons_option_price_raw', $price, '' );
+			return $price;
+		}
+
+		// CURCY Currency Switcher.
+		if ( defined( 'WOOMULTI_CURRENCY_F_VERSION' ) && function_exists( 'wmc_get_price' ) && class_exists( 'WOOMULTI_CURRENCY_F_Data' ) ) {
+			$curcy = \WOOMULTI_CURRENCY_F_Data::get_ins();
+			if ( $curcy->get_enable() ) {
+				$price = wmc_get_price( $price );
+			}
+		}
+
+		// Yay_Currency Switcher.
+		if ( defined( 'YAY_CURRENCY_VERSION' ) ) {
+			$price = apply_filters( 'yay_currency_convert_price', $price, '' );
+			return $price;
+		}
+
+		// FOX - Currency Switcher.
+		if ( defined( 'WOOCS_VERSION' ) ) {
+			$price = apply_filters( 'woocs_convert_price', $price, '' );
+			return $price;
+		}
+
+		// Currency Switcher for WooCommerce by wpwham.
+		if ( function_exists( 'alg_get_current_currency_code' ) && function_exists( 'alg_convert_price' ) ) {
+			$default_currency      = get_option( 'woocommerce_currency' );
+			$current_currency_code = alg_get_current_currency_code();
+			if ( $current_currency_code !== $default_currency ) {
+				$price = alg_convert_price(
+					array(
+						'price'         => $price,
+						'currency'      => $current_currency_code,
+						'currency_from' => $default_currency,
+						'format_price'  => 'no',
+					)
+				);
+			}
+		}
+
+		// Yith Currency Switcher.
+		if ( function_exists( 'yith_wcmcs_convert_price' ) ) {
+			$price = yith_wcmcs_convert_price( $price );
+			return $price;
+		}
+
+		return $price;
+	}
+
+	/**
+	 * Retrieves currency conversion data including rate and extra value.
+	 *
+	 * This method calculates the converted currency rate by comparing
+	 * two values from `get_currency_converted_price()`. It returns an array
+	 * with the active status, rate difference, and extra amount.
+	 *
+	 * @since 1.0.4
+	 * @return array {
+	 *     @type bool   $cr_active Whether currency conversion is active (rate ≠ 1).
+	 *     @type float  $cr_rate   The currency conversion rate difference.
+	 *     @type float  $cr_extra  The extra value included in the conversion.
+	 * }
+	 */
+	public function get_currency_converted_data() {
+		$custom_array              = array();
+		$_extra                    = $this->get_currency_converted_price( 0 );
+		$_rate                     = $this->get_currency_converted_price( 1 ) - $_extra;
+		$custom_array['cr_active'] = 1 !== $_rate ? true : false;
+		$custom_array['cr_rate']   = $_rate;
+		$custom_array['cr_extra']  = $_extra;
+
+		return $custom_array;
 	}
 }

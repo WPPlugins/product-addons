@@ -50,7 +50,7 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 			type="text"
 			id="<?php echo esc_attr( $blockid ); ?>-prad-text-field"
 			placeholder="<?php echo esc_attr( $placeholder ); ?>"
-			data-val="<?php echo esc_attr( apply_filters( 'prad_handle_blocks_pricing', 'price', $item->regular, $item->sale ) ); ?>"></input>
+			data-val="<?php echo esc_attr( $price_obj['price'] ); ?>"></input>
 			<?php if ( $pricePosition !== 'with_title' && $item->type != 'no_cost' ) : ?>
 				<div class="prad-block-price prad-text-upper">
 					<?php echo wp_kses( $price_obj['html'], $prad_allowed_html_tags ); ?>

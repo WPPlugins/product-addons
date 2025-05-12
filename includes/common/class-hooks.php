@@ -20,14 +20,7 @@ class Hooks {
 	 * Constructor
 	 */
 	public function __construct() {
-		add_filter( 'prad_handle_blocks_pricing', array( $this, 'handle_blocks_pricing' ), 10, 3 );
-
-		add_filter( 'prad_blocks_price_html_show', array( $this, 'handle_prad_blocks_price_html_show' ), 10, 4 );
 		add_filter( 'prad_blocks_price_both_show', array( $this, 'handle_prad_blocks_price_both_show' ), 10, 4 );
-
-		add_filter( 'prad_blocks_price_sale', array( $this, 'handle_prad_blocks_price_sale' ), 10, 4 );
-		add_filter( 'prad_blocks_price_raw', array( $this, 'handle_prad_blocks_price_raw' ), 10, 1 );
-
 		add_action( 'prad_delete_option_product_meta', array( $this, 'delete_option_product_meta_callback' ), 10, 1 );
 
 		add_action( 'prad_enqueue_block_css', array( $this, 'enqueue_block_css_callback' ), 10 );
@@ -46,18 +39,21 @@ class Hooks {
 	public function enqueue_block_js_callback() {
 		wp_enqueue_script( 'prad-front-script', PRAD_URL . 'assets/js/wowactions.min.js', array( 'wp-api-fetch', 'jquery' ), PRAD_VER, true );
 		wp_enqueue_script( 'prad-date-script', PRAD_URL . 'assets/js/wowdate.js', array( 'jquery' ), PRAD_VER, true );
-		// wp_enqueue_script( 'prad-color-script', PRAD_URL . 'assets/js/wowcolor.js', array( 'jquery' ), PRAD_VER, true );
 		wp_localize_script(
 			'prad-front-script',
 			'prad_option_front',
-			array(
-				'url'            => PRAD_URL,
-				'nonce'          => wp_create_nonce( 'prad-nonce' ),
-				'isActive'       => product_addons()->is_lc_active(),
-				'decimal_sep'    => get_option( 'woocommerce_price_decimal_sep', '.' ),
-				'num_decimals'   => get_option( 'woocommerce_price_num_decimals', '2' ),
-				'currency_pos'   => get_option( 'woocommerce_currency_pos', 'left' ),
-				'currencySymbol' => function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$',
+			array_merge(
+				array(
+					'url'            => PRAD_URL,
+					'nonce'          => wp_create_nonce( 'prad-nonce' ),
+					'isActive'       => product_addons()->is_lc_active(),
+					'thousand_sep'   => get_option( 'woocommerce_price_thousand_sep', ',' ),
+					'decimal_sep'    => get_option( 'woocommerce_price_decimal_sep', '.' ),
+					'num_decimals'   => get_option( 'woocommerce_price_num_decimals', '2' ),
+					'currency_pos'   => get_option( 'woocommerce_currency_pos', 'left' ),
+					'currencySymbol' => function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$',
+				),
+				product_addons()->get_currency_converted_data(),
 			)
 		);
 	}
@@ -151,69 +147,23 @@ class Hooks {
 	 * @param string $type       The type of price calculation.
 	 * @param float  $regular    The regular price of the product.
 	 * @param float  $sale       The sale price of the product.
-	 * @param int    $product_id The ID of the product.
 	 *
 	 * @return float The calculated price based on the type.
 	 */
-	public function handle_prad_blocks_price_sale( $type, $regular, $sale, $product_id ) {
-		$sale = $this->handle_prad_sale_price( $sale );
-		$type = $type ? $type : 'fixed';
+	public function handle_prad_blocks_price_sale( $type, $regular, $sale ) {
+		$sale      = $this->handle_prad_sale_price( $sale );
+		$type      = $type ? $type : 'fixed';
+		$to_return = 0;
 		switch ( $type ) {
 			case 'no_cost':
-				return 0;
+				$to_return = 0;
+				break;
 			default:
-				$regular = floatval( $regular );
-				$sale    = $sale ? $sale : null;
-				return $sale ?? $regular;
+				$regular   = floatval( $regular );
+				$sale      = $sale ? $sale : null;
+				$to_return = $sale ?? $regular;
 		}
-	}
-	/**
-	 * Handle Pricing
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param string $regular Regular Price.
-	 *
-	 * @return string
-	 */
-	public function handle_prad_blocks_price_raw( $regular ) {
-		return $regular;
-	}
-
-	/**
-	 * Handle Pricing Blocks
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param string $type    Determines the return type ('price', 'html', or 'both').
-	 * @param float  $regular Regular price.
-	 * @param float  $sale    Sale price.
-	 *
-	 * @return mixed Returns price, HTML, or both based on the $type parameter.
-	 */
-	public function handle_blocks_pricing( $type, $regular, $sale ) {
-		$regular = floatval( $regular );
-		$sale    = $this->handle_prad_sale_price( $sale );
-		$type    = $type ? $type : 'fixed';
-
-		$is_free = $sale && strtolower( $sale ) === 'free';
-
-		switch ( $type ) {
-			case 'both':
-				return array(
-					'price' => $sale ?? $regular,
-					'html'  => $is_free ? '' : $this->get_price_html( $regular, $sale ),
-				);
-
-			case 'html':
-				return $is_free ? '' : $this->get_price_html( $regular, $sale );
-
-			case 'price':
-				return $sale ?? $regular;
-
-			default:
-				return $regular;
-		}
+		return 'percentage' === $type ? $to_return : product_addons()->get_currency_converted_price( $to_return );
 	}
 
 	/**
@@ -225,12 +175,12 @@ class Hooks {
 	 * @return string HTML representation of the pricing.
 	 */
 	private function get_price_html( $regular, $sale ) {
-		$currency_symbol = get_woocommerce_currency_symbol();
-		$html            = '';
+		$regular = $regular ? product_addons()->get_currency_converted_price( $regular ) : 0;
+		$html    = '';
 		// $html            = '<span class="pricex">' . $regular . $currency_symbol . '</span>';
 		$html = '<span class="pricex">' . wc_price( $regular ) . '</span>';
 		if ( $sale ) {
-			// $html = '<span class="pricex"><del>' . $regular . $currency_symbol . '</del> <ins>' . $sale . $currency_symbol . '</ins></span>';
+			$sale = product_addons()->get_currency_converted_price( $sale );
 			if ( $regular ) {
 				$html = '<span class="pricex"><del>' . wc_price( $regular ) . '</del> <ins>' . wc_price( $sale ) . '</ins></span>';
 			} else {
@@ -278,7 +228,7 @@ class Hooks {
 				'max'          => true,
 				'format'       => true,
 				'class'        => true,
-				'step'        => true,
+				'step'         => true,
 				'disabled'     => true,
 				'readonly'     => true,
 				'required'     => true,
@@ -372,7 +322,7 @@ class Hooks {
 				$option_settings = json_decode( stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
 
 				if ( is_array( $option_settings ) ) {
-					if ( in_array( $option_id, $option_settings, false ) ) {
+					if ( in_array( $option_id, $option_settings, false ) ) { //phpcs:ignore
 						$option_settings = array_values( array_diff( $option_settings, array( $option_id ) ) );
 					}
 				} else {
@@ -389,7 +339,7 @@ class Hooks {
 							$meta_inc = json_decode( stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
 						}
 						if ( is_array( $meta_inc ) ) {
-							if ( in_array( $option_id, $meta_inc, false ) ) {
+							if ( in_array( $option_id, $meta_inc, false ) ) { //phpcs:ignore
 								$meta_inc = array_values( array_diff( $meta_inc, array( $option_id ) ) );
 							}
 						} else {
@@ -407,7 +357,7 @@ class Hooks {
 					foreach ( $assigned_data['excludes'] as $key => $exclude ) {
 						$meta_exc = json_decode( stripslashes( get_term_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
 						if ( is_array( $meta_exc ) ) {
-							if ( in_array( $option_id, $meta_exc, false ) ) {
+							if ( in_array( $option_id, $meta_exc, false ) ) { //phpcs:ignore
 								$meta_exc = array_values( array_diff( $meta_exc, array( $option_id ) ) );
 							}
 						} else {

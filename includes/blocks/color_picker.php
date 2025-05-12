@@ -53,7 +53,7 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 				type="color"
 				value="<?php echo esc_attr( isset( $defval ) ? trim( $defval, '"' ) : '' ); ?>"
 				id="<?php echo esc_attr( $blockid ); ?>"
-				data-val="<?php echo esc_attr( apply_filters( 'prad_handle_blocks_pricing', 'price', $item->regular, $item->sale ) ); ?>" />
+				data-val="<?php echo esc_attr( $price_obj['price'] ); ?>" />
 
 			<div class="prad-input-wrapper prad-d-flex prad-item-center prad-justify-between prad-gap-24 prad-w-full">
 				<input

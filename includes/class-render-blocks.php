@@ -323,6 +323,15 @@ class Render_Blocks {
 	public function before_add_to_cart_button() {
 		global $product;
 		$product_id = $product->get_id();
+		$variations = array();
+		if ( $product->is_type( 'variable' ) ) {
+			$variation_ids = $product->get_children();
+
+			foreach ( $variation_ids as $variation_id ) {
+				$variation                   = wc_get_product( $variation_id );
+				$variations[ $variation_id ] = product_addons()->get_currency_converted_price($variation->get_price( 'edit' ));
+			}
+		}
 
 		$option_all = json_decode( stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
 		$option_all = is_array( $option_all ) ? $option_all : array();
@@ -375,7 +384,8 @@ class Render_Blocks {
 			$prad_allowed_html_tags = apply_filters( 'get_prad_allowed_html_tags', array() );
 
 			$prad_blocks      = '<div class="prad-addons-wrapper">';
-				$prad_blocks .= '<span class="prad-field-none" id="prad_base_price">' . esc_html( $product->get_price( 'edit' ) ) . '</span>';
+				$prad_blocks .= '<span class="prad-field-none" id="prad_variations_list" data-variations="' . esc_attr( wp_json_encode( $variations ) ) . '"></span>';
+				$prad_blocks .= '<span class="prad-field-none" id="prad_base_price">' . esc_html( product_addons()->get_currency_converted_price( $product->get_price( 'edit' ) ) ) . '</span>';
 				$prad_blocks .= '<input type="hidden" name="prad_selection" id="prad_selection" />';
 				$prad_blocks .= '<input type="hidden" name="prad_products_selection" id="prad_products_selection" />';
 				$prad_blocks .= '<input type="hidden" name="prad_option_published_ids" id="prad_option_published_ids" value="' . esc_html( wp_json_encode( $published_ids ) ) . '"/>';
@@ -386,14 +396,14 @@ class Render_Blocks {
 				$prad_blocks .= '</div>';
 			}
 
-				$prad_blocks         .= '<div class="prad-mb-32 prad-mt-48">';
+				$prad_blocks         .= '<div class="prad-mb-32 prad-mt-48 prad-product-price-summary">';
 					$prad_blocks     .= '<div>';
 						$prad_blocks .= '<strong>' . __( 'Addons Price ', 'product-addons' ) . '&nbsp;&nbsp;:&nbsp;</strong>';
 						$prad_blocks .= '<span id="prad_option_price">' . wc_price( 0 ) . '</span>';
 					$prad_blocks     .= '</div>';
 					$prad_blocks     .= '<div>';
 						$prad_blocks .= '<strong>' . __( 'Total ', 'product-addons' ) . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;</strong>';
-						$prad_blocks .= '<span id="prad_option_total_price">' . wc_price( $product->get_price( 'edit' ) ) . '</span>';
+						$prad_blocks .= '<span id="prad_option_total_price">' . wc_price( product_addons()->get_currency_converted_price( $product->get_price( 'edit' ) ) ) . '</span>';
 					$prad_blocks     .= '</div>';
 				$prad_blocks         .= '</div>';
 			$prad_blocks             .= '</div>';

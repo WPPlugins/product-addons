@@ -10,7 +10,6 @@ namespace PRAD;
 defined( 'ABSPATH' ) || exit;
 
 $item      = $_options[0];
-$price     = apply_filters( 'prad_blocks_price_sale', $item->type, $item->regular, $item->sale, $productid );
 $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->regular, $item->sale, $productid );
 
 

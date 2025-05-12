@@ -20,7 +20,7 @@ class Cart_Page {
 		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'save_custom_meta_to_cart' ), 10, 2 );
 		add_filter( 'woocommerce_get_item_data', array( $this, 'display_custom_meta_in_cart' ), 10, 2 );
 		// add_action( 'woocommerce_add_order_item_meta', array( $this, 'save_custom_meta_to_order' ), 10, 2 );
-		add_action( 'woocommerce_before_calculate_totals', array( $this, 'woocommerce_before_calculate_totals' ), 99, 1 );
+		add_action( 'woocommerce_before_calculate_totals', array( $this, 'woocommerce_before_calculate_totals' ), 999, 1 );
 		add_action( 'woocommerce_add_to_cart', array( $this, 'prad_add_option_product_to_cart' ), 10, 6 );
 	}
 
@@ -67,9 +67,10 @@ class Cart_Page {
 			if ( ! empty( $cart_item['prad_selection']['price'] ) ) {
 				$product       = $cart_item['data'];
 				$option_price  = floatval( $cart_item['prad_selection']['price'] );
-				$product_price = floatval( floatval( $product->get_price( 'edit' ) ) );
+				$raw_product   = wc_get_product( $cart_item['product_id'] );
+				$product_price = floatval( floatval( $raw_product->get_price( 'edit' ) ) );
+				$option_price  = $option_price + $product_price;
 
-				$option_price = $option_price + $product_price;
 				$product->set_price( $option_price );
 			}
 		}
@@ -138,12 +139,15 @@ class Cart_Page {
 	 */
 	public function display_custom_meta_in_cart( $item_data, $cart_item ) {
 		// approach 1
-		// if ( isset( $cart_item['prad_selection_raw'] ) ) {
-		// $data = $this->calculate_option_price( $cart_item['prad_selection_raw'], $cart_item['product_id'], $cart_item['prad_option_published_ids'] );
-		// if ( isset( $data['extra_data'] ) ) {
-		// $item_data = array_merge( $item_data, $data['extra_data'] );
-		// }
-		// }
+		if ( isset( $cart_item['prad_selection_raw'] ) ) {
+			$data = $this->calculate_option_price( $cart_item['prad_selection_raw'], $cart_item['product_id'], $cart_item['prad_option_published_ids'] );
+			if ( isset( $data['extra_data'] ) ) {
+				wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
+				wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
+				$item_data = array_merge( $item_data, $data['extra_data'] );
+			}
+		}
+
 		// $prad_products_selection = $cart_item['prad_products_selection'];
 		// if ( is_array( $prad_products_selection ) ) {
 		// foreach ( $prad_products_selection as $item ) {
@@ -155,11 +159,11 @@ class Cart_Page {
 		// }
 		// }
 
-		if ( isset( $cart_item['prad_selection']['extra_data'] ) ) {
-			wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
-			wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
-			$item_data = array_merge( $item_data, $cart_item['prad_selection']['extra_data'] );
-		}
+		// if ( isset( $cart_item['prad_selection']['extra_data'] ) ) {
+		// wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
+		// wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
+		// $item_data = array_merge( $item_data, $cart_item['prad_selection']['extra_data'] );
+		// }
 		return $item_data;
 	}
 
@@ -349,10 +353,9 @@ class Cart_Page {
 							}
 							$price_data[ $field['optionid'] ] += $opt_price;
 						}
-
 						$extra_data[] = array(
 							'name'  => $field['label'],
-							'value' => $opt_price ? $res . '<strong>  +<span class="prad-price">' . $opt_price . '</span><span class="prad-price-symbol">' . get_woocommerce_currency_symbol() . '</span></strong>' : $res,
+							'value' => $opt_price ? $res . '<strong>  +<span class="prad-price">' . wc_price( product_addons()->get_currency_converted_price( $opt_price ) ) . '</span></strong>' : $res,
 						);
 
 						$price = $price + $opt_price;

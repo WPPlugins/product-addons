@@ -1,4 +1,4 @@
-<?php
+<?php //phpcs:ignore
 namespace PRAD;
 
 defined( 'ABSPATH' ) || exit;
@@ -104,7 +104,7 @@ class Notice {
 			activate_plugin( $plugin . '/' . $plugin . '.php' );
 		}
 
-		if ( wp_doing_ajax() || is_network_admin() || isset( $_GET['activate-multi'] ) || isset( $_POST['action'] ) && 'activate-selected' == sanitize_text_field( $_POST['action'] ) ) {
+		if ( wp_doing_ajax() || is_network_admin() || isset( $_GET['activate-multi'] ) || isset( $_POST['action'] ) && 'activate-selected' == sanitize_text_field( $_POST['action'] ) ) { //phpcs:ignore
 			return;
 		}
 
@@ -115,7 +115,6 @@ class Notice {
 	 * Installation Notice CSS
 	 *
 	 * @since v.1.0.0
-	 * @return STRING || CSS
 	 */
 	public function notice_css() {
 		?>
@@ -416,7 +415,6 @@ class Notice {
 	 * Installation Notice JS
 	 *
 	 * @since v.1.0.0
-	 * @return STRING | JS
 	 */
 	public function notice_js() {
 		?>
