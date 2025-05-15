@@ -23,6 +23,77 @@ class Render_Blocks {
 	 */
 	public function __construct() {
 		add_action( 'woocommerce_before_add_to_cart_button', array( $this, 'before_add_to_cart_button' ), 100 );
+		add_filter( 'woocommerce_product_get_gallery_image_ids', array( $this, 'prad_add_custom_gallery_image' ), 99, 2 );
+	}
+
+	public function prad_add_custom_gallery_image( $gallery_image_ids, $product ) {
+
+		$published_options = $this->get_prad_option_ids( $product->get_id() );
+		if ( empty( $published_options ) ) {
+			return $gallery_image_ids;
+		}
+
+		$image_data = get_option( 'prad_product_image_update_data', array() );
+		if ( empty( $image_data ) ) {
+			return $gallery_image_ids;
+		}
+
+		$custom_image_id = array();
+		foreach ( $image_data as $ids ) {
+			$custom_image_id = array_merge( $custom_image_id, $ids );
+		}
+
+		$gallery_image_ids = array_values( array_unique( array_merge( $gallery_image_ids, $custom_image_id ) ) );
+
+		return $gallery_image_ids;
+	}
+
+	public function get_prad_option_ids( $product_id ) {
+		$option_all = json_decode( stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
+		$option_all = is_array( $option_all ) ? $option_all : array();
+
+		$option_product = json_decode( stripslashes( get_post_meta( $product_id, 'prad_product_assigned_meta_inc', true ) ), true );
+		$option_product = is_array( $option_product ) ? $option_product : array();
+
+		$option_exclude = json_decode( stripslashes( get_post_meta( $product_id, 'prad_product_assigned_meta_exc', true ) ), true );
+		$option_exclude = is_array( $option_exclude ) ? $option_exclude : array();
+
+		$option_term = array();
+		$terms       = get_the_terms( $product_id, 'product_cat' );
+		if ( $terms && ! is_wp_error( $terms ) ) {
+			foreach ( $terms as $term ) {
+				$meta_inc = json_decode( stripslashes( get_term_meta( $term->term_id, 'prad_term_assigned_meta_inc', true ) ), true );
+				if ( is_array( $meta_inc ) ) {
+					$option_term = array_unique( array_merge( $option_term, $meta_inc ) );
+				}
+			}
+		}
+
+		$merged     = array_unique( array_merge( $option_all, $option_term, $option_product ) );
+		$option_ids = array_diff( $merged, $option_exclude );
+
+		$option_data   = array();
+		$published_ids = array();
+		if ( is_array( $option_ids ) && ! empty( $option_ids ) ) {
+			foreach ( $option_ids as $k => $opt_id ) {
+				$status = get_post_status( $opt_id );
+				if ( 'publish' === $status ) {
+					$content = get_post_meta( $opt_id, 'prad_addons_blocks', true );
+					$content = wp_json_encode( $content );
+					$content = json_decode( $content );
+
+					if ( ! empty( $content ) ) {
+						product_addons()->render_addon_css( $opt_id );
+						$option_data[ $opt_id ] = $content;
+						$published_ids[]        = $opt_id;
+					}
+				}
+				if ( ! $status ) {
+					do_action( 'prad_delete_option_product_meta', $opt_id );
+				}
+			}
+		}
+		return $published_ids;
 	}
 
 	/**
@@ -76,7 +147,7 @@ class Render_Blocks {
 						data-fieldconditions="<?php echo esc_attr( wp_json_encode( $this->get_property( $single_option, 'fieldConditions' ) ) ); ?>">
 						<div class="prad-section-header prad-accordion-header prad-cursor-<?php echo esc_attr( $show_accordion ? 'pointer' : 'default' ); ?> prad-section-head-<?php echo esc_attr( ( $show_accordion || ! $hide ) ? 'active' : 'inactive' ); ?>">
 							<?php if ( ! $hide ) : ?>
-								<div class="prad-relative prad-w-fit">
+								<div class="prad-relative prad-w-fit prad-section-title">
 									<div class="prad-block-title">
 										<?php
 										$section_label = $this->get_property( $single_option, 'label' );
@@ -111,7 +182,7 @@ class Render_Blocks {
 							style="max-height: 100%">
 							<div class="prad-section-container">
 								<?php
-								echo wp_kses( $this->build_prad_blocks( $this->get_property( $single_option, 'innerBlocks' ), $productid, '' ), $prad_allowed_html_tags );
+								echo product_addons()->get_wp_kses_content( $this->build_prad_blocks( $this->get_property( $single_option, 'innerBlocks' ), $productid, '' ) );
 								?>
 							</div>
 						</div>
@@ -163,17 +234,18 @@ class Render_Blocks {
 							$lists = array_slice( $lists, 0, 3 );
 						}
 						$args = array(
-							'layout'           => $this->get_property( $single_option, 'layout', '_default' ),
-							'layoutVisibility' => $this->get_property( $single_option, 'layoutVisibility', 'always_show' ),
-							'multiple'         => $this->get_property( $single_option, 'multiple', false ),
-							'enableCount'      => $pro_lock ? false : $this->get_property( $single_option, 'enableCount' ),
-							'min'              => $this->get_property( $single_option, 'min', 1 ),
-							'max'              => $this->get_property( $single_option, 'max', 100 ),
-							'countData'        => $this->get_property( $single_option, 'countData' ),
-							'defval'           => wp_json_encode( $this->get_property( $single_option, 'defval', null ) ),
-							'_options'         => $lists,
-							'minSelect'        => $this->get_property( $single_option, 'minSelect', '' ),
-							'maxSelect'        => $this->get_property( $single_option, 'maxSelect', '' ),
+							'layout'             => $this->get_property( $single_option, 'layout', '_default' ),
+							'layoutVisibility'   => $this->get_property( $single_option, 'layoutVisibility', 'always_show' ),
+							'multiple'           => $this->get_property( $single_option, 'multiple', false ),
+							'enableCount'        => $pro_lock ? false : $this->get_property( $single_option, 'enableCount' ),
+							'min'                => $this->get_property( $single_option, 'min', 1 ),
+							'max'                => $this->get_property( $single_option, 'max', 100 ),
+							'countData'          => $this->get_property( $single_option, 'countData' ),
+							'defval'             => wp_json_encode( $this->get_property( $single_option, 'defval', null ) ),
+							'_options'           => $lists,
+							'minSelect'          => $this->get_property( $single_option, 'minSelect', '' ),
+							'maxSelect'          => $this->get_property( $single_option, 'maxSelect', '' ),
+							'updateProductImage' => $this->get_property( $single_option, 'updateProductImage', false ),
 						);
 						break;
 					case 'radio':
@@ -252,7 +324,6 @@ class Render_Blocks {
 						);
 						break;
 					case 'number':
-					case 'telephone':
 					case 'url':
 					case 'email':
 					case 'textfield':
@@ -264,6 +335,14 @@ class Render_Blocks {
 							'min'           => $this->get_property( $single_option, 'min', 1 ),
 							'max'           => $this->get_property( $single_option, 'max', 100 ),
 							'step'          => $this->get_property( $single_option, 'step', 1 ),
+						);
+						break;
+					case 'telephone':
+						$args = array(
+							'placeholder'   => $this->get_property( $single_option, 'placeholder' ),
+							'value'         => $this->get_property( $single_option, 'value' ),
+							'pricePosition' => $this->get_property( $single_option, 'pricePosition', 'with_title' ),
+							'show_flag'     => $this->get_property( $single_option, 'showFlag', false ),
 						);
 						break;
 					case 'heading':
@@ -322,14 +401,28 @@ class Render_Blocks {
 	 */
 	public function before_add_to_cart_button() {
 		global $product;
-		$product_id = $product->get_id();
+		$product_id         = $product->get_id();
+		$product_base_price = apply_filters(
+			'prad_raw_tax_currency_compitable_price',
+			array(
+				'product_id' => $product_id,
+				'price'      => $product->get_price( 'edit' ),
+			)
+		);
+
 		$variations = array();
 		if ( $product->is_type( 'variable' ) ) {
 			$variation_ids = $product->get_children();
 
 			foreach ( $variation_ids as $variation_id ) {
 				$variation                   = wc_get_product( $variation_id );
-				$variations[ $variation_id ] = product_addons()->get_currency_converted_price($variation->get_price( 'edit' ));
+				$variations[ $variation_id ] = apply_filters(
+					'prad_raw_tax_currency_compitable_price',
+					array(
+						'product_id' => $variation_id,
+						'price'      => $variation->get_price( 'edit' ),
+					)
+				);
 			}
 		}
 
@@ -367,7 +460,7 @@ class Render_Blocks {
 					$content = json_decode( $content );
 
 					if ( ! empty( $content ) ) {
-						product_addons()->render_addon_css( $opt_id );
+						product_addons()->render_addon_css( $opt_id, wp_doing_ajax() ? 'print' : '' );
 						$option_data[ $opt_id ] = $content;
 						$published_ids[]        = $opt_id;
 					}
@@ -381,19 +474,25 @@ class Render_Blocks {
 		if ( ! empty( $option_data ) ) {
 			do_action( 'prad_enqueue_block_css' );
 			do_action( 'prad_enqueue_block_js' );
+			if ( wp_doing_ajax() ) {
+				do_action( 'prad_load_script_on_ajax' );
+			}
 			$prad_allowed_html_tags = apply_filters( 'get_prad_allowed_html_tags', array() );
 
 			$prad_blocks      = '<div class="prad-addons-wrapper">';
 				$prad_blocks .= '<span class="prad-field-none" id="prad_variations_list" data-variations="' . esc_attr( wp_json_encode( $variations ) ) . '"></span>';
-				$prad_blocks .= '<span class="prad-field-none" id="prad_base_price">' . esc_html( product_addons()->get_currency_converted_price( $product->get_price( 'edit' ) ) ) . '</span>';
+				$prad_blocks .= '<span class="prad-field-none" id="prad_base_price">' . esc_html( $product_base_price ) . '</span>';
 				$prad_blocks .= '<input type="hidden" name="prad_selection" id="prad_selection" />';
 				$prad_blocks .= '<input type="hidden" name="prad_products_selection" id="prad_products_selection" />';
 				$prad_blocks .= '<input type="hidden" name="prad_option_published_ids" id="prad_option_published_ids" value="' . esc_html( wp_json_encode( $published_ids ) ) . '"/>';
 
 			foreach ( $option_data as $k => $optn ) {
-				$prad_blocks .= '<div  class="prad-blocks-container" data-productid="' . esc_attr( $product_id ) . '" data-optionid="' . esc_attr( $k ) . '">';
-				$prad_blocks .= $this->build_prad_blocks( $optn, $product_id, '' );
-				$prad_blocks .= '</div>';
+				$prad_blocks .= '<div  class="prad-blocks-container prad-relative" data-productid="' . esc_attr( $product_id ) . '" data-optionid="' . esc_attr( $k ) . '">';
+				if ( current_user_can( apply_filters( 'prad_demo_capability_check', 'manage_options' ) ) ) {
+					$prad_blocks .= '<a class="prad-absolute prad-right" target="_blank" href="' . admin_url( 'admin.php?page=prad-dashboard#lists/' ) . $k . '">Edit Addon</a>';
+				}
+					$prad_blocks .= $this->build_prad_blocks( $optn, $product_id, '' );
+				$prad_blocks     .= '</div>';
 			}
 
 				$prad_blocks         .= '<div class="prad-mb-32 prad-mt-48 prad-product-price-summary">';
@@ -403,12 +502,12 @@ class Render_Blocks {
 					$prad_blocks     .= '</div>';
 					$prad_blocks     .= '<div>';
 						$prad_blocks .= '<strong>' . __( 'Total ', 'product-addons' ) . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;</strong>';
-						$prad_blocks .= '<span id="prad_option_total_price">' . wc_price( product_addons()->get_currency_converted_price( $product->get_price( 'edit' ) ) ) . '</span>';
+						$prad_blocks .= '<span id="prad_option_total_price">' . wc_price( $product_base_price ) . '</span>';
 					$prad_blocks     .= '</div>';
 				$prad_blocks         .= '</div>';
 			$prad_blocks             .= '</div>';
 
-			echo wp_kses( $prad_blocks, $prad_allowed_html_tags );
+			echo product_addons()->get_wp_kses_content( $prad_blocks );
 		}
 	}
 

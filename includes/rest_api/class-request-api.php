@@ -55,9 +55,7 @@ class RequestAPI {
 				'endpoint'            => 'get_analytics',
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_analytics_data_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
 			),
 
 			// Backend Option Listing.
@@ -65,9 +63,7 @@ class RequestAPI {
 				'endpoint'            => 'option_list',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'option_listing_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
 			),
 			// Duplicate List.
 			array(
@@ -110,9 +106,7 @@ class RequestAPI {
 				'endpoint'            => 'get_option',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_option_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
 			),
 			// Save Option Edit Page Data.
 			array(
@@ -128,34 +122,26 @@ class RequestAPI {
 				'endpoint'            => 'assign_search',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'assign_search_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
 			),
 			array(
 				'endpoint'            => 'product_search',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_product_search_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
 			),
 			array(
 				'endpoint'            => 'products_details',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_products_details_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
 			),
 			// Get Assign Data.
 			array(
 				'endpoint'            => 'get_assign',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_assign_product_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
 			),
 			// Set Assign Data.
 			array(
@@ -171,9 +157,7 @@ class RequestAPI {
 				'endpoint'            => 'get_global',
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_global_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
 			),
 			// Set Global Settings.
 			array(
@@ -193,6 +177,15 @@ class RequestAPI {
 					return current_user_can( 'manage_options' );
 				},
 			),
+			// Product Image Compability.
+			array(
+				'endpoint'            => 'product_image',
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'product_image_callback' ),
+				'permission_callback' => function () {
+					return current_user_can( 'manage_options' );
+				},
+			),
 		);
 
 		foreach ( $routes as $route ) {
@@ -208,6 +201,15 @@ class RequestAPI {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Check permissions for endpoint.
+	 *
+	 * @return bool
+	 */
+	public function get_endpoint_permissions() {
+		return current_user_can( apply_filters( 'prad_demo_capability_check', 'manage_options' ) );
 	}
 
 	/**
@@ -417,9 +419,14 @@ class RequestAPI {
 		}
 
 		// Convert IDs to an array and delete each post.
-		$ids_array = explode( ',', $ids );
+		$gallery_image_data = get_option( 'prad_product_image_update_data', array() );
+		$ids_array          = explode( ',', $ids );
 		foreach ( $ids_array as $id ) {
 			$id = (int) $id; // Ensure ID is an integer.
+
+			if ( isset( $gallery_image_data[ $id ] ) ) {
+				unset( $gallery_image_data[ $id ] );
+			}
 
 			/**
 			 * Fires before deleting a post with a specific ID.
@@ -430,6 +437,8 @@ class RequestAPI {
 
 			wp_delete_post( $id, true );
 		}
+
+		update_option( 'prad_product_image_update_data', $gallery_image_data );
 
 		return new WP_REST_Response(
 			array(
@@ -820,8 +829,9 @@ class RequestAPI {
 	 * @return \WP_REST_Response The REST response containing the success message or an error response.
 	 */
 	public function set_assign_product_callback( \WP_REST_Request $request ) {
-		$params    = $request->get_params();
-		$option_id = ! empty( $params['option_id'] ) ? sanitize_text_field( $params['option_id'] ) : '';
+		$params        = $request->get_params();
+		$option_id     = ! empty( $params['option_id'] ) ? sanitize_text_field( $params['option_id'] ) : '';
+		$product_image = ! empty( $params['product_image'] ) ? product_addons()->sanitize_rest_params( $params['product_image'] ) : array();
 
 		if ( empty( $option_id ) ) {
 			return new WP_REST_Response(
@@ -834,6 +844,10 @@ class RequestAPI {
 				400
 			);
 		}
+
+		$new_image_data               = get_option( 'prad_product_image_update_data', array() );
+		$new_image_data[ $option_id ] = $product_image;
+		update_option( 'prad_product_image_update_data', $new_image_data );
 
 		$raw_data = isset( $params['raw_data'] ) ? product_addons()->sanitize_rest_params( $params['raw_data'] ) : array();
 
@@ -894,9 +908,10 @@ class RequestAPI {
 			array(
 				'success'  => true,
 				'response' => array(
-					'option_id' => $option_id,
-					'message'   => __( 'Option Assigned Updated successfully', 'product-addons' ),
-					'newData'   => json_decode( stripslashes( get_post_meta( $option_id, 'prad_base_assigned_data', true ) ), true ),
+					'product_image' => $product_image,
+					'option_id'     => $option_id,
+					'message'       => __( 'Option Assigned Updated successfully', 'product-addons' ),
+					'newData'       => json_decode( stripslashes( get_post_meta( $option_id, 'prad_base_assigned_data', true ) ), true ),
 				),
 			),
 			200
@@ -975,7 +990,6 @@ class RequestAPI {
 			200
 		);
 	}
-
 	/**
 	 * Set global data.
 	 *
@@ -1006,7 +1020,40 @@ class RequestAPI {
 		);
 	}
 
-	
+
+
+	/**
+	 * Product Image Compability
+	 *
+	 * @since 1.0.5
+	 *
+	 * @param \WP_REST_Request $request The request object containing the data.
+	 *
+	 * @return \WP_REST_Response The REST response with success or error message.
+	 */
+	public function product_image_callback( \WP_REST_Request $request ) {
+		$request_params = $request->get_params();
+		$productData    = isset( $request_params['productData'] ) ? $request_params['productData'] : '';
+
+		$to_return = array();
+		if ( ! empty( $productData ) && is_array( $productData ) ) {
+			foreach ( $productData as $key => $value ) {
+				$id                = function_exists( 'attachment_url_to_postid' ) && $value['src'] ? attachment_url_to_postid( $value['src'] ) : '';
+				$to_return[ $key ] = $id;
+			}
+		}
+
+		return new WP_REST_Response(
+			array(
+				'success'   => true,
+				'message'   => $productData,
+				'to_return' => $to_return,
+			),
+			200
+		);
+	}
+
+
 	/**
 	 * Customize the upload directory path for PRAD files.
 	 *

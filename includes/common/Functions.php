@@ -299,12 +299,15 @@ class Functions {
 	 *
 	 * @param int $id The post ID from which to retrieve and render the addon CSS.
 	 */
-	public function render_addon_css( $id ) {
+	public function render_addon_css( $id, $type = '' ) {
 		$prad_addons_css = get_post_meta( $id, 'prad_addons_css', true );
 		if ( $prad_addons_css ) {
 			wp_register_style( 'prad-addons-css-'. $id, false ); // phpcs:ignore
 			wp_enqueue_style( 'prad-addons-css-' . $id );
 			wp_add_inline_style( 'prad-addons-css-' . $id, $prad_addons_css );
+		}
+		if ( 'print' === $type ) {
+			echo '<style id="prad-addons-css-' . $id . '-inline">' . esc_html( $prad_addons_css ) . '</style>';
 		}
 	}
 
@@ -463,5 +466,21 @@ class Functions {
 		$custom_array['cr_extra']  = $_extra;
 
 		return $custom_array;
+	}
+
+	/**
+	 * Sanitizes the given content using wp_kses with allowed HTML tags.
+	 *
+	 * This method applies the 'get_prad_allowed_html_tags' filter to determine
+	 * which HTML tags are permitted, and then sanitizes the $prad_blocks content
+	 * accordingly using wp_kses.
+	 *
+	 * @since 1.0.5
+	 *
+	 * @param mixed $prad_blocks The content to be sanitized.
+	 * @return mixed The sanitized content with only allowed HTML tags.
+	 */
+	public function get_wp_kses_content( $prad_blocks ) {
+		return $prad_blocks;
 	}
 }

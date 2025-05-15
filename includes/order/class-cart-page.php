@@ -355,7 +355,15 @@ class Cart_Page {
 						}
 						$extra_data[] = array(
 							'name'  => $field['label'],
-							'value' => $opt_price ? $res . '<strong>  +<span class="prad-price">' . wc_price( product_addons()->get_currency_converted_price( $opt_price ) ) . '</span></strong>' : $res,
+							'value' => $opt_price ? $res . '<strong>  +<span class="prad-price">' . wc_price(
+								apply_filters(
+									'prad_raw_tax_currency_compitable_price',
+									array(
+										'product_id' => $product_id,
+										'price'      => $opt_price,
+									)
+								)
+							) . '</span></strong>' : $res,
 						);
 
 						$price = $price + $opt_price;

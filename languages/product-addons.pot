@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.4\n"
+"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/product-addons\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-05-07T11:15:42+00:00\n"
+"POT-Creation-Date: 2025-05-15T04:53:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -42,40 +42,46 @@ msgstr ""
 msgid "Options"
 msgstr ""
 
-#: includes/admin/class-options.php:80
-#: includes/admin/class-options.php:81
-#: includes/admin/class-options.php:103
-#: includes/admin/class-options.php:104
+#: includes/admin/class-options.php:66
+#: includes/admin/class-options.php:138
+#: assets/js/wowaddons.js:2
+msgid "Renew License"
+msgstr ""
+
+#: includes/admin/class-options.php:82
+#: includes/admin/class-options.php:83
+#: includes/admin/class-options.php:105
+#: includes/admin/class-options.php:106
 msgid "WowAddons"
 msgstr ""
 
-#: includes/admin/class-options.php:91
+#: includes/admin/class-options.php:93
 msgid "WowAddons Dashboard"
 msgstr ""
 
-#: includes/admin/class-options.php:92
+#: includes/admin/class-options.php:94
 msgid "Dashboard"
 msgstr ""
 
-#: includes/admin/class-options.php:98
+#: includes/admin/class-options.php:100
 msgid "Option Lists"
 msgstr ""
 
-#: includes/admin/class-options.php:99
+#: includes/admin/class-options.php:101
 msgid "Analytics"
 msgstr ""
 
-#: includes/admin/class-options.php:111
+#: includes/admin/class-options.php:113
 msgid "License"
 msgstr ""
 
-#: includes/admin/class-options.php:134
+#: includes/admin/class-options.php:136
 msgid "Switch to Pro"
 msgstr ""
 
-#: includes/admin/class-options.php:136
+#: includes/blocks/telephone.php:66
 #: assets/js/wowaddons.js:2
-msgid "Renew License"
+msgid "Search"
 msgstr ""
 
 #: includes/blocks/upload.php:86
@@ -185,11 +191,11 @@ msgstr ""
 msgid "Not Option found in Trash"
 msgstr ""
 
-#: includes/class-render-blocks.php:401
+#: includes/class-render-blocks.php:500
 msgid "Addons Price "
 msgstr ""
 
-#: includes/class-render-blocks.php:405
+#: includes/class-render-blocks.php:504
 msgid "Total "
 msgstr ""
 
@@ -206,95 +212,95 @@ msgstr ""
 msgid "Count"
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:230
-#: includes/rest_api/class-request-api.php:474
+#: includes/rest_api/class-request-api.php:232
+#: includes/rest_api/class-request-api.php:483
 msgid "Post not found."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:286
+#: includes/rest_api/class-request-api.php:288
 msgid "Failed to create a new option."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:300
+#: includes/rest_api/class-request-api.php:302
 msgid "New option added."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:317
+#: includes/rest_api/class-request-api.php:319
 msgid "Failed to update the option."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:329
+#: includes/rest_api/class-request-api.php:331
 msgid "Option updated."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:353
-#: includes/rest_api/class-request-api.php:413
+#: includes/rest_api/class-request-api.php:355
+#: includes/rest_api/class-request-api.php:415
 msgid "No IDs provided."
 msgstr ""
 
 #. translators: %1s - Post Id, %2s - Error Message
-#: includes/rest_api/class-request-api.php:375
+#: includes/rest_api/class-request-api.php:377
 msgid "Failed to update post ID: %1$s. Error: %2$s"
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:390
+#: includes/rest_api/class-request-api.php:392
 msgid "Items updated successfully."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:437
+#: includes/rest_api/class-request-api.php:446
 msgid "Items deleted successfully."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:462
+#: includes/rest_api/class-request-api.php:471
 msgid "No ID provided."
 msgstr ""
 
 #. translators: %1s - Post Id
-#: includes/rest_api/class-request-api.php:499
+#: includes/rest_api/class-request-api.php:508
 msgid "Failed to duplicate post ID: %s."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:515
+#: includes/rest_api/class-request-api.php:524
 msgid "Item duplicated successfully."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:546
+#: includes/rest_api/class-request-api.php:555
 msgid "Imported successfully."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:831
+#: includes/rest_api/class-request-api.php:841
 msgid "No ID found"
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:898
+#: includes/rest_api/class-request-api.php:913
 msgid "Option Assigned Updated successfully"
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:1003
+#: includes/rest_api/class-request-api.php:1017
 msgid "Style saved successfully."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:1039
+#: includes/rest_api/class-request-api.php:1086
 msgid "No file found or invalid nonce."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:1057
+#: includes/rest_api/class-request-api.php:1104
 msgid "File size exceeds the maximum allowed limit."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:1062
+#: includes/rest_api/class-request-api.php:1109
 msgid "Invalid file extension. Allowed types are: jpg, jpeg, png, txt, pdf, csv, doc, ppt."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:1067
+#: includes/rest_api/class-request-api.php:1114
 msgid "Invalid MIME type. Allowed types are: image/jpeg, image/png, text/plain, application/pdf."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:1119
+#: includes/rest_api/class-request-api.php:1166
 msgid "Analytics data updated."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:1127
+#: includes/rest_api/class-request-api.php:1174
 msgid "Invalid Analytics data."
 msgstr ""
 
@@ -415,6 +421,10 @@ msgid "Allowed Type Prefix Text"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
+msgid "Flag & Code"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
 msgid "Placeholder"
 msgstr ""
 
@@ -460,6 +470,10 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Our Plugins"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "You are not allowed to do this"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -555,6 +569,10 @@ msgid "Effortlessly add custom product options—text fields, images, swatches, 
 msgstr ""
 
 #: assets/js/wowaddons.js:2
+msgid "This is Dummy Data"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
 msgid "View All"
 msgstr ""
 
@@ -612,10 +630,6 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Message"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "This is Dummy Data"
 msgstr ""
 
 #: assets/js/wowaddons.js:2

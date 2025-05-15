@@ -63,7 +63,7 @@ class Options {
 		$upgrade_link                 = array();
 		if ( ! defined( 'PRAD_PRO_VER' ) || product_addons()->is_lc_expired() ) {
 			$url                      = ! defined( 'PRAD_PRO_VER' ) ? 'https://www.wpxpo.com/product-addons-for-woocommerce/' : 'https://account.wpxpo.com/checkout/?edd_license_key=' . get_option( 'prad_license_key', '' ) . '&download_id=181&renew=1';
-			$text                     = ! defined( 'PRAD_PRO_VER' ) ? esc_html__( 'Switch to Pro', 'ultimate-post' ) : esc_html__( 'Renew License', 'ultimate-post' );
+			$text                     = ! defined( 'PRAD_PRO_VER' ) ? esc_html__( 'Switch to Pro', 'ultimate-post' ) : esc_html__( 'Renew License', 'product-addons' );
 			$upgrade_link['prad_pro'] = '<a style="color: #e83838; font-weight: bold;" target="_blank" href="' . esc_url( $url ) . '">' . $text . '</a>';
 		}
 		return array_merge( $setting_link, $links, $upgrade_link );
@@ -76,10 +76,12 @@ class Options {
 	 * @return void
 	 */
 	public static function menu_page_callback() {
+		$menupage_cap = apply_filters( 'prad_demo_capability_check', 'manage_options' );
+
 		add_menu_page(
 			__( 'WowAddons', 'product-addons' ),
 			__( 'WowAddons', 'product-addons' ),
-			'manage_options',
+			$menupage_cap,
 			'prad-dashboard',
 			array( self::class, 'tab_page_content' ),
 			PRAD_URL . '/assets/img/logo-menu.svg',
@@ -90,7 +92,7 @@ class Options {
 			'prad-dashboard',
 			__( 'WowAddons Dashboard', 'product-addons' ),
 			__( 'Dashboard', 'product-addons' ),
-			'manage_options',
+			$menupage_cap,
 			'prad-dashboard'
 		);
 
@@ -102,7 +104,7 @@ class Options {
 			'edit.php?post_type=product',
 			__( 'WowAddons', 'product-addons' ),
 			__( 'WowAddons', 'product-addons' ),
-			'manage_options',
+			$menupage_cap,
 			'wowaddons-page',
 			array( __CLASS__, 'render_main' )
 		);

@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -43,6 +43,7 @@ And if it’s too advanced, don’t worry. The custom product options logic sett
 ## Features of WowAddons - The Ultimate WooCommerce Product Addons Plugin! ##
 
 WowAddons is a powerful WooCommerce product options plugin, offering dynamic custom fields and extra product options. 
+
 Its intuitive UI simplifies creating personalized product experiences. Easily add WooCommerce Custom Fields, swatches, date, time, slider, ranges, and more with core components, allowing you to offer more variations of your offerings to customers.
 
 Here are the core custom fields of WowAddons: 
@@ -184,6 +185,12 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.0.5 – 15th May 2025 =
+* Update: Compatibility with WowStore Quickview addon.
+* New: Country dial code selection in Telephone field
+* New: Update product gallery image feature in Image Swatches field - Allows users to dynamically update the product gallery images based on the selected swatch, enhancing the visual shopping experience.
+* New: Tax support in Addon prices, including compatibility with WooCommerce's tax settings and support for multiple tax rates.
+
 = 1.0.4 – 7 May 2025 =
 * Update: Compatibility with WowStore Currency Switcher addon.
 * Update: Compatibility with FOX – Currency Switcher Professional for WooCommerce plugin.
