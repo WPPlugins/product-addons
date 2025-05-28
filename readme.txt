@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -185,6 +185,15 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.0.6 – 28th May 2025 =
+* New: Formula block.
+* Fix: Compatibility with variations product price.
+* Update: Compatibility with WoodMart theme mini cart.
+* Update: Compatibility with Shoptimizer theme mini cart.
+
+= 1.0.6 – 18th May 2025 =
+ Update: Compatibility with WPC Product Bundles for WooCommerce plugin.
+
 = 1.0.5 – 15th May 2025 =
 * Update: Compatibility with WowStore Quickview addon.
 * New: Country dial code selection in Telephone field

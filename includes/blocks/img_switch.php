@@ -52,13 +52,15 @@ if ( $layoutVisibility == 'hover_show' ) {
 	<div class="prad-swatch-wrapper">
 		<?php
 		foreach ( $_options as $index => $item ) :
-			$img_url   = isset( $item->img ) ? $item->img : '';
-			$price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->regular, $item->sale, $productid );
-			$thumbnail = $updateProductImage && isset( $item->imgid ) && wp_get_attachment_image_src( $item->imgid, 'woocommerce_gallery_thumbnail' ) ? wp_get_attachment_image_src( $item->imgid, 'woocommerce_gallery_thumbnail' )[0] : '';
+			$img_url        = isset( $item->img ) ? $item->img : '';
+			$price_obj      = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->regular, $item->sale, $productid );
+			$thumbnail      = $updateProductImage && isset( $item->imgid ) && wp_get_attachment_image_src( $item->imgid, 'thumbnail' ) ? wp_get_attachment_image_src( $item->imgid, 'thumbnail' )[0] : '';
+			$thumbnail_prop = $updateProductImage && isset( $item->imgid ) ? wc_get_product_attachment_props( $item->imgid ) : '';
 			?>
 			<div 
 				class="prad-swatch-item-wrapper prad-relative prad-d-flex prad-flex-column prad-h-full"
 				data-product-image="<?php echo esc_attr( wp_json_encode( $thumbnail ) ); ?>"
+				data-product-image-prop="<?php echo esc_attr( wp_json_encode( $thumbnail_prop ) ); ?>"
 				data-product-imageid="<?php echo esc_attr( isset( $item->imgid ) ? $item->imgid : '' ); ?>"
 			>
 				<div class="prad-swatch-container prad-p-2 prad-w-fit prad-relative prad-hover-<?php echo esc_attr( $hover_class ); ?>-bottom">

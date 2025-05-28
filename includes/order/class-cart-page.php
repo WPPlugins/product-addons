@@ -17,11 +17,30 @@ class Cart_Page {
 	 * Constructor
 	 */
 	public function __construct() {
-		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'save_custom_meta_to_cart' ), 10, 2 );
+		add_filter( 'woocommerce_add_cart_item_data', array( $this, 'save_custom_meta_to_cart' ), 10, 4 );
 		add_filter( 'woocommerce_get_item_data', array( $this, 'display_custom_meta_in_cart' ), 10, 2 );
 		// add_action( 'woocommerce_add_order_item_meta', array( $this, 'save_custom_meta_to_order' ), 10, 2 );
 		add_action( 'woocommerce_before_calculate_totals', array( $this, 'woocommerce_before_calculate_totals' ), 999, 1 );
 		add_action( 'woocommerce_add_to_cart', array( $this, 'prad_add_option_product_to_cart' ), 10, 6 );
+
+		add_action( 'woocommerce_before_mini_cart', array( $this, 'prad_mini_cart_calculation' ), 1 );
+	}
+
+	/**
+	 * Recalculates the WooCommerce cart totals for AJAX requests
+	 * when not on the Cart or Checkout pages.
+	 *
+	 * This ensures that mini cart totals are accurate after
+	 * cart updates made via AJAX (e.g., quantity changes or item removal).
+	 *
+	 * @since 1.0.6
+	 * @return void
+	 */
+	public function prad_mini_cart_calculation() {
+		if ( is_cart() || is_checkout() || ! wp_doing_ajax() ) {
+			return;
+		}
+		WC()->cart->calculate_totals();
 	}
 
 	/**
@@ -63,13 +82,20 @@ class Cart_Page {
 			return;
 		}
 
+		if ( did_action( 'woocommerce_before_calculate_totals' ) > 1 ) {
+			return;
+		}
+
 		foreach ( $cart->get_cart() as $cart_item ) {
 			if ( ! empty( $cart_item['prad_selection']['price'] ) ) {
+
 				$product       = $cart_item['data'];
 				$option_price  = floatval( $cart_item['prad_selection']['price'] );
-				$raw_product   = wc_get_product( $cart_item['product_id'] );
-				$product_price = floatval( floatval( $raw_product->get_price( 'edit' ) ) );
-				$option_price  = $option_price + $product_price;
+				$product_price = apply_filters(
+					'prad_cart_checkout_page_price',
+					! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id']
+				);
+				$option_price  = $option_price + floatval( $product_price );
 
 				$product->set_price( $option_price );
 			}
@@ -77,32 +103,15 @@ class Cart_Page {
 	}
 
 	/**
-	 * Update Cart Item Price
-	 *
-	 *  @param object $cart_contents cart Object.
-	 *
-	 * @return object
-	 */
-	public function get_cart_contents( $cart_contents ) {
-		foreach ( $cart_contents as $cart_item ) {
-			if ( ! empty( $cart_item['prad_selection']['price'] ) && isset( $cart_item['data'] ) ) {
-				$price = $cart_item['prad_selection']['price'];
-				$res   = $cart_item['data']->get_price();
-				$cart_item['data']->set_price( $price );
-			}
-		}
-		return $cart_contents;
-	}
-
-	/**
 	 * Save Option Meta to cart Data
 	 *
 	 *  @param object $cart_item_data cart Object.
 	 *  @param string $product_id ID of product.
+	 *  @param string $variation_id variation ID of product.
 	 *
 	 * @return object
 	 */
-	public function save_custom_meta_to_cart( $cart_item_data, $product_id ) {
+	public function save_custom_meta_to_cart( $cart_item_data, $product_id, $variation_id ) {
 		$prad_selection = isset( $_POST['prad_selection'] ) ? product_addons()->sanitize_rest_params( $_POST['prad_selection'] ) : ''; //phpcs:ignore
 		$option_ids     = isset( $_POST['prad_option_published_ids'] ) ? product_addons()->sanitize_rest_params( json_decode( wp_unslash( $_POST['prad_option_published_ids'] ), true ) ) : array();//phpcs:ignore
 		$prad_products_selection = isset( $_POST['prad_products_selection'] ) ? product_addons()->sanitize_rest_params( $_POST['prad_products_selection'] ) : ''; // phpcs:ignore
@@ -118,11 +127,14 @@ class Cart_Page {
 			}
 		}
 		if ( ! empty( $prad_selection ) ) {
-			$data = $this->calculate_option_price( $prad_selection, $product_id, $option_ids );
+			$data = $this->calculate_option_price( $prad_selection, $product_id, $option_ids, ! empty( $variation_id ) ? $variation_id : '' );
 
 			$cart_item_data['prad_selection']            = $data;
 			$cart_item_data['prad_products_selection']   = $prad_products_selection;
-			$cart_item_data['prad_selection_base_price'] = wc_get_product( $product_id )->get_price();
+			$cart_item_data['prad_selection_base_price'] = apply_filters(
+				'prad_cart_checkout_page_price',
+				! empty( $variation_id ) ? $variation_id : $product_id
+			);
 			$cart_item_data['prad_selection_raw']        = $prad_selection;
 			$cart_item_data['prad_option_published_ids'] = $option_ids;
 		}
@@ -138,9 +150,9 @@ class Cart_Page {
 	 * @return object
 	 */
 	public function display_custom_meta_in_cart( $item_data, $cart_item ) {
-		// approach 1
+		// approach 1.
 		if ( isset( $cart_item['prad_selection_raw'] ) ) {
-			$data = $this->calculate_option_price( $cart_item['prad_selection_raw'], $cart_item['product_id'], $cart_item['prad_option_published_ids'] );
+			$data = $this->calculate_option_price( $cart_item['prad_selection_raw'], $cart_item['product_id'], $cart_item['prad_option_published_ids'], $cart_item['variation_id'] );
 			if ( isset( $data['extra_data'] ) ) {
 				wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
 				wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
@@ -148,22 +160,24 @@ class Cart_Page {
 			}
 		}
 
-		// $prad_products_selection = $cart_item['prad_products_selection'];
-		// if ( is_array( $prad_products_selection ) ) {
-		// foreach ( $prad_products_selection as $item ) {
-		// $_id    = isset( $item['id'] ) ? (int) $item['id'] : '';
-		// $_count = isset( $item['count'] ) ? (int) $item['count'] : 1;
-		// if ( $_id ) {
-		// WC()->cart->add_to_cart( $_id, $_count );
-		// }
-		// }
-		// }
+		/*
+		$prad_products_selection = $cart_item['prad_products_selection'];
+		if ( is_array( $prad_products_selection ) ) {
+			foreach ( $prad_products_selection as $item ) {
+				$_id    = isset( $item['id'] ) ? (int) $item['id'] : '';
+				$_count = isset( $item['count'] ) ? (int) $item['count'] : 1;
+				if ( $_id ) {
+					WC()->cart->add_to_cart( $_id, $_count );
+				}
+			}
+		}
 
-		// if ( isset( $cart_item['prad_selection']['extra_data'] ) ) {
-		// wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
-		// wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
-		// $item_data = array_merge( $item_data, $cart_item['prad_selection']['extra_data'] );
-		// }
+		if ( isset( $cart_item['prad_selection']['extra_data'] ) ) {
+			wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
+			wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
+			$item_data = array_merge( $item_data, $cart_item['prad_selection']['extra_data'] );
+		}
+		*/
 		return $item_data;
 	}
 
@@ -172,11 +186,12 @@ class Cart_Page {
 	 *
 	 *  @param string $prad_selection selection Object.
 	 *  @param string $product_id ID of product.
-	 *  @param array  $option_ids ID of product.
+	 *  @param array  $option_ids option ids of product.
+	 *  @param array  $variation_id variation ID of product.
 	 *
 	 * @return array
 	 */
-	public function calculate_option_price( $prad_selection, $product_id, $option_ids ) {
+	public function calculate_option_price( $prad_selection, $product_id, $option_ids, $variation_id = '' ) {
 		$pro_active = product_addons()->handle_all_pro_block();
 		$extra_data = array();
 		$price      = 0;
@@ -227,8 +242,9 @@ class Cart_Page {
 			if ( is_array( $prad_cart_item_selection ) && ! empty( $prad_cart_item_selection ) ) {
 				$prad_allowed_html_tags = apply_filters( 'get_prad_allowed_html_tags', array() );
 				foreach ( $prad_cart_item_selection as $key => $field ) {
-					$option_data = $this->get_options_by_blockid( $merged_content, $key );
-					if ( $option_data ) {
+					$option_data    = $this->get_options_by_blockid( $merged_content, $key );
+					$custom_formula = ( isset( $field['type'] ) && 'custom_formula' === $field['type'] );
+					if ( $option_data || $custom_formula ) {
 						if ( isset( $field['type'] ) && 'products' === $field['type'] ) {
 							continue;
 						}
@@ -280,8 +296,8 @@ class Cart_Page {
 									$p_type = $option_data[ $index ]->type;
 									$value  = $res ? $res : '';
 									if (
-										! $pro_active &&
-										( 'per_unit' === $p_type || 'per_word' === $p_type || 'per_char_no_space' === $p_type )
+									! $pro_active &&
+									( 'per_unit' === $p_type || 'per_word' === $p_type || 'per_char_no_space' === $p_type )
 									) {
 										$opt_price = $opt_price + floatval( $cost );
 									} elseif ( 'per_unit' === $p_type ) {
@@ -306,8 +322,10 @@ class Cart_Page {
 										$word_count = str_word_count( $value ); // Get the number of words in the string.
 										$opt_price  = $opt_price + ( $word_count * floatval( $cost ) );
 									} elseif ( 'percentage' === $p_type ) {
-										$product       = wc_get_product( $product_id );
-										$price_product = $product->get_price( 'edit' );
+										$price_product = apply_filters(
+											'prad_cart_checkout_page_percentage_price',
+											! empty( $variation_id ) ? $variation_id : $product_id
+										);
 										$opt_price     = $opt_price + ( ( floatval( $price_product ) * floatval( $cost ) ) / 100 );
 									} elseif ( 'no_cost' === $p_type ) {
 										$opt_price = $opt_price + 0;
@@ -315,6 +333,27 @@ class Cart_Page {
 										$opt_price = $opt_price + floatval( $cost );
 									}
 								}
+							}
+						} elseif ( $custom_formula ) {
+							$addon_field = $this->get_addon_field_by_blockid( $merged_content, $key );
+							$expression  = ! empty( $addon_field->formulaData->expression ) ? $addon_field->formulaData->expression : '';
+							$valid       = ! empty( $addon_field->formulaData->valid ) ? $addon_field->formulaData->valid : false;
+							if ( $valid && $expression ) {
+								$price_product     = apply_filters(
+									'prad_cart_checkout_page_percentage_price',
+									! empty( $variation_id ) ? $variation_id : $product_id
+								);
+								$dynamic_variables = array(
+									'product_price' => $price_product,
+								);
+								foreach ( $prad_cart_item_selection as $f_key => $f_value ) {
+									if ( isset( $f_value['type'] ) && ( 'number' === $f_value['type'] || 'range' === $f_value['type'] ) ) {
+										$dynamic_variables[ $f_key ] = isset( $f_value['value'] ) ? floatval( $f_value['value'] ) : 0;
+									}
+								}
+								$formula_price = $this->evaluate_expression( $expression, $dynamic_variables );
+								$opt_price     = $formula_price;
+								$res           = '';
 							}
 						} else {
 							$cost   = ( isset( $option_data[0]->sale ) && $option_data[0]->sale && $pro_active ) ? $option_data[0]->sale : $option_data[0]->regular;
@@ -326,7 +365,7 @@ class Cart_Page {
 							) {
 								$opt_price = floatval( $cost );
 							} elseif ( 'per_unit' === $p_type ) {
-									$opt_price = floatval( $value ) * floatval( $cost );
+								$opt_price = floatval( $value ) * floatval( $cost );
 							} elseif ( 'per_char' === $p_type ) {
 								$char_count = mb_strlen( $value ); // Get the number of characters in the string.
 								$opt_price  = $char_count * floatval( $cost );
@@ -337,9 +376,11 @@ class Cart_Page {
 								$word_count = str_word_count( $value ); // Get the number of words in the string.
 								$opt_price  = ( $word_count * floatval( $cost ) );
 							} elseif ( 'percentage' === $p_type ) {
-								$product       = wc_get_product( $product_id );
-								$price_product = $product->get_price( 'edit' );
-								$opt_price     = ( $price_product * floatval( $cost ) ) / 100;
+								$price_product = apply_filters(
+									'prad_cart_checkout_page_percentage_price',
+									! empty( $variation_id ) ? $variation_id : $product_id
+								);
+								$opt_price     = ( floatval( $price_product ) * floatval( $cost ) ) / 100;
 							} elseif ( 'no_cost' === $p_type ) {
 								$opt_price = 0;
 							} else {
@@ -361,6 +402,7 @@ class Cart_Page {
 									array(
 										'product_id' => $product_id,
 										'price'      => $opt_price,
+										'source'     => 'cart',
 									)
 								)
 							) . '</span></strong>' : $res,
@@ -440,5 +482,85 @@ class Cart_Page {
 			return null;
 		}
 		return null;
+	}
+
+	/**
+	 * Get Addon Field by Block ID
+	 *
+	 *  @param array  $blocksarray blocks array.
+	 *  @param string $blockid blockid .
+	 *
+	 * @return object|null
+	 */
+	public function get_addon_field_by_blockid( $blocksarray, $blockid ) {
+		try {
+			foreach ( $blocksarray as $field ) {
+				if (
+					isset( $field->blockid ) &&
+					$field->blockid === $blockid
+				) {
+					return $field ?? null;
+				}
+				if ( isset( $field->innerBlocks ) ) {	//phpcs:ignore
+					$result = $this->get_addon_field_by_blockid( $field->innerBlocks, $blockid );	//phpcs:ignore
+					if ( null !== $result ) {
+						return $result;
+					}
+				}
+			}
+		} catch ( \Exception $e ) {
+			return null;
+		}
+		return null;
+	}
+
+	/**
+	 * PHP function to evaluate a mathematical expression string,
+	 * including dynamic variables and percentages.
+	 *
+	 * @param string $expression The mathematical expression string.
+	 * @param array  $dynamic_variables An associative array of dynamic variables to replace in the expression.
+	 * @return float The calculated result.
+	 */
+	public function evaluate_expression( $expression, $dynamic_variables = array() ) {
+		$expression           = sanitize_text_field( $expression );
+		$processed_expression = preg_replace_callback(
+			'/\{\{([a-zA-Z0-9_-]+)\}\}/',
+			function ( $matches ) use ( $dynamic_variables ) {
+				return ! empty( $dynamic_variables[ $matches[1] ] ) ? $dynamic_variables[ $matches[1] ] : 0;
+			},
+			$expression
+		);
+
+		// Handle percentages: convert 'X%' to '(X/100)'
+		// This regex looks for a number potentially with a decimal, followed by a '%'.
+		$processed_expression = preg_replace( '/(\d+(?:\.\d+)?)%/', '($1/100)', $processed_expression );
+
+		// Evaluate the expression using `eval()`.
+		// WARNING: `eval()` is dangerous if the input string is not controlled.
+		// Ensure that the input string is sanitized or comes from a trusted source.
+		// For a more robust solution, consider a dedicated math expression parser library.
+		try {
+			// Suppress errors from eval temporarily to catch them.
+			set_error_handler(
+				function ( $errno, $errstr, $errfile, $errline ) {
+					throw new \ErrorException( $errstr, $errno, 0, $errfile, $errline );
+				}
+			);
+
+			$result = eval( 'return ' . $processed_expression . ';' ); // phpcs:ignore WordPress.PHP.EvalFound
+
+			restore_error_handler(); // Restore error handler.
+
+			// Check for common eval errors (e.g., syntax errors).
+			if ( false === $result && null !== error_get_last() ) {
+				echo 'Evaluation failed: ' . error_get_last()['message']; // phpcs:ignore
+			}
+
+			return is_numeric( $result ) && $result >= 0 ? (float) $result : 0;
+		} catch ( \Throwable $e ) {
+			echo 'Error evaluating expression: ' . $e->getMessage(); // phpcs:ignore
+			return 0;
+		}
 	}
 }

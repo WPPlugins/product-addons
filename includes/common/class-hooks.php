@@ -18,6 +18,7 @@ class Hooks {
 
 	private $p_id = '';
 	private $prad_product;
+	private $tax_display_shop;
 
 	/**
 	 * Constructor
@@ -156,8 +157,11 @@ class Hooks {
 
 		switch ( $type ) {
 			case 'percentage':
-				$product       = wc_get_product( $product_id );
-				$price_product = $product->get_price( 'edit' );
+				$price_product = apply_filters(
+					'prad_percentage_based_price_raw',
+					$product_id,
+					'revert'
+				);
 				$regular_c     = $regular ? ( ( $price_product * $regular ) / 100 ) : null;
 				$sale_c        = $sale ? ( ( $price_product * $sale ) / 100 ) : null;
 				return $this->get_price_html( $regular_c, $sale_c, $product_id );
@@ -216,6 +220,7 @@ class Hooks {
 			array(
 				'price'      => $to_return,
 				'product_id' => $product_id,
+				'source'     => 'product_page',
 			)
 		);
 	}
@@ -233,6 +238,7 @@ class Hooks {
 			array(
 				'price'      => $regular,
 				'product_id' => $product_id,
+				'source'     => 'product_page',
 			)
 		) : 0;
 		$html    = '';
@@ -243,6 +249,7 @@ class Hooks {
 				array(
 					'price'      => $sale,
 					'product_id' => $product_id,
+					'source'     => 'product_page',
 				)
 			);
 			if ( $regular ) {
@@ -362,7 +369,7 @@ class Hooks {
 			'clipPath' => array(
 				'id' => true,
 			),
-			'style'   => array(
+			'style'    => array(
 				'id'     => true,
 				'type'   => true,
 				'media'  => true,
@@ -468,6 +475,7 @@ class Hooks {
 	public function prad_get_price_including_tax( $args ) {
 		$price      = isset( $args['price'] ) ? $args['price'] : 0;
 		$product_id = isset( $args['product_id'] ) ? $args['product_id'] : 0;
+		$source     = isset( $args['source'] ) ? $args['source'] : '';
 
 		if ( ! $product_id ) {
 			return $price ? $price : 0;
@@ -479,6 +487,17 @@ class Hooks {
 		}
 
 		if ( ! $this->prad_product ) {
+			return $price ? $price : 0;
+		}
+
+		if ( 'product_page' === $source ) {
+			if ( ! $this->tax_display_shop ) {
+				$this->tax_display_shop = get_option( 'woocommerce_tax_display_shop' );
+			}
+			if ( 'excl' === $this->tax_display_shop ) {
+				return $price ? $price : 0;
+			}
+		} elseif ( 'cart' === $source ) {
 			return $price ? $price : 0;
 		}
 

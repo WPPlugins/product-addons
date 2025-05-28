@@ -189,6 +189,7 @@ class Options {
 		if ( 'prad-dashboard' === $page ) {
 			remove_all_actions( 'admin_notices' );
 			remove_all_actions( 'all_admin_notices' );
+			remove_all_actions( 'in_admin_header' );
 		}
 	}
 }

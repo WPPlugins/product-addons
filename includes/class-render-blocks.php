@@ -378,6 +378,12 @@ class Render_Blocks {
 							'manual_products'   => $this->get_property( $single_option, 'manualProducts', array() ),
 						);
 						break;
+					case 'custom_formula':
+						$formula_data = $this->get_property( $single_option, 'formulaData', array() );
+						$args         = array(
+							'formula_data' => $formula_data,
+						);
+						break;
 				}
 
 				$args = wp_parse_args(
@@ -401,28 +407,33 @@ class Render_Blocks {
 	 */
 	public function before_add_to_cart_button() {
 		global $product;
-		$product_id         = $product->get_id();
-		$product_base_price = apply_filters(
-			'prad_raw_tax_currency_compitable_price',
-			array(
-				'product_id' => $product_id,
-				'price'      => $product->get_price( 'edit' ),
-			)
+		$product_id                    = $product->get_id();
+		$product_base_price            = apply_filters(
+			'prad_single_product_page_price',
+			$product_id
+		);
+		$product_base_price_percentage = apply_filters(
+			'prad_percentage_based_price_raw',
+			$product_id,
+			'converts'
 		);
 
-		$variations = array();
+		$variations            = array();
+		$variations_percentage = array();
 		if ( $product->is_type( 'variable' ) ) {
 			$variation_ids = $product->get_children();
 
 			foreach ( $variation_ids as $variation_id ) {
-				$variation                   = wc_get_product( $variation_id );
-				$variations[ $variation_id ] = apply_filters(
-					'prad_raw_tax_currency_compitable_price',
-					array(
-						'product_id' => $variation_id,
-						'price'      => $variation->get_price( 'edit' ),
-					)
+				$variations[ $variation_id ]            = apply_filters(
+					'prad_single_product_page_price',
+					$variation_id
 				);
+				$variations_percentage[ $variation_id ] = apply_filters(
+					'prad_percentage_based_price_raw',
+					$variation_id,
+					'converts'
+				);
+
 			}
 		}
 
@@ -481,7 +492,9 @@ class Render_Blocks {
 
 			$prad_blocks      = '<div class="prad-addons-wrapper">';
 				$prad_blocks .= '<span class="prad-field-none" id="prad_variations_list" data-variations="' . esc_attr( wp_json_encode( $variations ) ) . '"></span>';
+				$prad_blocks .= '<span class="prad-field-none" id="prad_variations_list_percentage" data-variations="' . esc_attr( wp_json_encode( $variations_percentage ) ) . '"></span>';
 				$prad_blocks .= '<span class="prad-field-none" id="prad_base_price">' . esc_html( $product_base_price ) . '</span>';
+				$prad_blocks .= '<span class="prad-field-none" id="prad_base_price_percentage">' . esc_html( $product_base_price_percentage ) . '</span>';
 				$prad_blocks .= '<input type="hidden" name="prad_selection" id="prad_selection" />';
 				$prad_blocks .= '<input type="hidden" name="prad_products_selection" id="prad_products_selection" />';
 				$prad_blocks .= '<input type="hidden" name="prad_option_published_ids" id="prad_option_published_ids" value="' . esc_html( wp_json_encode( $published_ids ) ) . '"/>';
@@ -489,7 +502,7 @@ class Render_Blocks {
 			foreach ( $option_data as $k => $optn ) {
 				$prad_blocks .= '<div  class="prad-blocks-container prad-relative" data-productid="' . esc_attr( $product_id ) . '" data-optionid="' . esc_attr( $k ) . '">';
 				if ( current_user_can( apply_filters( 'prad_demo_capability_check', 'manage_options' ) ) ) {
-					$prad_blocks .= '<a class="prad-absolute prad-right" target="_blank" href="' . admin_url( 'admin.php?page=prad-dashboard#lists/' ) . $k . '">Edit Addon</a>';
+					$prad_blocks .= '<a class="prad-absolute prad-fron-edit-addon prad-z-99999" target="_blank" href="' . admin_url( 'admin.php?page=prad-dashboard#lists/' ) . $k . '">Edit Addon</a>';
 				}
 					$prad_blocks .= $this->build_prad_blocks( $optn, $product_id, '' );
 				$prad_blocks     .= '</div>';

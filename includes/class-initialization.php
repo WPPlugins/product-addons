@@ -43,6 +43,7 @@ class PRAD_Initialization {
 		require_once PRAD_PATH . 'includes/common/class-hooks.php';
 		require_once PRAD_PATH . 'includes/class-prad-analytics.php';
 		require_once PRAD_PATH . 'includes/class-deactive.php';
+		require_once PRAD_PATH . 'includes/compatibility/class-compatibility.php';
 		new \PRAD\Options();
 		new \PRAD\Notice();
 		new \PRAD\Product_Edit();
@@ -54,6 +55,7 @@ class PRAD_Initialization {
 		new \PRAD\Hooks();
 		new \PRAD\PRAD_Analytics();
 		new \PRAD\Deactive();
+		new \PRAD\Compatibility();
 	}
 
 

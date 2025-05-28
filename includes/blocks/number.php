@@ -20,6 +20,7 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 	data-sectionid="<?php echo esc_attr( $sectionid ); ?>"
 	data-label="<?php echo esc_attr( $label ); ?>"
 	data-ptype="<?php echo esc_attr( $item->type ); ?>"
+	data-btype="<?php echo esc_attr( $btype ); ?>"
 	data-enlogic="<?php echo esc_attr( $en_logic ? 'yes' : 'no' ); ?>"
 	data-required="<?php echo esc_attr( $required ? 'yes' : 'no' ); ?>"
 	data-fieldconditions="<?php echo esc_attr( wp_json_encode( $fieldConditions ) ); ?>"

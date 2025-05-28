@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.5\n"
+"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/product-addons\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-05-15T04:53:34+00:00\n"
+"POT-Creation-Date: 2025-05-28T08:55:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -191,24 +191,24 @@ msgstr ""
 msgid "Not Option found in Trash"
 msgstr ""
 
-#: includes/class-render-blocks.php:500
+#: includes/class-render-blocks.php:513
 msgid "Addons Price "
 msgstr ""
 
-#: includes/class-render-blocks.php:504
+#: includes/class-render-blocks.php:517
 msgid "Total "
 msgstr ""
 
-#: includes/order/class-cart-page.php:253
+#: includes/order/class-cart-page.php:269
 #: assets/js/wowaddons.js:2
 msgid "Name"
 msgstr ""
 
-#: includes/order/class-cart-page.php:253
+#: includes/order/class-cart-page.php:269
 msgid "Path"
 msgstr ""
 
-#: includes/order/class-cart-page.php:261
+#: includes/order/class-cart-page.php:277
 msgid "Count"
 msgstr ""
 
@@ -310,6 +310,66 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Pro"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Formula cannot be empty."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Formula contains invalid characters."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Value is not a valid number."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Invalid formula."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Processed formula is empty."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Calculation resulted in a non-numeric or invalid value."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Calculation resulted in an infinite value, returning 0."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Calculation error:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Label"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Custom Formula"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Example 1:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Example 2:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add Variables to Formula"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Product Price"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Addon Field"
 msgstr ""
 
 #: assets/js/wowaddons.js:2

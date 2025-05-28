@@ -461,7 +461,7 @@ class Functions {
 		$custom_array              = array();
 		$_extra                    = $this->get_currency_converted_price( 0 );
 		$_rate                     = $this->get_currency_converted_price( 1 ) - $_extra;
-		$custom_array['cr_active'] = 1 !== $_rate ? true : false;
+		$custom_array['cr_active'] = floatval( 1 ) !== floatval( $_rate ) ? true : false;
 		$custom_array['cr_rate']   = $_rate;
 		$custom_array['cr_extra']  = $_extra;
 
