@@ -52,12 +52,16 @@ class Product_Edit {
 		$option_exclude = is_array( $option_exclude ) ? $option_exclude : array();
 
 		$option_term = array();
-		$terms       = get_the_terms( $product_id, 'product_cat' );
-		if ( $terms && ! is_wp_error( $terms ) ) {
-			foreach ( $terms as $term ) {
-				$meta_inc = json_decode( stripslashes( get_term_meta( $term->term_id, 'prad_term_assigned_meta_inc', true ) ), true );
-				if ( is_array( $meta_inc ) ) {
-					$option_term = array_unique( array_merge( $option_term, $meta_inc ) );
+		// Merge option IDs from product_cat, product_tag, and product_brand taxonomies.
+		$taxonomies = array( 'product_cat', 'product_tag', 'product_brand' );
+		foreach ( $taxonomies as $taxonomy ) {
+			$terms = get_the_terms( $product_id, $taxonomy );
+			if ( $terms && ! is_wp_error( $terms ) ) {
+				foreach ( $terms as $term ) {
+					$meta_inc = json_decode( stripslashes( get_term_meta( $term->term_id, 'prad_term_assigned_meta_inc', true ) ), true );
+					if ( is_array( $meta_inc ) ) {
+						$option_term = array_unique( array_merge( $option_term, $meta_inc ) );
+					}
 				}
 			}
 		}

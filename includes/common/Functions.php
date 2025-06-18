@@ -87,8 +87,16 @@ class Functions {
 			if ( isset( $assigned_data['includes'] ) && count( $assigned_data['includes'] ) > 0 ) {
 				if ( 'specific_product' === $assigned_data['aType'] ) {
 					$includes = $this->get_searched_products( '', false, '', $assigned_data['includes'] );
-				} elseif ( 'specific_category' === $assigned_data['aType'] ) {
-					$includes = $this->get_searched_categories( '', '', $assigned_data['includes'] );
+				} elseif ( 'specific_category' === $assigned_data['aType'] || 'specific_tag' === $assigned_data['aType'] || 'specific_brand' === $assigned_data['aType'] ) {
+					$term_type = 'specific_category' === $assigned_data['aType'] ? 'cat' : ( 'specific_tag' === $assigned_data['aType'] ? 'tag' : 'brand' );
+					$includes  = $this->get_searched_categories(
+						array(
+							'term'         => '',
+							'limit'        => '',
+							'includes'     => $assigned_data['includes'],
+							'trigger_type' => $term_type,
+						)
+					);
 				} else {
 					$includes = array();
 				}
@@ -153,10 +161,15 @@ class Functions {
 	 *
 	 * @return array An array of category details, including item ID, name, URL, and thumbnail URL.
 	 */
-	public function get_searched_categories( $term, $limit = '', $includes = array() ) {
+	public function get_searched_categories( $params ) {
+		$term         = isset( $params['term'] ) ? $params['term'] : '';
+		$limit        = isset( $params['limit'] ) ? $params['limit'] : '';
+		$includes     = isset( $params['includes'] ) && is_array( $params['includes'] ) ? $params['includes'] : array();
+		$trigger_type = isset( $params['trigger_type'] ) ? $params['trigger_type'] : 'cat';
+
 		$found_categories = array();
 		$args             = array(
-			'taxonomy'   => array( 'product_cat' ),
+			'taxonomy'   => array( 'product_' . $trigger_type ),
 			'orderby'    => 'id',
 			'number'     => $limit,
 			'order'      => 'ASC',
@@ -436,7 +449,99 @@ class Functions {
 
 		// Yith Currency Switcher.
 		if ( function_exists( 'yith_wcmcs_convert_price' ) ) {
-			$price = yith_wcmcs_convert_price( $price );
+			$price = apply_filters( 'yith_wcmcs_convert_price', $price, '' );
+			return $price;
+		}
+
+		// Aelia Currency Switcher.
+		if ( class_exists( 'WC_Aelia_CurrencySwitcher' ) ) {
+			$base_currency   = apply_filters( 'wc_aelia_cs_base_currency', '' );
+			$active_currency = get_woocommerce_currency();
+			$price           = apply_filters( 'wc_aelia_cs_convert', $price, $base_currency, $active_currency );
+			return $price;
+		}
+
+		return $price;
+	}
+
+	/**
+	 * Revert the given price to the base price.
+	 *
+	 * price is returned.
+	 *
+	 * @since 1.0.4
+	 *
+	 * @param float $price The original price to be reverted.
+	 *
+	 * @return float The reverted price.
+	 */
+	public function get_currency_reverted_price( $price ) {
+		$price = floatval( $price );
+
+		// WowStore Switcher.
+		if ( defined( 'WOPB_VER' ) && defined( 'WOPB_PRO_VER' ) && class_exists( 'WOPB_PRO\Currency_Switcher_Action' ) ) {
+			$current_currency_code = wopb_function()->get_setting( 'wopb_current_currency' );
+			$default_currency      = wopb_function()->get_setting( 'wopb_default_currency' );
+			$current_currency      = \WOPB_PRO\Currency_Switcher_Action::get_currency( $current_currency_code );
+			if ( ! $current_currency ) {
+				$current_currency = $default_currency;
+			}
+
+			if ( $current_currency_code !== $default_currency ) {
+				$wopb_current_currency_rate = floatval( ( isset( $current_currency['wopb_currency_rate'] ) && $current_currency['wopb_currency_rate'] > 0 && ! ( '' === $current_currency['wopb_currency_rate'] ) ) ? $current_currency['wopb_currency_rate'] : 1 );
+				$wopb_current_exchange_fee  = floatval( ( isset( $current_currency['wopb_currency_exchange_fee'] ) && $current_currency['wopb_currency_exchange_fee'] >= 0 && ! ( '' === $current_currency['wopb_currency_exchange_fee'] ) ) ? $current_currency['wopb_currency_exchange_fee'] : 0 );
+				$total_rate                 = ( $wopb_current_currency_rate + $wopb_current_exchange_fee );
+				return $price / $total_rate;
+			}
+		}
+
+		// WooCommerce Currency Switcher by WPExperts.
+		if ( defined( 'WCCS_VERSION' ) ) {
+			// Dont have any filter to revert the price.
+			$price = $this->manual_currency_reverted_price( $price );
+			return $price;
+		}
+
+		// CURCY Currency Switcher.
+		if ( defined( 'WOOMULTI_CURRENCY_F_VERSION' ) && function_exists( 'wmc_revert_price' ) && class_exists( 'WOOMULTI_CURRENCY_F_Data' ) ) {
+			$curcy = \WOOMULTI_CURRENCY_F_Data::get_ins();
+			if ( $curcy->get_enable() ) {
+				$price = wmc_revert_price( $price );
+				return $price;
+			}
+		}
+
+		// Yay_Currency Switcher.
+		if ( defined( 'YAY_CURRENCY_VERSION' ) ) {
+			$price = apply_filters( 'yay_currency_revert_price', $price, '' );
+			return $price;
+		}
+
+		// FOX - Currency Switcher.
+		if ( defined( 'WOOCS_VERSION' ) ) {
+			$price = apply_filters( 'woocs_back_convert_price', $price, '' );
+			return $price;
+		}
+
+		// Currency Switcher for WooCommerce by wpwham.
+		if ( function_exists( 'alg_get_current_currency_code' ) && function_exists( 'alg_convert_price' ) ) {
+			// Dont have any filter to revert the price.
+			$price = $this->manual_currency_reverted_price( $price );
+			return $price;
+		}
+
+		// Yith Currency Switcher.
+		if ( function_exists( 'yith_wcmcs_convert_price' ) ) {
+			// Dont have any filter to revert the price.
+			$price = $this->manual_currency_reverted_price( $price );
+			return $price;
+		}
+
+		// Aelia Currency Switcher.
+		if ( class_exists( 'WC_Aelia_CurrencySwitcher' ) ) {
+			$base_currency   = apply_filters( 'wc_aelia_cs_base_currency', '' );
+			$active_currency = get_woocommerce_currency();
+			$price           = apply_filters( 'wc_aelia_cs_convert', $price, $active_currency, $base_currency );
 			return $price;
 		}
 
@@ -468,6 +573,22 @@ class Functions {
 		return $custom_array;
 	}
 
+	public function manual_currency_reverted_price( $price ) {
+		$currency_data = $this->get_currency_converted_data();
+		if ( $currency_data['cr_active'] ) {
+			$cr_rate  = isset( $currency_data['cr_rate'] ) ? $currency_data['cr_rate'] : 1;
+			$cr_extra = isset( $currency_data['cr_extra'] ) ? $currency_data['cr_extra'] : 0;
+
+			if ( floatval( $cr_rate ) == floatval( 0 ) ) {
+				return 0;
+			}
+
+			return ( floatval( $price ) - floatval( $cr_extra ) ) / floatval( $cr_rate );
+		}
+
+		return floatval( $price );
+	}
+
 	/**
 	 * Sanitizes the given content using wp_kses with allowed HTML tags.
 	 *
@@ -482,5 +603,163 @@ class Functions {
 	 */
 	public function get_wp_kses_content( $prad_blocks ) {
 		return $prad_blocks;
+	}
+
+	/**
+	 * Get Option Value bypassing cache
+	 * Inspired By WordPress Core get_option
+	 *
+	 * @since v.1.0.7
+	 * @param string  $option Option Name.
+	 * @param boolean $default_value option default value.
+	 * @return mixed
+	 */
+	public function get_option_without_cache( $option, $default_value = false ) {
+		global $wpdb;
+
+		if ( is_scalar( $option ) ) {
+			$option = trim( $option );
+		}
+
+		if ( empty( $option ) ) {
+			return false;
+		}
+
+		$value = $default_value;
+
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT option_value FROM $wpdb->options WHERE option_name = %s LIMIT 1", $option ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+
+		if ( is_object( $row ) ) {
+			$value = $row->option_value;
+		} else {
+			return apply_filters( "prad_default_option_{$option}", $default_value, $option );
+		}
+
+		return apply_filters( "prad_option_{$option}", maybe_unserialize( $value ), $option );
+	}
+
+	/**
+	 * Add option without adding to the cache
+	 * Inspired By WordPress Core set_transient
+	 *
+	 * @since v.1.0.7
+	 * @param string $option option name.
+	 * @param string $value option value.
+	 * @param string $autoload whether to load WordPress startup.
+	 * @return bool
+	 */
+	public function add_option_without_cache( $option, $value = '', $autoload = 'yes' ) {
+		global $wpdb;
+
+		if ( is_scalar( $option ) ) {
+			$option = trim( $option );
+		}
+
+		if ( empty( $option ) ) {
+			return false;
+		}
+
+		wp_protect_special_option( $option );
+
+		if ( is_object( $value ) ) {
+			$value = clone $value;
+		}
+
+		$value = sanitize_option( $option, $value );
+
+		/*
+		 * Make sure the option doesn't already exist.
+		 */
+
+		if ( apply_filters( "prad_default_option_{$option}", false, $option, false ) !== $this->get_option_without_cache( $option ) ) {
+			return false;
+		}
+
+		$serialized_value = maybe_serialize( $value );
+		$autoload         = ( 'no' === $autoload || false === $autoload ) ? 'no' : 'yes';
+
+		$result = $wpdb->query( $wpdb->prepare( "INSERT INTO `$wpdb->options` (`option_name`, `option_value`, `autoload`) VALUES (%s, %s, %s) ON DUPLICATE KEY UPDATE `option_name` = VALUES(`option_name`), `option_value` = VALUES(`option_value`), `autoload` = VALUES(`autoload`)", $option, $serialized_value, $autoload ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( ! $result ) {
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Get Transient Value bypassing cache
+	 * Inspired By WordPress Core get_transient
+	 *
+	 * @since v.1.0.7
+	 * @param string $transient Transient Name.
+	 * @return mixed
+	 */
+	public function get_transient_without_cache( $transient ) {
+		$transient_option  = '_transient_' . $transient;
+		$transient_timeout = '_transient_timeout_' . $transient;
+		$timeout           = $this->get_option_without_cache( $transient_timeout );
+
+		if ( false !== $timeout && $timeout < time() ) {
+			delete_option( $transient_option );
+			delete_option( $transient_timeout );
+			$value = false;
+		}
+
+		if ( ! isset( $value ) ) {
+			$value = $this->get_option_without_cache( $transient_option );
+		}
+
+		return apply_filters( "prad_transient_{$transient}", $value, $transient );
+	}
+
+	/**
+	 * Set transient without adding to the cache
+	 * Inspired By WordPress Core set_transient
+	 *
+	 * @since v.1.0.7
+	 * @param string  $transient Transient Name.
+	 * @param mixed   $value Transient Value.
+	 * @param integer $expiration Time until expiration in seconds.
+	 * @return bool
+	 */
+	public function set_transient_without_cache( $transient, $value, $expiration = 0 ) {
+		$expiration = (int) $expiration;
+
+		$transient_timeout = '_transient_timeout_' . $transient;
+		$transient_option  = '_transient_' . $transient;
+
+		$result = false;
+
+		if ( false === $this->get_option_without_cache( $transient_option ) ) {
+			$autoload = 'yes';
+			if ( $expiration ) {
+				$autoload = 'no';
+				$this->add_option_without_cache( $transient_timeout, time() + $expiration, 'no' );
+			}
+			$result = $this->add_option_without_cache( $transient_option, $value, $autoload );
+		} else {
+			/*
+			 * If expiration is requested, but the transient has no timeout option,
+			 * delete, then re-create transient rather than update.
+			 */
+			$update = true;
+
+			if ( $expiration ) {
+				if ( false === $this->get_option_without_cache( $transient_timeout ) ) {
+					delete_option( $transient_option );
+					$this->add_option_without_cache( $transient_timeout, time() + $expiration, 'no' );
+					$result = $this->add_option_without_cache( $transient_option, $value, 'no' );
+					$update = false;
+				} else {
+					update_option( $transient_timeout, time() + $expiration );
+				}
+			}
+
+			if ( $update ) {
+				$result = update_option( $transient_option, $value );
+			}
+		}
+
+		return $result;
 	}
 }

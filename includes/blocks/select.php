@@ -32,7 +32,7 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 	<?php endif; ?>
 	<div class="prad-custom-select prad-w-full">
-		<div class="prad-select-box prad-block-input prad-block-content" readonly="readonly"><div class="prad-select-box-item">Select an option</div> <div class="prad-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m1 1 6 6 6-6"></path></svg></div></div>
+		<div class="prad-select-box prad-block-input prad-block-content" readonly="readonly"><div class="prad-select-box-item"><?php esc_html_e( 'Select an option', 'product-addons' ); ?></div> <div class="prad-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m1 1 6 6 6-6"></path></svg></div></div>
 		<div class="prad-select-options">
 			<?php
 			foreach ( $_options as $i => $item ) :

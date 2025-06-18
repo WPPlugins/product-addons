@@ -9,7 +9,7 @@ namespace PRAD;
 
 defined( 'ABSPATH' ) || exit;
 
-if ( ! $formula_data->valid || ! isset( $formula_data->expression ) || empty( $formula_data->expression ) ) {
+if ( ! isset( $formula_data->valid ) || ! $formula_data->valid || ! isset( $formula_data->expression ) || empty( $formula_data->expression ) ) {
 	return;
 }
 ?>

@@ -25,6 +25,7 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 	data-fieldconditions="<?php echo esc_attr( wp_json_encode( $fieldConditions ) ); ?>"
 	data-btype="<?php echo esc_attr( $btype ); ?>"
 	data-defval="<?php echo esc_attr( isset( $defval ) ? $defval : '' ); ?>"
+	data-val="<?php echo esc_attr( $price_obj['price'] ); ?>"
 >
 	<?php if ( ! $hide || $item->type != 'no_cost' ) { ?>
 		<div class="prad-d-flex prad-item-center prad-gap-12 prad-range-header">

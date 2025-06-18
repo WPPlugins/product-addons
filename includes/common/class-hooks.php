@@ -414,7 +414,7 @@ class Hooks {
 						$meta_inc = array();
 						if ( 'specific_product' === $assigned_data['aType'] ) {
 							$meta_inc = json_decode( stripslashes( get_post_meta( $include, 'prad_product_assigned_meta_inc', true ) ), true );
-						} elseif ( 'specific_category' === $assigned_data['aType'] ) {
+						} elseif ( 'specific_category' === $assigned_data['aType'] || 'specific_tag' === $assigned_data['aType'] || 'specific_brand' === $assigned_data['aType'] ) {
 							$meta_inc = json_decode( stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
 						}
 						if ( is_array( $meta_inc ) ) {
@@ -426,7 +426,7 @@ class Hooks {
 						}
 						if ( 'specific_product' === $assigned_data['aType'] ) {
 							update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
-						} elseif ( 'specific_category' === $assigned_data['aType'] ) {
+						} elseif ( 'specific_category' === $assigned_data['aType'] || 'specific_tag' === $assigned_data['aType'] || 'specific_brand' === $assigned_data['aType'] ) {
 							update_term_meta( $include, 'prad_term_assigned_meta_inc', wp_json_encode( $meta_inc ) );
 						}
 					}
@@ -434,7 +434,7 @@ class Hooks {
 				/* Handle excludes */
 				if ( is_array( $assigned_data['excludes'] ) && count( $assigned_data['excludes'] ) > 0 ) {
 					foreach ( $assigned_data['excludes'] as $key => $exclude ) {
-						$meta_exc = json_decode( stripslashes( get_term_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
+						$meta_exc = json_decode( stripslashes( get_post_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
 						if ( is_array( $meta_exc ) ) {
 							if ( in_array( $option_id, $meta_exc, false ) ) { //phpcs:ignore
 								$meta_exc = array_values( array_diff( $meta_exc, array( $option_id ) ) );

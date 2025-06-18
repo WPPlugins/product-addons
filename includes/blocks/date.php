@@ -25,7 +25,9 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 	data-ptype="<?php echo esc_attr( $item->type ); ?>"
 	data-enlogic="<?php echo esc_attr( $en_logic ? 'yes' : 'no' ); ?>"
 	data-required="<?php echo esc_attr( $required ? 'yes' : 'no' ); ?>"
-	data-fieldconditions="<?php echo esc_attr( wp_json_encode( $fieldConditions ) ); ?>">
+	data-fieldconditions="<?php echo esc_attr( wp_json_encode( $fieldConditions ) ); ?>"
+	data-val="<?php echo esc_attr( $price_obj['price'] ); ?>"
+>
 	<?php if ( ! $hide || ( $pricePosition === 'with_title' && $item->type != 'no_cost' ) ) { ?>
 		<div class="prad-d-flex prad-item-center prad-gap-12 prad-mb-12">
 			<?php if ( ! $hide ) : ?>

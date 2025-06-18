@@ -106,19 +106,7 @@ class Compatibility {
 	 * @return float The original price before conversion. Returns 0 if conversion rate is invalid.
 	 */
 	public function handle_prad_get_currency_reverted_price( $price ) {
-		$currency_data = product_addons()->get_currency_converted_data();
-		if ( $currency_data['cr_active'] ) {
-			$cr_rate  = isset( $currency_data['cr_rate'] ) ? $currency_data['cr_rate'] : 1;
-			$cr_extra = isset( $currency_data['cr_extra'] ) ? $currency_data['cr_extra'] : 0;
-
-			if ( floatval( $cr_rate ) == floatval( 0 ) ) {
-				return 0;
-			}
-
-			return ( floatval( $price ) - floatval( $cr_extra ) ) / floatval( $cr_rate );
-		}
-
-		return floatval( $price );
+		return product_addons()->get_currency_reverted_price( $price );
 	}
 
 	/**

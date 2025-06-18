@@ -43,7 +43,7 @@ if ( 2 == $columns ) {
 		foreach ( $_options as $index => $item ) :
 			$price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->regular, $item->sale, $productid );
 			?>
-			<div class="prad-d-flex prad-item-center prad-gap-8 prad-justify-<?php echo esc_attr( $pricePosition === 'with_option' ? 'left' : 'between' ); ?>">
+			<div class="prad-radio-item-wrapper prad-d-flex prad-item-center prad-gap-8 prad-justify-<?php echo esc_attr( $pricePosition === 'with_option' ? 'left' : 'between' ); ?>">
 				<div class="prad-radio-item prad-d-flex prad-item-center prad-gap-10">
 					<input
 						class='prad-input-hidden'

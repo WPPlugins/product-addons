@@ -186,6 +186,15 @@ class RequestAPI {
 					return current_user_can( 'manage_options' );
 				},
 			),
+			// Hello Bar.
+			array(
+				'endpoint'            => 'hello_bar',
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'hello_bar_callback' ),
+				'permission_callback' => function () {
+					return current_user_can( 'manage_options' );
+				},
+			),
 		);
 
 		foreach ( $routes as $route ) {
@@ -641,8 +650,17 @@ class RequestAPI {
 			case 'products':
 				$response_data = product_addons()->get_searched_products( $search_keyword, false, $limit );
 				break;
-			case 'category':
-				$response_data = product_addons()->get_searched_categories( $search_keyword, $limit );
+			case 'cat':
+			case 'tag':
+			case 'brand':
+				$response_data = product_addons()->get_searched_categories(
+					array(
+						'term'         => $search_keyword,
+						'limit'        => $limit,
+						'includes'     => '',
+						'trigger_type' => $trigger_type,
+					)
+				);
 				break;
 			default:
 				break;
@@ -867,7 +885,7 @@ class RequestAPI {
 					update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
 				}
 			}
-		} elseif ( 'specific_category' === $raw_data['aType'] ) {  /* Update meta for Terms */
+		} elseif ( 'specific_category' === $raw_data['aType'] || 'specific_tag' === $raw_data['aType'] || 'specific_brand' === $raw_data['aType'] ) {  /* Update meta for Terms */
 			if ( is_array( $raw_data['includes'] ) && ! empty( $raw_data['includes'] ) ) {
 				foreach ( $raw_data['includes'] as $include ) {
 					$meta_inc = json_decode( stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
@@ -948,7 +966,7 @@ class RequestAPI {
 					update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
 				}
 			}
-		} elseif ( isset( $assigned_data['aType'] ) && 'specific_category' === $assigned_data['aType'] ) {
+		} elseif ( isset( $assigned_data['aType'] ) && ( 'specific_category' === $assigned_data['aType'] || 'specific_tag' === $assigned_data['aType'] || 'specific_brand' === $assigned_data['aType'] ) ) {
 			if ( is_array( $assigned_data['includes'] ) && ! empty( $assigned_data['includes'] ) ) {
 				foreach ( $assigned_data['includes'] as $include ) {
 					$meta_inc = json_decode( stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
@@ -1306,5 +1324,31 @@ class RequestAPI {
 		wp_send_json_success( array( 'message' => $toR ) );
 
 		die();
+	}
+
+	/**
+	 * Hello Bar CallBack
+	 *
+	 * @since 1.0.7
+	 *
+	 * @param \WP_REST_Request $request The request object containing the data.
+	 *
+	 * @return \WP_REST_Response The REST response with success or error message.
+	 */
+	public function hello_bar_callback( \WP_REST_Request $request ) {
+		$request_params = $request->get_params();
+		$type           = isset( $request_params['type'] ) ? $request_params['type'] : '';
+
+		if ( 'hello_bar' === $type ) {
+			product_addons()->set_transient_without_cache( 'prad_helloBar', 'hide', 1296000 );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'success' => true,
+				'message' => __( 'Hello Bar Action performed', 'product-addons' ),
+			),
+			200
+		);
 	}
 }

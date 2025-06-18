@@ -54,7 +54,7 @@ if ( $layoutVisibility == 'hover_show' ) {
 		foreach ( $_options as $index => $item ) :
 			$price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->regular, $item->sale, $productid );
 			?>
-			<div class="prad-relative prad-d-flex prad-flex-column prad-h-full">
+			<div class="prad-swatch-item-wrapper prad-relative prad-d-flex prad-flex-column prad-h-full">
 				<div class="prad-swatch-container prad-p-2 prad-w-fit prad-relative prad-hover-<?php echo esc_attr( $hover_class ); ?>-bottom">
 					<input
 						class="prad-input-hidden"

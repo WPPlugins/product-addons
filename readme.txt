@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -38,6 +38,10 @@ And if it’s too advanced, don’t worry. The custom product options logic sett
 ## Curious about what WowAddons can do? Watch the video below to see its features in action! ##
 
 [youtube https://www.youtube.com/watch?v=9kyPFC7SuG4]
+
+## Learn how easy it is to add custom product add-ons to your WooCommerce store! ##
+
+[youtube https://www.youtube.com/watch?v=CKehwKhcXtI]
 
 
 ## Features of WowAddons - The Ultimate WooCommerce Product Addons Plugin! ##
@@ -185,14 +189,20 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.0.7 – 18th June 2025 =
+* New: Brand and Tag option added in addon Assign feature.
+* Fix: Product Gallery Image update issue with WowAddons field.
+* Fix: Field price is not calculating correctly for variation price.
+* Fix: Required field warning issue when the field is conditionally hiden.
+* Update: Compatibility with Aelia Currency Switcher for WooCommerce plugin.
+* Update: Compatibility with Discount Rules for WooCommerce plugin by Flycart.
+
 = 1.0.6 – 28th May 2025 =
 * New: Formula block.
 * Fix: Compatibility with variations product price.
 * Update: Compatibility with WoodMart theme mini cart.
 * Update: Compatibility with Shoptimizer theme mini cart.
-
-= 1.0.6 – 18th May 2025 =
- Update: Compatibility with WPC Product Bundles for WooCommerce plugin.
+* Update: Compatibility with WPC Product Bundles for WooCommerce plugin.
 
 = 1.0.5 – 15th May 2025 =
 * Update: Compatibility with WowStore Quickview addon.

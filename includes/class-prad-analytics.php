@@ -40,7 +40,326 @@ class PRAD_Analytics {
 
 		$this->create_stats_table();
 		$this->create_stats_graph_table();
+		$this->handle_default_option_creations();
 	}
+
+	public function handle_default_option_creations() {
+		$exists = get_option( 'prad_addons_default_option_createds', false );
+		if ( $exists ) {
+			return;
+		}
+		$dummy_content = array(
+			array(
+				'title'   => 'Delicious HandMade Pizza',
+				'content' => array(
+					array(
+						'type'          => 'checkbox',
+						'blockid'       => 'm0tx-pwu08v',
+						'label'         => 'Toppings',
+						'desc'          => '',
+						'columns'       => '2',
+						'enableCount'   => false,
+						'hide'          => false,
+						'required'      => false,
+						'min'           => 1,
+						'max'           => 100,
+						'minSelect'     => '',
+						'maxSelect'     => '',
+						'pricePosition' => 'with_option',
+						'_options'      => array(
+							array(
+								'value'   => 'Olives',
+								'type'    => 'fixed',
+								'regular' => '2',
+								'sale'    => '',
+							),
+							array(
+								'value'   => 'Mushrooms',
+								'type'    => 'fixed',
+								'regular' => '2',
+								'sale'    => '',
+							),
+							array(
+								'value'   => 'Pepperoni',
+								'type'    => 'fixed',
+								'regular' => '2',
+								'sale'    => '',
+							),
+							array(
+								'value'   => 'Chicken',
+								'type'    => 'fixed',
+								'regular' => '3',
+								'sale'    => '10',
+							),
+						),
+						'class'         => '',
+						'id'            => '',
+						'_styles'       => array(
+							'height' => array( 'val' => 32 ),
+							'width'  => array( 'val' => 32 ),
+							'radius' => array( 'val' => 4 ),
+							'mrR'    => array( 'val' => 8 ),
+						),
+						'defval'        => array( 3, 2 ),
+					),
+					array(
+						'type'          => 'checkbox',
+						'blockid'       => 'mbt7-iizxj3',
+						'label'         => 'Dipping Sauce Add-ons',
+						'desc'          => '',
+						'columns'       => '1',
+						'enableCount'   => true,
+						'hide'          => false,
+						'required'      => false,
+						'min'           => 1,
+						'max'           => 100,
+						'minSelect'     => '',
+						'maxSelect'     => '',
+						'pricePosition' => 'with_option',
+						'_options'      => array(
+							array(
+								'value'   => 'Tomato Sauce',
+								'type'    => 'no_cost',
+								'regular' => '',
+								'sale'    => '',
+							),
+							array(
+								'value'   => 'Spicy Marinara',
+								'type'    => 'per_unit',
+								'regular' => '1',
+								'sale'    => '',
+							),
+							array(
+								'value'   => 'Ranch',
+								'type'    => 'per_unit',
+								'regular' => '2',
+								'sale'    => '',
+							),
+						),
+						'class'         => '',
+						'id'            => '',
+						'_styles'       => array(
+							'height' => array( 'val' => 32 ),
+							'width'  => array( 'val' => 32 ),
+							'radius' => array( 'val' => 4 ),
+							'mrR'    => array( 'val' => 8 ),
+						),
+						'defval'        => array( 1, 2 ),
+					),
+					array(
+						'type'     => 'button',
+						'blockid'  => 'mcw4-d1i4ws',
+						'label'    => 'Spice Level',
+						'desc'     => '',
+						'multiple' => false,
+						'hide'     => false,
+						'required' => false,
+						'vertical' => false,
+						'_options' => array(
+							array(
+								'value'   => 'Regular',
+								'type'    => 'no_cost',
+								'regular' => '8',
+								'sale'    => '',
+							),
+							array(
+								'value'   => 'Medium',
+								'type'    => 'no_cost',
+								'regular' => '6',
+								'sale'    => '',
+							),
+							array(
+								'value'   => 'Extreme',
+								'type'    => 'no_cost',
+								'regular' => '3',
+								'sale'    => '',
+							),
+						),
+						'class'    => '',
+						'id'       => '',
+						'defval'   => array( 0 ),
+					),
+					array(
+						'type'     => 'range',
+						'blockid'  => 'm9uz-kt4i55',
+						'label'    => 'Crust Thickness',
+						'_options' => array(
+							array(
+								'type'    => 'no_cost',
+								'regular' => '2',
+								'sale'    => '',
+							),
+						),
+						'min'      => 1,
+						'max'      => '20',
+						'value'    => '3',
+						'step'     => 1,
+						'class'    => '',
+						'id'       => '',
+						'hide'     => false,
+						'required' => false,
+					),
+				),
+
+			),
+			array(
+				'title'   => 'Buttercream Bluff Cake',
+				'content' => array(
+					array(
+						'type'     => 'button',
+						'blockid'  => 'mj3f-z9ggz4',
+						'label'    => 'Cake Size',
+						'desc'     => '',
+						'multiple' => false,
+						'hide'     => false,
+						'required' => false,
+						'vertical' => false,
+						'_options' => array(
+							array(
+								'value'   => '1 pound',
+								'type'    => 'fixed',
+								'regular' => '26',
+								'sale'    => '',
+							),
+							array(
+								'value'   => '3 pound',
+								'type'    => 'fixed',
+								'regular' => '78',
+								'sale'    => '70',
+							),
+							array(
+								'value'   => '5 pound',
+								'type'    => 'fixed',
+								'regular' => '130',
+								'sale'    => '',
+							),
+						),
+						'class'    => '',
+						'id'       => '',
+						'defval'   => array( 0 ),
+					),
+					array(
+						'type'            => 'radio',
+						'blockid'         => 'mc2a-nctpsf',
+						'label'           => 'Choose Flavor',
+						'desc'            => '',
+						'columns'         => '1',
+						'enableCount'     => false,
+						'hide'            => false,
+						'required'        => false,
+						'min'             => 1,
+						'max'             => 100,
+						'pricePosition'   => 'with_option',
+						'_options'        => array(
+							array(
+								'value'   => 'Strawberry',
+								'type'    => 'no_cost',
+								'regular' => '',
+								'sale'    => '',
+								'def'     => false,
+							),
+							array(
+								'value'   => 'Avocado',
+								'type'    => 'no_cost',
+								'regular' => '6',
+								'sale'    => '',
+								'def'     => false,
+							),
+							array(
+								'value'   => 'Blueberry',
+								'type'    => 'fixed',
+								'regular' => '12',
+								'sale'    => '',
+							),
+							array(
+								'value'   => 'Chocolate',
+								'type'    => 'fixed',
+								'regular' => '10',
+								'sale'    => '8',
+								'def'     => false,
+							),
+						),
+						'en_logic'        => false,
+						'fieldConditions' => array(),
+						'_styles'         => array(
+							'height' => array( 'val' => 32 ),
+							'width'  => array( 'val' => 32 ),
+							'radius' => array( 'val' => 4 ),
+							'mrR'    => array( 'val' => 8 ),
+						),
+					),
+					array(
+						'type'     => 'button',
+						'blockid'  => 'm60j-i43lv3',
+						'label'    => 'Cake Tiers',
+						'desc'     => '',
+						'multiple' => false,
+						'hide'     => false,
+						'required' => false,
+						'vertical' => false,
+						'_options' => array(
+							array(
+								'value'   => 'Single',
+								'type'    => 'no_cost',
+								'regular' => '8',
+								'sale'    => '',
+							),
+							array(
+								'value'   => 'Two - Tier',
+								'type'    => 'fixed',
+								'regular' => '6',
+								'sale'    => '',
+							),
+							array(
+								'value'   => 'Three - Tier',
+								'type'    => 'fixed',
+								'regular' => '8',
+								'sale'    => '',
+							),
+						),
+						'class'    => '',
+						'id'       => '',
+						'defval'   => array( 0 ),
+					),
+					array(
+						'type'          => 'textfield',
+						'blockid'       => 'mbg8-joml77',
+						'label'         => 'Message on Cake',
+						'placeholder'   => 'Happy Birthday',
+						'pricePosition' => 'with_title',
+						'_options'      => array(
+							array(
+								'type'    => 'no_cost',
+								'regular' => '2',
+								'sale'    => '',
+							),
+						),
+						'class'         => '',
+						'id'            => '',
+						'hide'          => false,
+						'required'      => false,
+					),
+				),
+			),
+		);
+
+		foreach ( $dummy_content as $addon ) {
+			$attr = array(
+				'post_title'   => $addon['title'],
+				'post_status'  => 'draft',
+				'post_content' => $addon['title'],
+				'post_type'    => 'prad_option',
+			);
+			$id   = wp_insert_post( $attr );
+			if ( $id ) {
+				update_post_meta( $id, 'prad_addons_blocks', $addon['content'] );
+			}
+		}
+
+		update_option( 'prad_addons_default_option_created', true );
+	}
+
+
 
 	public function create_stats_table() {
 		global $wpdb;
