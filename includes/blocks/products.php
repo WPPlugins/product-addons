@@ -29,36 +29,24 @@ if ( '_swatches' === $block_type ) {
 }
 
 foreach ( $manual_products as $item ) {
-
-	if ( isset( $item->variation ) && is_array( $item->variation ) ) {
-		foreach ( $item->variation as $v_id ) {
-			$product = wc_get_product( $v_id );
-			if ( $product ) {
-				$data = array(
-					'id'      => $v_id,
-					'type'    => 'per_unit',
-					'url'     => get_permalink( $v_id ),
-					'value'   => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
-					'img'     => wp_get_attachment_url( $product->get_image_id() ),
-					'regular' => $product->get_regular_price(),
-					'sale'    => $product->get_sale_price(),
-				);
+	if ( isset( $item->variation ) ) {
+		if ( $merge_variation ) {
+			$product_data = product_addons()->get_product_block_product_attr( $item->id, true );
+			if ( $product_data ) {
+				$_options[] = $product_data;
 			}
-			$_options[] = (object) $data;
+		} elseif ( is_array( $item->variation ) ) {
+			foreach ( $item->variation as $v_id ) {
+				$product_data = product_addons()->get_product_block_product_attr( $v_id, false );
+				if ( $product_data ) {
+					$_options[] = $product_data;
+				}
+			}
 		}
 	} else {
-		$product = wc_get_product( $item->id );
-		if ( $product ) {
-			$data       = array(
-				'id'      => $item->id,
-				'type'    => 'per_unit',
-				'url'     => get_permalink( $item->id ),
-				'value'   => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
-				'img'     => wp_get_attachment_url( $product->get_image_id() ),
-				'regular' => $product->get_regular_price(),
-				'sale'    => $product->get_sale_price(),
-			);
-			$_options[] = (object) $data;
+		$product_data = product_addons()->get_product_block_product_attr( $item->id, false );
+		if ( $product_data ) {
+			$_options[] = $product_data;
 		}
 	}
 }
@@ -99,17 +87,25 @@ if ( ! product_addons()->handle_all_pro_block() && is_array( $_options ) && coun
 	<div class="<?php echo '_swatches' === $block_type ? 'prad-swatch-wrapper' : 'prad-input-container prad-column-' . esc_attr( $column_class ); ?>">
 		<?php
 		foreach ( $_options as $index => $item ) :
-			$price_obj = product_addons()->get_price_object( $item->regular, $item->sale );
-			$item_id   = $blockid . $index;
-			$img_url   = $item->img ?? '';
+			$price_obj             = product_addons()->get_price_object( $item->regular, $item->sale );
+			$item_id               = $blockid . $index;
+			$img_url               = $item->img ?? '';
+			$variation_select_html = product_addons()->generate_products_block_variation_section_html(
+				array(
+					'item'  => $item,
+					'index' => $index,
+				)
+			);
 			?>
-			<div class="
-			<?php
-				echo ( '_checkbox' === $block_type || '_radios' === $block_type )
-					? 'prad-d-flex prad-item-center prad-gap-8 prad-column-' . esc_attr( $column_class )
-					: 'prad-swatch-item-wrapper prad-relative prad-d-flex prad-flex-column prad-h-full';
-			?>
-			">
+			<div 
+				class="prad-products-item-wrapper 
+				<?php
+				echo ( '_checkbox' === $block_type || '_radios' === $block_type ) ?
+				'prad-d-flex prad-item-center prad-gap-8 prad-column-' . esc_attr( $column_class )
+				: 'prad-swatch-item-wrapper prad-relative prad-d-flex prad-flex-column prad-h-full';
+				?>
+				"
+			>
 
 				<?php if ( '_swatches' === $block_type ) : ?>
 					<div class="prad-swatch-container prad-p-2 prad-w-fit prad-relative prad-hover-<?php echo esc_attr( $hover_class ); ?>-bottom">
@@ -148,7 +144,7 @@ if ( ! product_addons()->handle_all_pro_block() && is_array( $_options ) && coun
 					</div>
 					<?php
 					if ( $layout === '_default' ) {
-						echo Render_Blocks::prad_render_block_content( $item, $index, $blockid, $price_obj, $enableCount, $min, $max, $prad_allowed_html_tags );
+						echo Render_Blocks::prad_render_block_content( $item, $index, $blockid, $price_obj, $enableCount, $min, $max, $prad_allowed_html_tags, $variation_select_html );
 					}
 					if ( $enableCount && $layout == '_img' ) :
 						?>
@@ -163,10 +159,16 @@ if ( ! product_addons()->handle_all_pro_block() && is_array( $_options ) && coun
 							class="prad-block-input prad-quantity-input switcher-count prad-input prad-w-full prad-mt-6"
 							data-counter="<?php echo esc_attr( $blockid . $index ); ?>-switcher-count" 
 						/>
-					<?php endif; ?>
+						<?php
+					endif;
+					if ( '_overlay' === $layout || '_img' === $layout ) {
+						echo $variation_select_html;
+					}
+					?>
+					
 
 				<?php else : ?>
-					<div class="prad-d-flex prad-item-center prad-gap-8">
+					<div class="prad-d-flex <?php echo ( $variation_select_html ? 'prad-item-start' : 'prad-item-center' ); ?> prad-gap-8">
 						<div class="prad-<?php echo esc_attr( $input_type ); ?>-item prad-d-flex prad-item-center prad-gap-10">
 							<input
 								class="prad-input-hidden"
@@ -203,11 +205,19 @@ if ( ! product_addons()->handle_all_pro_block() && is_array( $_options ) && coun
 										</svg>
 									</div>
 								<?php endif; ?>
-								<div class="prad-block-content prad-ellipsis-2 prad-d-flex prad-item-center">
+								<div class="prad-block-content prad-d-flex prad-item-center">
 									<?php if ( isset( $item->img ) && $item->img && product_addons()->handle_all_pro_block() ) : ?>
 										<img class="prad-block-item-img" src="<?php echo esc_url( $item->img ); ?>" alt="Item" />
 									<?php endif; ?>
-									<div title="<?php echo wp_kses( $item->value, $prad_allowed_html_tags ); ?>" class="prad-ellipsis-2"><?php echo wp_kses( $item->value, $prad_allowed_html_tags ); ?></div>
+									<?php if ( $variation_select_html ) : ?>
+										<div>
+											<div title="<?php echo wp_kses( $item->value, $prad_allowed_html_tags ); ?>" class="prad-ellipsis-2"><?php echo wp_kses( $item->value, $prad_allowed_html_tags ); ?></div>
+											<?php echo $variation_select_html; ?>
+										</div>
+									<?php else : ?>
+										<div title="<?php echo wp_kses( $item->value, $prad_allowed_html_tags ); ?>" class="prad-ellipsis-2"><?php echo wp_kses( $item->value, $prad_allowed_html_tags ); ?></div>
+									<?php endif; ?>
+									
 								</div>
 							</label>
 						</div>

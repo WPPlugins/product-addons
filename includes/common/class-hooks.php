@@ -33,6 +33,7 @@ class Hooks {
 		add_filter( 'get_prad_allowed_html_tags', array( $this, 'prad_allowed_html_tags' ), 10, 1 );
 
 		add_filter( 'prad_raw_tax_currency_compitable_price', array( $this, 'handle_prad_raw_tax_currency_compitable_price' ), 10, 1 );
+		add_filter( 'prad_raw_tax_compitable_price', array( $this, 'prad_get_price_including_tax' ), 10, 1 );
 
 		add_action( 'prad_load_script_on_ajax', array( $this, 'handle_prad_load_script_on_ajax' ), 99 );
 	}

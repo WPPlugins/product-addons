@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -189,6 +189,10 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.0.8 – 25th June 2025 =
+* Fix: Product price is not showing tax applied price in Products field.
+* Update: Choose specific variation of product in Products field.
+
 = 1.0.7 – 18th June 2025 =
 * New: Brand and Tag option added in addon Assign feature.
 * Fix: Product Gallery Image update issue with WowAddons field.

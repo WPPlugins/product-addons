@@ -382,6 +382,7 @@ class Render_Blocks {
 							'multiple'          => $this->get_property( $single_option, 'multiple', false ),
 							'block_type'        => $this->get_property( $single_option, 'blockType', '' ),
 							'manual_products'   => $this->get_property( $single_option, 'manualProducts', array() ),
+							'merge_variation'   => $this->get_property( $single_option, 'mergeVariation', false ),
 						);
 						break;
 					case 'custom_formula':
@@ -571,33 +572,38 @@ class Render_Blocks {
 	 *
 	 * @return any
 	 */
-	public static function prad_render_block_content( $item, $index, $blockid, $price_obj, $enableCount, $min, $max, $allowed_html_tags ) {
+	public static function prad_render_block_content( $item, $index, $blockid, $price_obj, $enableCount, $min, $max, $allowed_html_tags, $variation_select_html = '' ) {
 		ob_start();
 		?>
-		<div class="prad-d-flex prad-flex-column prad-item-center prad-gap-2 prad-text-center prad-mt-8 prad-block-content-wrapper prad-effect-container">
-			<div>
-				<div title="<?php echo wp_kses( $item->value, $allowed_html_tags ); ?>" class="prad-block-content prad-ellipsis-2">
-					<?php echo wp_kses( $item->value, $allowed_html_tags ); ?>
-				</div>
-				<?php if ( $item->type != 'no_cost' ) { ?>
-					<div class="prad-block-price prad-text-upper">
-						<?php echo wp_kses( $price_obj['html'], $allowed_html_tags ); ?>
+			<div class="prad-d-flex prad-flex-column prad-item-center prad-gap-2 prad-text-center prad-mt-8 prad-block-content-wrapper prad-effect-container">
+				<div>
+					<div title="<?php echo wp_kses( $item->value, $allowed_html_tags ); ?>" class="prad-block-content prad-ellipsis-2">
+						<?php echo wp_kses( $item->value, $allowed_html_tags ); ?>
 					</div>
-				<?php } ?>
+					<?php if ( $item->type != 'no_cost' ) { ?>
+						<div class="prad-block-price prad-text-upper">
+							<?php echo wp_kses( $price_obj['html'], $allowed_html_tags ); ?>
+						</div>
+					<?php } ?>
+				</div>
+				<?php
+				if ( $variation_select_html ) :
+					echo $variation_select_html;
+				endif;
+				?>
+				<?php if ( $enableCount ) : ?>
+					<input
+						id="prad_quantity_<?php echo esc_attr( $blockid . $index ); ?>"
+						name="prad_quantity_<?php echo esc_attr( $blockid . $index ); ?>"
+						type="number"
+						placeholder="<?php echo esc_attr( $min ? $min : 1 ); ?>"
+						value="<?php echo esc_attr( $min ? $min : 1 ); ?>"
+						min="<?php echo esc_attr( $min ? $min : 1 ); ?>"
+						max="<?php echo esc_attr( $max ); ?>"
+						class="prad-block-input prad-quantity-input switcher-count prad-input prad-w-full"
+						data-counter="<?php echo esc_attr( $blockid . $index ); ?>-switcher-count" />
+				<?php endif; ?>
 			</div>
-			<?php if ( $enableCount ) : ?>
-				<input
-					id="prad_quantity_<?php echo esc_attr( $blockid . $index ); ?>"
-					name="prad_quantity_<?php echo esc_attr( $blockid . $index ); ?>"
-					type="number"
-					placeholder="<?php echo esc_attr( $min ? $min : 1 ); ?>"
-					value="<?php echo esc_attr( $min ? $min : 1 ); ?>"
-					min="<?php echo esc_attr( $min ? $min : 1 ); ?>"
-					max="<?php echo esc_attr( $max ); ?>"
-					class="prad-block-input prad-quantity-input switcher-count prad-input prad-w-full"
-					data-counter="<?php echo esc_attr( $blockid . $index ); ?>-switcher-count" />
-			<?php endif; ?>
-		</div>
 		<?php
 		return ob_get_clean();
 	}

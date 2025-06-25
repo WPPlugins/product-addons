@@ -337,7 +337,7 @@ class Functions {
 		if ( is_array( $params ) ) {
 			return array_map( array( $this, 'sanitize_rest_params' ), $params );
 		} elseif ( is_bool( $params ) ) {
-				return rest_sanitize_boolean( $params );
+			return rest_sanitize_boolean( $params );
 		} elseif ( is_object( $params ) ) {
 			return $params;
 		} elseif ( is_string( $params ) ) {
@@ -761,5 +761,106 @@ class Functions {
 		}
 
 		return $result;
+	}
+
+	public function generate_products_block_variation_section_html( $args ) {
+		$item = $args['item'];
+		ob_start();
+		if ( isset( $item->variation ) && $item->variation ) {
+			$select_options       = '';
+			$product              = wc_get_product( $item->id );
+			$available_variations = $product->get_available_variations();
+			foreach ( $available_variations as $variation_data ) {
+				$variation_id = $variation_data['variation_id'];
+				$variation    = wc_get_product( $variation_id );
+
+				if ( $variation && $variation->is_purchasable() && $variation->is_in_stock() ) {
+					$variation_attributes = $variation->get_attributes();
+					$option_label         = '';
+					$valid_variation      = true;
+					$i                    = 0;
+					$regular_price        = $variation->get_regular_price( '' );
+					$sale_price           = $variation->get_sale_price( '' );
+
+					$regular_price = apply_filters(
+						'prad_raw_tax_compitable_price',
+						array(
+							'product_id' => $variation_id,
+							'price'      => $variation->get_regular_price(),
+							'source'     => 'product_page',
+						)
+					);
+					$sale_price    = apply_filters(
+						'prad_raw_tax_compitable_price',
+						array(
+							'product_id' => $variation_id,
+							'price'      => $variation->get_sale_price(),
+							'source'     => 'product_page',
+						)
+					);
+					$price_obj     = product_addons()->get_price_object( $regular_price, $sale_price );
+					foreach ( $variation_attributes as $key => $value ) {
+						$label = str_replace( '_', ' ', str_replace( 'pa_', '', $key ) );
+						if ( ! empty( $value ) ) {
+							$option_label .= ( $i > 0 ? ' , ' : '' ) . ucfirst( $label ) . ' - ' . ucfirst( $value );
+							++$i;
+						} else {
+							$valid_variation = false;
+						}
+					}
+					if ( $valid_variation ) {
+						$select_options .= '<div class="prad-select-option" title="' . esc_html( $option_label ) . '" value="' . $price_obj['price'] . '" data-variation-id="' . $variation_id . '"  data-pricehtml="' . esc_html( $price_obj['html'] ) . '">' . $option_label . '</div>';
+					}
+				}
+			}
+
+			if ( $select_options ) {
+				?>
+				<div class="prad-product-block-variation-select prad-mt-10">
+					<div class="prad-custom-select prad-w-full prad-product-variation-select-comp">
+						<div class="prad-select-box prad-block-input prad-block-content" readonly="readonly"><div style="max-width: 120px" class="prad-select-box-item prad-mr-12 prad-ellipsis"><?php esc_html_e( 'Select an option', 'product-addons' ); ?></div> <div class="prad-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="8" fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m1 1 6 6 6-6"></path></svg></div></div>
+						<div class="prad-select-options">
+							<?php echo $select_options; ?>
+						</div>
+					</div>
+				</div>
+				
+				<?php
+			}
+		}
+		return ob_get_clean();
+	}
+
+	public function get_product_block_product_attr( $p_id, $var_p = false ) {
+		$product = wc_get_product( $p_id );
+		if ( $product ) {
+			$data = array(
+				'id'        => $p_id,
+				'type'      => 'per_unit',
+				'variation' => $var_p,
+				'url'       => get_permalink( $p_id ),
+				'value'     => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
+				'img'       => wp_get_attachment_url( $product->get_image_id() ),
+				'regular'   => apply_filters(
+					'prad_raw_tax_compitable_price',
+					array(
+						'product_id' => $p_id,
+						'price'      => $product->get_regular_price(),
+						'source'     => 'product_page',
+					)
+				),
+				'sale'      => apply_filters(
+					'prad_raw_tax_compitable_price',
+					array(
+						'product_id' => $p_id,
+						'price'      => $product->get_sale_price(),
+						'source'     => 'product_page',
+					)
+				),
+			);
+			return (object) $data;
+		}
+
+		return null;
 	}
 }

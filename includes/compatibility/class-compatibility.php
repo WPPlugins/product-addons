@@ -123,7 +123,16 @@ class Compatibility {
 	public function handle_prad_single_product_page_price( $product_id ) {
 		$product    = wc_get_product( $product_id );
 		$sale_price = $product->get_sale_price();
-		return $sale_price || '' !== $sale_price ? $sale_price : $product->get_regular_price();
+		$toReturn   = $sale_price || '' !== $sale_price ? $sale_price : $product->get_regular_price();
+		$toReturn   = apply_filters(
+			'prad_raw_tax_compitable_price',
+			array(
+				'product_id' => $product_id,
+				'price'      => $toReturn,
+				'source'     => 'product_page',
+			)
+		);
+		return $toReturn;
 	}
 
 	/**
