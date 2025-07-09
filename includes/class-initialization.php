@@ -44,6 +44,7 @@ class PRAD_Initialization {
 		require_once PRAD_PATH . 'includes/class-prad-analytics.php';
 		require_once PRAD_PATH . 'includes/class-deactive.php';
 		require_once PRAD_PATH . 'includes/compatibility/class-compatibility.php';
+		require_once PRAD_PATH . 'includes/compatibility/class-shop-compatibilty.php';
 		new \PRAD\Options();
 		new \PRAD\Notice();
 		new \PRAD\Product_Edit();
@@ -56,6 +57,7 @@ class PRAD_Initialization {
 		new \PRAD\PRAD_Analytics();
 		new \PRAD\Deactive();
 		new \PRAD\Compatibility();
+		new \PRAD\Includes\Compatibility\ShopCompatibilty();
 	}
 
 

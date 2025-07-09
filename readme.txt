@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -189,6 +189,10 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.0.9 – 9th July 2025 =
+* Fix: Add to cart conflict in shop page.
+* Fix: Compatibility with mini cart of Sliding Cart for WooCommerce by FunnelKit.
+
 = 1.0.8 – 25th June 2025 =
 * Fix: Product price is not showing tax applied price in Products field.
 * Update: Choose specific variation of product in Products field.
