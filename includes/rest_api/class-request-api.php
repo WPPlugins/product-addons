@@ -26,7 +26,6 @@ class RequestAPI {
 	 */
 	public function __construct() {
 		add_action( 'rest_api_init', array( $this, 'register_route' ) );
-		add_action( 'wp_ajax_prad_install_plugin', array( $this, 'prad_install_plugin_callback' ) );
 	}
 
 	/**
@@ -304,6 +303,7 @@ class RequestAPI {
 			if ( $css ) {
 				update_post_meta( $id, 'prad_addons_css', $css );
 			}
+			do_action( 'prad_wp_rocket_clear_cache' );
 
 			return new WP_REST_Response(
 				array(
@@ -317,10 +317,6 @@ class RequestAPI {
 			$attr['ID'] = $id;
 			$update     = wp_update_post( $attr, true );
 
-			if ( $css ) {
-				update_post_meta( $id, 'prad_addons_css', $css );
-			}
-
 			if ( is_wp_error( $update ) ) {
 				return new WP_REST_Response(
 					array(
@@ -331,7 +327,13 @@ class RequestAPI {
 				);
 			}
 
+			if ( $css ) {
+				update_post_meta( $id, 'prad_addons_css', $css );
+			}
+
 			update_post_meta( $id, 'prad_addons_blocks', $content );
+
+			do_action( 'prad_wp_rocket_clear_cache' );
 
 			return new WP_REST_Response(
 				array(
@@ -393,6 +395,7 @@ class RequestAPI {
 			}
 		}
 
+		do_action( 'prad_wp_rocket_clear_cache' );
 		// Return success response.
 		return new WP_REST_Response(
 			array(
@@ -922,6 +925,7 @@ class RequestAPI {
 
 		// Update the option meta with the assigned data.
 		update_post_meta( $option_id, 'prad_base_assigned_data', wp_json_encode( $raw_data ) );
+
 		return new WP_REST_Response(
 			array(
 				'success'  => true,
@@ -1295,35 +1299,6 @@ class RequestAPI {
 		}
 
 		return $data;
-	}
-
-	/**
-	 * Set global data.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param \WP_REST_Request $request The request object containing the data.
-	 *
-	 * @return \WP_REST_Response The REST response with success or error message.
-	 */
-	public function prad_install_plugin_callback() {
-
-		$nonce  = isset( $_POST['wpnonce'] ) ? sanitize_key( wp_unslash( $_POST['wpnonce'] ) ) : '';
-		$plugin = isset( $_POST['plugin'] ) ? $_POST['plugin'] : '';
-
-		if ( ! wp_verify_nonce( $nonce, 'prad-nonce' ) || ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => 'No plugin specified' ) );
-
-		}
-
-		$toR = array( 'message' => 'false' );
-
-		if ( $plugin ) {
-			$toR = product_addons()->install_and_active_plugin( $plugin );
-		}
-		wp_send_json_success( array( 'message' => $toR ) );
-
-		die();
 	}
 
 	/**

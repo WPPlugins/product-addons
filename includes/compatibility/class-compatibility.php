@@ -34,6 +34,23 @@ class Compatibility {
 
 		// Currency Reverted Price
 		add_filter( 'prad_get_currency_reverted_price', array( $this, 'handle_prad_get_currency_reverted_price' ), 99, 1 );
+
+		// WP Rocket Cache
+		add_action( 'prad_wp_rocket_clear_cache', array( $this, 'handle_wp_rocket_cache_clear' ) );
+
+		// add body class in front end
+		add_filter( 'body_class', array( $this, 'add_body_class' ) );
+	}
+
+	/**
+	 * Add Class to body
+	 *
+	 * @return array
+	 */
+	public function add_body_class( $classes ) {
+
+		$classes[] = 'prad-page';
+		return $classes;
 	}
 
 	/**
@@ -193,5 +210,22 @@ class Compatibility {
 		}
 
 		return $_subtotal;
+	}
+
+	/**
+	 * Clears the entire WP Rocket cache for the current domain.
+	 *
+	 * This method checks if the WP Rocket `rocket_clean_domain()` function exists,
+	 * and if so, calls it to purge all cached content.
+	 *
+	 * Useful when dynamic content updates are not reflected for logged-out users
+	 * due to caching.
+	 *
+	 * @return void
+	 */
+	public function handle_wp_rocket_cache_clear() {
+		if ( function_exists( 'rocket_clean_domain' ) ) {
+			rocket_clean_domain();
+		}
 	}
 }

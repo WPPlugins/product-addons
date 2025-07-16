@@ -1,5 +1,5 @@
 <?php //phpcs:ignore
-namespace PRAD\includes;
+namespace PRAD\Includes;
 
 use WC_Data_Store;
 
@@ -194,113 +194,6 @@ class Functions {
 		}
 
 		return $found_categories;
-	}
-
-	/**
-	 * Installs and activates a plugin by its name or slug.
-	 *
-	 * This function handles the process of installing the plugin (e.g., downloading from
-	 * the WordPress plugin repository) and then activates it if the installation is successful.
-	 *
-	 * @param string $name The name or slug of the plugin to install and activate.
-	 */
-	public function install_and_active_plugin( $name ) {
-		$to_r = array( 'done' => true );
-		switch ( $name ) {
-			case 'post_x':
-				if ( ! file_exists( WP_PLUGIN_DIR . '/ultimate-post/ultimate-post.php' ) ) {
-					$to_r = $this->plugin_install( 'ultimate-post/ultimate-post.php', 'ultimate-post' );
-				} else {
-					activate_plugin( 'ultimate-post/ultimate-post.php' );
-				}
-				break;
-			case 'wow_store':
-				if ( ! file_exists( WP_PLUGIN_DIR . '/product-blocks/product-blocks.php' ) ) {
-					$to_r = $this->plugin_install( 'product-blocks/product-blocks.php', 'product-blocks' );
-				} else {
-					activate_plugin( 'product-blocks/product-blocks.php' );
-				}
-				break;
-			case 'wow_optin':
-				if ( ! file_exists( WP_PLUGIN_DIR . '/optin/optin.php' ) ) {
-					$to_r = $this->plugin_install( 'optin/optin.php', 'optin' );
-				} else {
-					activate_plugin( 'optin/optin.php' );
-				}
-				break;
-			case 'wow_revenue':
-				if ( ! file_exists( WP_PLUGIN_DIR . '/revenue/revenue.php' ) ) {
-					$to_r = $this->plugin_install( 'revenue/revenue.php', 'revenue' );
-				} else {
-					activate_plugin( 'revenue/revenue.php' );
-				}
-				break;
-			case 'wholesale_x':
-				if ( ! file_exists( WP_PLUGIN_DIR . '/wholesalex/wholesalex.php' ) ) {
-					$to_r = $this->plugin_install( 'wholesalex/wholesalex.php', 'wholesalex' );
-				} else {
-					activate_plugin( 'wholesalex/wholesalex.php' );
-				}
-				break;
-		}
-		return $to_r;
-	}
-
-	/**
-	 * Installs a plugin based on the provided plugin file and slug.
-	 *
-	 * This function is expected to handle the logic required to install a plugin,
-	 * such as downloading, unpacking, and activating the plugin using the provided
-	 * plugin file and slug.
-	 *
-	 * @param string $plugin The plugin file path or identifier (e.g., 'plugin-directory/plugin-file.php').
-	 * @param string $slug   The plugin slug (typically the directory name of the plugin).
-	 */
-	public function plugin_install( $plugin, $slug ) {
-		include ABSPATH . 'wp-admin/includes/plugin-install.php';
-		include ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-
-		if ( ! class_exists( 'Plugin_Upgrader' ) ) {
-			include ABSPATH . 'wp-admin/includes/class-plugin-upgrader.php';
-		}
-		if ( ! class_exists( 'WP_Ajax_Upgrader_Skin' ) ) {
-			include ABSPATH . 'wp-admin/includes/class-wp-ajax-upgrader-skin.php';
-		}
-
-		$api = plugins_api(
-			'plugin_information',
-			array(
-				'slug'   => $slug,
-				'fields' => array(
-					'short_description' => false,
-					'sections'          => false,
-					'requires'          => false,
-					'rating'            => false,
-					'ratings'           => false,
-					'downloaded'        => false,
-					'last_updated'      => false,
-					'added'             => false,
-					'tags'              => false,
-					'compatibility'     => false,
-					'homepage'          => false,
-					'donate_link'       => false,
-				),
-			)
-		);
-
-		if ( is_wp_error( $api ) ) {
-			wp_die( $api ); //phpcs:ignore
-		}
-
-		$upgrader       = new \Plugin_Upgrader( new \WP_Ajax_Upgrader_Skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ) ) );
-		$install_result = $upgrader->install( $api->download_link );
-
-		if ( ! is_wp_error( $install_result ) ) {
-			activate_plugin( $plugin );
-			return array( 'done' => false );
-		}
-
-		return array( 'done' => true );
 	}
 
 	/**
@@ -862,5 +755,96 @@ class Functions {
 		}
 
 		return null;
+	}
+
+	function generate_utm_link( $params ) {
+		// Default UTM configurations
+		$default_config = array(
+			'example'   => array(
+				'source'   => 'db-wowaddons-featurename',
+				'medium'   => 'block-feature',
+				'campaign' => 'wowaddons-dashboard',
+			),
+			'summer_db' => array(
+				'source'   => 'db-wowaddons-notice',
+				'medium'   => 'summer-sale',
+				'campaign' => 'wowaddons-dashboard',
+			),
+		);
+
+		// Step 1: Get parameters
+		$base_url      = $params['url'] ?? 'https://www.wpxpo.com/product-addons-for-woocommerce/';
+		$utm_key       = $params['utmKey'] ?? null;
+		$affiliate     = $params['affiliate'] ?? apply_filters( 'prad_affiliate_id', '' );
+		$hash          = $params['hash'] ?? '';
+		$custom_config = $params['config'] ?? null;
+
+		$parsed_url = parse_url( $base_url );
+		$scheme     = $parsed_url['scheme'] ?? 'https';
+		$host       = $parsed_url['host'] ?? '';
+		$path       = $parsed_url['path'] ?? '';
+		$query      = array();
+
+		// Step 3: Extract existing query params if present
+		if ( isset( $parsed_url['query'] ) ) {
+			parse_str( $parsed_url['query'], $query );
+		}
+
+		// Step 4: Determine config
+		$utm_config = $custom_config ?? ( $utm_key && isset( $default_config[ $utm_key ] ) ? $default_config[ $utm_key ] : array() );
+
+		// Step 5: Add UTM parameters
+		if ( ! empty( $utm_config ) ) {
+			$query = array_merge(
+				$query,
+				array(
+					'utm_source'   => $utm_config['source'],
+					'utm_medium'   => $utm_config['medium'],
+					'utm_campaign' => $utm_config['campaign'],
+				)
+			);
+		}
+
+		// Step 6: Add affiliate if present
+		if ( $affiliate ) {
+			$query['ref'] = $affiliate;
+		}
+
+		// Step 7: Reconstruct URL
+		$final_url = $scheme . '://' . $host . $path;
+
+		if ( ! empty( $query ) ) {
+			$final_url .= '?' . http_build_query( $query );
+		}
+
+		if ( $hash ) {
+			$final_url .= '#' . $hash;
+		}
+
+		return $final_url;
+	}
+
+	/**
+	 * Get WOW Products Details
+	 *
+	 * @return array
+	 */
+	public function get_wow_products_details() {
+		return array(
+			'products'        => array(
+				'post_x'      => file_exists( WP_PLUGIN_DIR . '/ultimate-post/ultimate-post.php' ),
+				'wow_store'   => file_exists( WP_PLUGIN_DIR . '/product-blocks/product-blocks.php' ),
+				'wow_optin'   => file_exists( WP_PLUGIN_DIR . '/optin/optin.php' ),
+				'wow_revenue' => file_exists( WP_PLUGIN_DIR . '/revenue/revenue.php' ),
+				'wholesale_x' => file_exists( WP_PLUGIN_DIR . '/wholesalex/wholesalex.php' ),
+			),
+			'products_active' => array(
+				'post_x'      => defined( 'ULTP_VER' ),
+				'wow_store'   => defined( 'WOPB_VER' ),
+				'wow_optin'   => defined( 'OPTN_VERSION' ),
+				'wow_revenue' => defined( 'REVENUE_VER' ),
+				'wholesale_x' => defined( 'WHOLESALEX_VER' ),
+			),
+		);
 	}
 }

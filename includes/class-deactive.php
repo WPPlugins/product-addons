@@ -1,31 +1,30 @@
 <?php //phpcs:ignore
 /**
- * Deactivation Action.
+ * Plugin Deactivation Handler.
  *
  * @package PRAD\Deactive
- * @since v.1.0.4
+ * @since
  */
+
 namespace PRAD;
+
+use PRAD\DurbinClient;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Deactive class.
+ * Handles plugin deactivation feedback and reporting.
  */
 class Deactive {
 
-	private $PLUGIN_NAME    = 'WowAddons'; //phpcs:ignore
-	private $PLUGIN_SLUG    = 'product-addons'; //phpcs:ignore
-	private $PLUGIN_VERSION = PRAD_VER; //phpcs:ignore
-	private $API_ENDPOINT   = 'https://inside.wpxpo.com'; //phpcs:ignore
+	private $plugin_slug = 'product-addons';
 
 	/**
-	 * Setup class.s
-	 *
-	 * @since v.1.1.0
+	 * Constructor.
 	 */
 	public function __construct() {
 		global $pagenow;
+
 		if ( 'plugins.php' === $pagenow ) {
 			add_action( 'admin_footer', array( $this, 'get_source_data_callback' ) );
 		}
@@ -33,53 +32,33 @@ class Deactive {
 	}
 
 	/**
-	 * Get plugin data response based on the specified request type.
+	 * Send plugin deactivation data to remote server.
 	 *
-	 * @since 1.0.0
-	 *
-	 * @param string $type The type of data request (e.g., 'version', 'info').
-	 *
-	 * @return array Associative array of plugin product data.
+	 * @param string|null $type Optional. Unused for now.
+	 * @return void
 	 */
-	public function send_plugin_data( $type ) {
-
-		if ( current_user_can( 'manage_options' ) ) {
-			$data         = $this->get_required_data();
-			$data['type'] = $type ? $type : 'deactive';
-			$form_data = isset($_POST) ? product_addons()->sanitize_rest_params($_POST) : array(); //phpcs:Ignore
-
-			if ( isset( $form_data['action'] ) ) {
-				unset( $form_data['action'] );
-			}
-			$response = wp_remote_post(
-				$this->API_ENDPOINT, //phpcs:ignore
-				array(
-					'method'      => 'POST',
-					'timeout'     => 120,
-					'redirection' => 5,
-					'headers'     => array(
-						'user-agent' => 'wpxpo/' . md5( esc_url( home_url() ) ) . ';',
-						'Accept'     => 'application/json',
-					),
-					'blocking'    => true,
-					'httpversion' => '1.0',
-					'body'        => array_merge( $data, $form_data ),
-				)
-			);
-
-			return $response;
-		}
+	public function send_plugin_data() {
+		DurbinClient::send( DurbinClient::DEACTIVATE_ACTION );
 	}
 
 	/**
-	 * Get settings parameters related to plugin deactivation.
+	 * Output deactivation modal markup, CSS, and JS.
 	 *
-	 * @since 1.0.0
+	 * @return void
+	 */
+	public function get_source_data_callback() {
+		$this->deactive_container_css();
+		$this->deactive_container_js();
+		$this->deactive_html_container();
+	}
+
+	/**
+	 * Get deactivation reasons and field settings.
 	 *
-	 * @return array Associative array of deactivation form settings.
+	 * @return array[] List of deactivation options.
 	 */
 	public function get_deactive_settings() {
-		$attr = array(
+		return array(
 			array(
 				'id'    => 'no-need',
 				'input' => false,
@@ -114,24 +93,12 @@ class Deactive {
 				'placeholder' => __( 'Please share the reason.', 'product-addons' ),
 			),
 		);
-		return $attr;
 	}
 
 	/**
-	 * Output the HTML, CSS, and JS for the deactivation view.
+	 * Output HTML for the deactivation modal.
 	 *
-	 * @since 1.0.0
-	 */
-	public function get_source_data_callback() {
-		$this->deactive_html_container();
-		$this->deactive_container_css();
-		$this->deactive_container_js();
-	}
-
-	/**
-	 * Output the HTML.
-	 *
-	 * @since 1.0.0
+	 * @return void
 	 */
 	public function deactive_html_container() {
 		?>
@@ -149,10 +116,10 @@ class Deactive {
 						<?php foreach ( $this->get_deactive_settings() as $key => $setting ) { ?>
 							<li>
 								<label>
-									<input type="radio" <?php echo 0 == $key ? 'checked="checked"' : ''; ?> id="<?php echo esc_attr( $setting['id'] ); ?>" name="<?php echo esc_attr( $this->PLUGIN_SLUG ); ?>" value="<?php echo esc_attr( $setting['text'] ); ?>">
+									<input type="radio" <?php echo 0 == $key ? 'checked="checked"' : ''; ?> id="<?php echo esc_attr( $setting['id'] ); ?>" name="<?php echo esc_attr( $this->plugin_slug ); ?>" value="<?php echo esc_attr( $setting['text'] ); ?>">
 									<div class="prad-reason-text"><?php echo esc_html( $setting['text'] ); ?></div>
 									<?php if ( isset( $setting['input'] ) && $setting['input'] ) { ?>
-										<textarea placeholder="<?php echo esc_attr( $setting['placeholder'] ); ?>" class="prad-reason-input <?php echo $key == 0 ? 'prad-active' : ''; ?> <?php echo esc_html( $setting['id'] ); ?>"></textarea>
+										<textarea id="prad-tarea" placeholder="<?php echo esc_attr( $setting['placeholder'] ); ?>" class="prad-reason-input <?php echo $key == 0 ? 'prad-active' : ''; ?> <?php echo esc_html( $setting['id'] ); ?>"></textarea>
 									<?php } ?>
 								</label>
 							</li>
@@ -171,9 +138,9 @@ class Deactive {
 	}
 
 	/**
-	 * Deactivation Forms CSS File
+	 * Output inline CSS for the modal.
 	 *
-	 * @since v.1.0.0
+	 * @return void
 	 */
 	public function deactive_container_css() {
 		?>
@@ -296,7 +263,7 @@ class Deactive {
 			}
 			#prad-deactive-modal .prad-modal-body ul li label textarea {
 				margin-top: 8px;
-				width: 350px;
+				width: 100%;
 			}
 			#prad-deactive-modal .prad-modal-body ul li label .prad-reason-text {
 				margin-left: 8px;
@@ -306,8 +273,6 @@ class Deactive {
 				padding: 0 30px 30px 30px;
 				display: flex;
 				align-items: center;
-				/* border-top: 1px solid #e5e5e5;
-				box-shadow: 0 0px 8px 0px rgb(0 0 0 / 12%); */
 			}
 			#prad-deactive-modal .prad-modal-footer .prad-modal-submit {
 				display: flex;
@@ -346,11 +311,10 @@ class Deactive {
 		<?php
 	}
 
-
 	/**
-	 * Deactivation Forms JS File
+	 * Output inline JavaScript for the modal logic.
 	 *
-	 * @since v.1.0.0
+	 * @return void
 	 */
 	public function deactive_container_js() {
 		?>
@@ -368,10 +332,20 @@ class Deactive {
 				$( document ).on( 'click', '.prad-modal-cancel', function(e) {
 					$( '#prad-deactive-modal' ).removeClass( 'modal-active' );
 				});
+				
+				$(document).on('click', function(event) {
+					const $popup = $('#prad-deactive-modal');
+					const $modalWrap = $popup.find('.prad-modal-wrap');
+
+					if ( !$modalWrap.is(event.target) && $modalWrap.has(event.target).length === 0 && $popup.hasClass('modal-active')) {
+						$popup.removeClass('modal-active');
+					}
+				});
 
 				// Deactivate Button Click Action
 				$( document ).on( 'click', '#deactivate-product-addons', function(e) {
 					e.preventDefault();
+					e.stopPropagation();
 					$( '#prad-deactive-modal' ).addClass( 'modal-active' );
 					$( '.prad-modal-deactive' ).attr( 'href', $(this).attr('href') );
 					$( '.prad-modal-submit' ).attr( 'href', $(this).attr('href') );
@@ -389,9 +363,9 @@ class Deactive {
 						type: 'POST',
 						data: { 
 							action: 'prad_deactive_plugin',
-							cause_id: $('input[type=radio]:checked').attr('id'),
-							cause_title: $('.prad-modal-input input[type=radio]:checked').val(),
-							cause_details: $('.prad-reason-input.prad-active').val()
+							cause_id: $('#prad-deactive-modal input[type=radio]:checked').attr('id'),
+							cause_title: $('#prad-deactive-modal .prad-modal-input input[type=radio]:checked').val(),
+							cause_details: $('#prad-deactive-modal .prad-reason-input.prad-active').val()
 						},
 						success: function (data) {
 							$( '#prad-deactive-modal' ).removeClass( 'modal-active' );
@@ -407,151 +381,5 @@ class Deactive {
 			});
 		</script>
 		<?php
-	}
-
-
-	/**
-	 * Retrieve data for all installed plugins, grouped by activation status.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return array {
-	 *     Associative array of plugin data grouped by status.
-	 *
-	 *     @type array $active   List of active plugins with details.
-	 *     @type array $inactive List of inactive plugins with details.
-	 * }
-	 */
-	public function get_installed_plugins() {
-		if ( ! function_exists( 'get_plugins' ) ) {
-			include ABSPATH . '/wp-admin/includes/plugin.php';
-		}
-
-		$active         = array();
-		$inactive       = array();
-		$all_plugins    = get_plugins();
-		$active_plugins = get_option( 'active_plugins', array() );
-		if ( is_multisite() ) {
-			$active_plugins = array_merge( $active_plugins, array_keys( get_site_option( 'active_sitewide_plugins', array() ) ) );
-		}
-
-		foreach ( $all_plugins as $key => $plugin ) {
-			$arr = array();
-
-			$arr['name']    = isset( $plugin['Name'] ) ? $plugin['Name'] : '';
-			$arr['url']     = isset( $plugin['PluginURI'] ) ? $plugin['PluginURI'] : '';
-			$arr['author']  = isset( $plugin['Author'] ) ? $plugin['Author'] : '';
-			$arr['version'] = isset( $plugin['Version'] ) ? $plugin['Version'] : '';
-
-			if ( in_array( $key, $active_plugins ) ) {
-				$active[ $key ] = $arr;
-			} else {
-				$inactive[ $key ] = $arr;
-			}
-		}
-
-		return array(
-			'active'   => $active,
-			'inactive' => $inactive,
-		);
-	}
-
-
-	/**
-	 * Retrieve data for all installed WordPress themes.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return array {
-	 *     Associative array of installed themes.
-	 *
-	 *     @type array $theme_slug {
-	 *         @type string $name    Theme name.
-	 *         @type string $url     Theme URI.
-	 *         @type string $author  Theme author.
-	 *         @type string $version Theme version.
-	 *     }
-	 * }
-	 */
-	public function get_installed_themes() {
-		$theme_data = array();
-		$all_themes = wp_get_themes();
-
-		if ( is_array( $all_themes ) ) {
-			foreach ( $all_themes as $key => $theme ) {
-				$attr               = array();
-				$attr['name']       = $theme->Name;
-				$attr['url']        = $theme->ThemeURI;
-				$attr['author']     = $theme->Author;
-				$attr['version']    = $theme->Version;
-				$theme_data[ $key ] = $attr;
-			}
-		}
-		return $theme_data;
-	}
-
-	/**
-	 * Retrieve the current user's public IP address.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return string The validated IP address, or an empty string on failure.
-	 */
-	public function get_user_ip() {
-		$response = wp_remote_get( 'https://icanhazip.com/' );
-		if ( is_wp_error( $response ) ) {
-			return '';
-		} else {
-			$user_ip = trim( wp_remote_retrieve_body( $response ) );
-			return filter_var( $user_ip, FILTER_VALIDATE_IP ) ? $user_ip : '';
-		}
-	}
-
-	/**
-	 * Get All the Data Collected
-	 *
-	 * @since v.1.0.0
-	 * @return ARRAY | All Send Data
-	 */
-	public function get_required_data() {
-		global $wpdb;
-		$user         = wp_get_current_user();
-		$user_count   = count_users();
-		$plugins_data = $this->get_installed_plugins();
-
-		$data = array(
-			'name'             => get_bloginfo( 'name' ),
-			'home'             => esc_url( home_url() ),
-			'admin_email'      => $user->user_email,
-			'first_name'       => isset( $user->user_firstname ) ? $user->user_firstname : '',
-			'last_name'        => isset( $user->user_lastname ) ? $user->user_lastname : '',
-			'display_name'     => $user->display_name,
-			'wordpress'        => get_bloginfo( 'version' ),
-			'memory_limit'     => WP_MEMORY_LIMIT,
-			'debug_mode'       => ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? 'Yes' : 'No',
-			'locale'           => get_locale(),
-			'multisite'        => is_multisite() ? 'Yes' : 'No',
-
-			'themes'           => $this->get_installed_themes(),
-			'active_theme'     => get_stylesheet(),
-			'users'            => isset( $user_count['total_users'] ) ? $user_count['total_users'] : 0,
-			'active_plugins'   => $plugins_data['active'],
-			'inactive_plugins' => $plugins_data['inactive'],
-			'server'           => isset( $_SERVER['SERVER_SOFTWARE'] ) ? sanitize_key( $_SERVER['SERVER_SOFTWARE'] ) : '',
-
-			'timezone'         => date_default_timezone_get(),
-			'php_curl'         => function_exists( 'curl_init' ) ? 'Yes' : 'No',
-			'php_version'      => function_exists( 'phpversion' ) ? phpversion() : '',
-			'upload_size'      => size_format( wp_max_upload_size() ),
-			'mysql_version'    => $wpdb->db_version(),
-			'php_fsockopen'    => function_exists( 'fsockopen' ) ? 'Yes' : 'No',
-
-			'ip'               => $this->get_user_ip(),
-			'plugin_name'      => $this->PLUGIN_NAME, //phpcs:ignore
-			'plugin_version'   => $this->PLUGIN_VERSION, //phpcs:ignore
-			'plugin_slug'      => $this->PLUGIN_SLUG, //phpcs:ignore
-		);
-
-		return $data;
 	}
 }

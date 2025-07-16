@@ -1,10 +1,6 @@
 ( function ( $ ) {
 	'use strict';
 
-	// -------------------------------
-	// -------- Custom Font ----------
-	// -------------------------------
-
 	// *************************************
 	// Add target blank for upgrade button
 	// *************************************
@@ -93,23 +89,6 @@
 					$( this ).attr( 'href' ) + '#dashboard'
 				);
 			}
-		}
-		if ( $( this ).attr( 'href' ).indexOf( '?page=go_prad_pro' ) > 0 ) {
-			$( this ).attr( 'target', '_blank' );
-			$( this ).addClass( 'prad-go-pro' );
-			$( this ).attr(
-				'href',
-				'https://www.wpxpo.com/product-addons-for-woocommerce/?utm_source=db-wowaddons-sidebar&utm_medium=switch-to-pro&utm_campaign=wowaddons-dashboard'
-			);
-		}
-
-		if ( $( this ).attr( 'href' ).indexOf( '?page=go_prad_renew' ) > 0 ) {
-			$( this ).attr( 'target', '_blank' );
-			$( this ).addClass( 'prad-go-pro' );
-			$( this ).attr(
-				'href',
-				`https://account.wpxpo.com/checkout/?edd_license_key=${ prad_admin.license }&download_id=181&renew=1`
-			);
 		}
 	} );
 

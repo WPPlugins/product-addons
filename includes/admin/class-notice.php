@@ -1,6 +1,9 @@
 <?php //phpcs:ignore
 namespace PRAD;
 
+use PRAD\Includes\Xpo;
+use PRAD\DurbinClient;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -12,664 +15,256 @@ class Notice {
 	 * Notice Constructor
 	 */
 
-	private $notice_version = 'v107';
+	private $notice_version        = 'v107';
+	private $notice_js_css_applied = false;
 	public function __construct() {
-		add_action( 'admin_notices', array( $this, 'woo_install_notice_callback' ) );
-		add_action( 'wp_ajax_prad_install', array( $this, 'install_activate_plugin' ) );
-		add_action( 'wp_ajax_prad_dismiss_notice', array( $this, 'dismiss_notice_callback' ) );
-
-		// Offer Notices
-		add_filter( 'prad_dashboard_notice_data', array( $this, 'prad_dashboard_notice_data_callback' ) );
-		add_action( 'admin_notices', array( $this, 'prad_dashboard_notice_display' ), 0 );
+		add_action( 'admin_notices', array( $this, 'admin_notices_callback' ) );
 		add_action( 'admin_init', array( $this, 'set_dismiss_notice_callback' ) );
+
+		// Woocommerce Install Action
+		add_action( 'wp_ajax_prad_install', array( $this, 'install_activate_plugin' ) );
 	}
 
 	/**
-	 * Dashboard Notice Data
+	 * Admin Notices Callback
 	 *
-	 * @since v.1.0.7
-	 * @param NULL
-	 * @return NULL
+	 * @return void
 	 */
-	public function prad_dashboard_notice_data_callback() {
-		return array(
+	public function admin_notices_callback() {
+		$this->other_plugin_install_notice_callback( 'required' );
+		$this->prad_dashboard_notice_callback();
+		$this->prad_dashboard_durbin_notice_callback();
+	}
+
+	/**
+	 * Admin Dashboard Notice Callback
+	 *
+	 * @return void
+	 */
+	public function prad_dashboard_notice_callback() {
+		$this->prad_dashboard_content_notice();
+		$this->prad_dashboard_banner_notice();
+	}
+
+	/**
+	 * Dashboard Banner Notice
+	 *
+	 * @return void
+	 */
+	public function prad_dashboard_banner_notice() {
+		$prad_db_nonce  = wp_create_nonce( 'prad-dashboard-nonce' );
+		$banner_notices = array(
 			array(
-				'key'             => 'aa',
-				'start'           => '13-11-2024',
-				'end'             => '17-11-2024',
-				'type'            => 'content',
-				'force'           => true,
-				'url'             => 'https://www.wpxpo.com/product-addons-for-woocommerce/?utm_source=db-wowaddons&utm_medium=summer-db&utm_campaign=wowaddons-dashboard#pricing',
-				'visibility'      => ! product_addons()->is_lc_active(),
-				'priority'        => 50,
-				'repeat_interval' => '',
-			),
-			array(
-				'key'             => 'prad_summer_sale_25',
-				'start'           => '23-06-2025',
-				'end'             => '05-07-2025',
-				'type'            => 'banner',
-				'content'         => PRAD_URL . 'assets/img/dashboard_banner/summer_sale_25.png',
-				'force'           => true,
-				'url'             => 'https://www.wpxpo.com/product-addons-for-woocommerce/?utm_source=db-wowaddons&utm_medium=summer-db&utm_campaign=wowaddons-dashboard#pricing',
-				'visibility'      => ! product_addons()->is_lc_active(),
-				'priority'        => 50,
-				'repeat_interval' => '',
-			),
-			array(
-				'key'             => 'prad_summer_sale_25_v2',
-				'start'           => '06-07-2025',
-				'end'             => '09-07-2025',
-				'type'            => 'banner',
-				'content'         => PRAD_URL . 'assets/img/dashboard_banner/summer_sale_25_v2.png',
-				'force'           => true,
-				'url'             => 'https://www.wpxpo.com/product-addons-for-woocommerce/?utm_source=db-wowaddons&utm_medium=summer-db&utm_campaign=wowaddons-dashboard#pricing',
-				'visibility'      => ! product_addons()->is_lc_active(),
-				'priority'        => 50,
-				'repeat_interval' => '',
+				'key'        => 'prad_summer_sale_25xx1',
+				'start'      => '2025-07-06 00:00 Asia/Dhaka', // format YY-MM-DD always set time 00:00 and zone Asia/Dhaka
+				'end'        => '2025-07-09 23:59 Asia/Dhaka', // format YY-MM-DD always set time 23:59 and zone Asia/Dhaka
+				'banner_src' => PRAD_URL . 'assets/img/dashboard_banner/summer_sale_25.png',
+				'url'        => Xpo::generate_utm_link(
+					array(
+						'utmKey' => 'summer_db',
+					)
+				),
+				'visibility' => ! Xpo::is_lc_active(),
 			),
 		);
+
+		foreach ( $banner_notices as $key => $notice ) {
+			$notice_key = isset( $notice['key'] ) ? $notice['key'] : $this->notice_version;
+			if ( isset( $_GET['disable_prad_notice'] ) && $notice_key === $_GET['disable_prad_notice'] ) {
+				return;
+			}
+
+			$current_time = gmdate( 'U' );
+			$notice_start = gmdate( 'U', strtotime( $notice['start'] ) );
+			$notice_end   = gmdate( 'U', strtotime( $notice['end'] ) );
+			if ( $current_time >= $notice_start && $current_time <= $notice_end && $notice['visibility'] ) {
+
+				$notice_transient = Xpo::get_transient_without_cache( 'prad_get_pro_notice_' . $notice_key );
+
+				if ( 'off' !== $notice_transient ) {
+					if ( ! $this->notice_js_css_applied ) {
+						$this->prad_banner_notice_css();
+						$this->notice_js_css_applied = true;
+					}
+					$query_args = array(
+						'disable_prad_notice' => $notice_key,
+						'prad_db_nonce'       => $prad_db_nonce,
+					);
+					if ( isset( $notice['repeat_interval'] ) && $notice['repeat_interval'] ) {
+						$query_args['prad_interval'] = $notice['repeat_interval'];
+					}
+					?>
+					<div class="prad-notice-wrapper notice wc-install prad-free-notice">
+						<div class="wc-install-body prad-image-banner">
+							<a class="wc-dismiss-notice" href="
+							<?php
+							echo esc_url(
+								add_query_arg(
+									$query_args
+								)
+							);
+							?>
+							"><?php esc_html_e( 'Dismiss', 'product-addons' ); ?></a>
+							<a class="prad-btn-image" target="_blank" href="<?php echo esc_url( $notice['url'] ); ?>">
+								<img loading="lazy" src="<?php echo esc_url( $notice['banner_src'] ); ?>" alt="Discount Banner"/>
+							</a>
+						</div>
+					</div>
+					<?php
+				}
+			}
+		}
 	}
 
+	/**
+	 * Dashboard Content Notice
+	 *
+	 * @return void
+	 */
+	public function prad_dashboard_content_notice() {
+
+		$content_notices = array(
+			array(
+				'key'        => 'prad_dashboard_content_notice2',
+				'start'      => '2024-07-06 00:00 Asia/Dhaka', // format YY-MM-DD always set time 00:00 and zone Asia/Dhaka
+				'end'        => '2024-07-09 23:59 Asia/Dhaka', // format YY-MM-DD always set time 23:59 and zone Asia/Dhaka
+				'url'        => Xpo::generate_utm_link(
+					array(
+						'utmKey' => 'summer_db',
+					)
+				),
+				'visibility' => ! Xpo::is_lc_active(),
+			),
+		);
+
+		$icon          = PRAD_URL . 'assets/img/logo-sm.svg';
+		$prad_db_nonce = wp_create_nonce( 'prad-dashboard-nonce' );
+
+		foreach ( $content_notices as $key => $notice ) {
+			$notice_key = isset( $notice['key'] ) ? $notice['key'] : $this->notice_version;
+			if ( isset( $_GET['disable_prad_notice'] ) && $notice_key === $_GET['disable_prad_notice'] ) {
+				return;
+			}
+
+			$current_time = gmdate( 'U' );
+			$notice_start = gmdate( 'U', strtotime( $notice['start'] ) );
+			$notice_end   = gmdate( 'U', strtotime( $notice['end'] ) );
+			if ( $current_time >= $notice_start && $current_time <= $notice_end && $notice['visibility'] ) {
+
+				$notice_transient = Xpo::get_transient_without_cache( 'prad_get_pro_notice_' . $notice_key );
+
+				if ( 'off' !== $notice_transient ) {
+					if ( ! $this->notice_js_css_applied ) {
+						$this->prad_banner_notice_css();
+						$this->notice_js_css_applied = true;
+					}
+					$query_args = array(
+						'disable_prad_notice' => $notice_key,
+						'prad_db_nonce'       => $prad_db_nonce,
+					);
+					if ( isset( $notice['repeat_interval'] ) && $notice['repeat_interval'] ) {
+						$query_args['prad_interval'] = $notice['repeat_interval'];
+					}
+
+					$url = isset( $notice['url'] ) ? $notice['url'] : 'https://www.wpxpo.com/product-addons-for-woocommerce/#pricing';
+
+					?>
+					<div class="prad-notice-wrapper notice data_collection_notice"> 
+						<?php
+						if ( isset( $icon ) ) {
+							?>
+								<div class="prad-notice-icon"> <img src="<?php echo esc_url( $icon ); ?>"/>  </div>
+							<?php
+						}
+						?>
+						
+						<div class="prad-notice-content-wrapper">
+							<div class="">
+								<strong><?php esc_html_e( 'Black Friday Deal Alert:', 'product-addons' ); ?> </strong>
+								<?php
+								printf(
+									/* translators: %s: Discount percentage */
+									esc_html__( 'Product Addons on Sale - Enjoy %s on the powerful site builder.', 'product-addons' ),
+									'<strong>' . esc_html__( 'up to 55% OFF', 'product-addons' ) . '</strong>'
+								);
+								?>
+							</div>
+							<div class="prad-notice-buttons"> 
+								<a class="prad-notice-btn button button-primary" href="<?php echo esc_url( $url ); ?>" target="_blank">
+									<?php esc_html_e( 'Upgrade to Pro', 'product-addons' ); ?>
+								</a>
+								<a href=
+								<?php
+								echo esc_url(
+									add_query_arg(
+										$query_args
+									)
+								);
+								?>
+								class="prad-notice-dont-save-money">
+									<?php esc_html_e( 'I don’t want to save money', 'product-addons' ); ?>
+								</a>
+							</div>
+						</div>
+						<a href=
+						<?php
+						echo esc_url(
+							add_query_arg(
+								$query_args
+							)
+						);
+						?>
+						class="prad-notice-close"><span class="prad-notice-close-icon dashicons dashicons-dismiss"> </span></a>
+					</div>
+					<?php
+				}
+			}
+		}
+	}
+
+	/**
+	 * Set Notice Dismiss Callback
+	 *
+	 * @return void
+	 */
 	public function set_dismiss_notice_callback() {
-		$valid_notices = $this->valid_notice_data();
 
-		if ( ! ( isset( $_GET['prad_dashboard_nonce'] ) &&
-			wp_verify_nonce( sanitize_key( wp_unslash( $_GET['prad_dashboard_nonce'] ) ), 'prad-dashboardnonce' ) )
-		) {
-			return;
+		// Durbin notice dismiss.
+		if ( isset( $_GET['prad_durbin_key'] ) && $_GET['prad_durbin_key'] ) {
+			$durbin_key = sanitize_text_field( $_GET['prad_durbin_key'] );
+			Xpo::set_transient_without_cache( 'prad_durbin_notice_' . $durbin_key, 'off' );
 		}
-		if ( count( $valid_notices ) > 0 ) {
-			foreach ( $valid_notices as $notice ) {
-				$notice_key = isset( $notice['key'] ) ? $notice['key'] : $this->notice_version;
-                if ( isset( $_GET['disable_prad_notice_' .$notice_key ] ) ) {  // @codingStandardsIgnoreLine
-                    if ( sanitize_key( $_GET['disable_prad_notice_' . $notice_key] ) == 'yes' ) {  // @codingStandardsIgnoreLine
-						if ( isset( $notice['repeat_interval'] ) && '' != $notice['repeat_interval'] ) {
-							$interval = (int) $notice['repeat_interval'];
-							product_addons()->set_transient_without_cache( 'prad_get_pro_notice_' . $notice_key, 'off', $interval ); // 30 (2592000) days notice
-						} else {
-							product_addons()->set_transient_without_cache( 'prad_get_pro_notice_' . $notice_key, 'off' );
-						}
-					}
-				}
+		if ( isset( $_GET['prad_get_durbin'] ) && 'get' === $_GET['prad_get_durbin'] ) {
+			DurbinClient::send( DurbinClient::ACTIVATE_ACTION );
+		}
+
+		// Install notice dismiss
+		if ( isset( $_GET['prad_install_key'] ) && $_GET['prad_install_key'] ) {
+			$install_key = sanitize_text_field( $_GET['prad_install_key'] );
+			Xpo::set_transient_without_cache( 'prad_install_notice_' . $install_key, 'off' );
+		}
+
+		if ( isset( $_GET['disable_prad_notice'] ) ) {
+			$notice_key = sanitize_text_field( $_GET['disable_prad_notice'] );
+			if ( isset( $_GET['prad_interval'] ) && '' != $_GET['prad_interval'] ) {
+				$interval = (int) $_GET['prad_interval'];
+				Xpo::set_transient_without_cache( 'prad_get_pro_notice_' . $notice_key, 'off', $interval );
+			} else {
+				Xpo::set_transient_without_cache( 'prad_get_pro_notice_' . $notice_key, 'off' );
 			}
 		}
-	}
-
-	public function valid_notice_data() {
-		$valid_notices  = array();
-		$default_notice = apply_filters( 'prad_dashboard_notice_data', array() );
-		if ( is_array( $default_notice ) && count( $default_notice ) > 0 ) {
-			foreach ( $default_notice as $key => $notice ) {
-				$current_time = gmdate( 'U' );
-				if ( $current_time > strtotime( $notice['start'] ) && $current_time < strtotime( $notice['end'] ) && $notice['visibility'] ) {
-					$valid_notices[] = $notice;
-				}
-			}
-		}
-		return $valid_notices;
 	}
 
 	/**
-	 * Notice HTML Data
+	 * Admin Banner CSS File
 	 *
 	 * @since v.1.0.7
 	 * @param NULL
 	 * @return STRING
 	 */
-	public function prad_dashboard_notice_display() {
-		$valid_notices        = $this->valid_notice_data();
-		$prad_dashboard_nonce = wp_create_nonce( 'prad-dashboardnonce' );
-		if ( count( $valid_notices ) > 0 ) {
-			$this->prad_notice_css();
-			foreach ( $valid_notices as $notice ) {
-				$notice_key = isset( $notice['key'] ) ? $notice['key'] : $this->notice_version;
-				if ( product_addons()->get_transient_without_cache( 'prad_get_pro_notice_' . $notice_key ) != 'off' ) {
-					if ( ( $notice['force'] || get_transient( 'wpxpo_installation_date' ) != 'yes' ) ) {
-                        if ( ! isset( $_GET['disable_prad_notice_' . $notice_key] ) ) {    // @codingStandardsIgnoreLine
-							switch ( $notice['type'] ) {
-								case 'banner':
-									?>
-									<div class="prad-notice-wrapper notice wc-install prad-free-notice">
-										<div class="wc-install-body prad-image-banner">
-											<a class="wc-dismiss-notice" href="
-											<?php
-											echo esc_url(
-												add_query_arg(
-													array(
-														'disable_prad_notice_' . $notice_key => 'yes',
-														'prad_dashboard_nonce'                => $prad_dashboard_nonce,
-													)
-												)
-											);
-											?>
-											">Dismiss</a>
-											<a class="prad-btn-image" target="_blank" href="<?php echo esc_url( $notice['url'] ); ?>">
-												<img loading="lazy" src="<?php echo esc_url( $notice['content'] ); ?>" alt="Discount Banner"/>
-											</a>
-										</div>
-									</div>
-									<?php
-									break;
-								case 'content':
-									$icon = PRAD_URL . 'assets/img/logo-sm.svg';
-									$url  = 'https://www.wpxpo.com/product-addons-for-woocommerce/#pricing';
-									?>
-										<div class="prad-notice-wrapper notice data_collection_notice"> 
-											<?php
-											if ( isset( $icon ) ) {
-												?>
-													<div class="prad-notice-icon"> <img src="<?php echo esc_url( $icon ); ?>"/>  </div>
-												<?php
-											}
-											?>
-											
-											<div class="prad-notice-content-wrapper">
-												<div class="">
-													<strong>Black Friday Deal Alert: </strong>
-													Product Addons on Sale - Enjoy <strong>up to 55% OFF</strong> on the powerful site builder.
-												</div>
-												<div class="prad-notice-buttons"> 
-													<a class="prad-notice-btn button button-primary" href="<?php echo esc_url( $url ); ?>" target="_blank"> Upgrade to Pro </a>
-													<a href=
-													<?php
-													echo esc_url(
-														add_query_arg(
-															array(
-																'disable_prad_notice_' . $notice_key => 'yes',
-																'prad_dashboard_nonce'                => $prad_dashboard_nonce,
-															)
-														)
-													);
-													?>
-													class="prad-notice-dont-save-money" > I don’t want to save money </a>
-												</div>
-											</div>
-											<a href=
-											<?php
-											echo esc_url(
-												add_query_arg(
-													array(
-														'disable_prad_notice_' . $notice_key => 'yes',
-														'prad_dashboard_nonce'                => $prad_dashboard_nonce,
-													)
-												)
-											);
-											?>
-											class="prad-notice-close"><span class="prad-notice-close-icon dashicons dashicons-dismiss"> </span></a>
-										</div>
-									<?php
-									break;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-
-	/**
-	 * Dismiss Notice Callback
-	 *
-	 * @since v.1.0.0
-	 * @return NULL
-	 */
-	public function dismiss_notice_callback() {
-		if ( ! ( isset( $_REQUEST['wpnonce'] ) && wp_verify_nonce( sanitize_key( wp_unslash( $_REQUEST['wpnonce'] ) ), 'prad-nonce' ) ) ) {
-			return;
-		}
-		update_option( 'prad_dismiss_notice', 'yes' );
-	}
-
-	/**
-	 * Installation Notice HTML
-	 *
-	 * @since v.1.0.0
-	 * @return STRING | HTML
-	 */
-	public function woo_install_notice_callback() {
-		if ( function_exists( 'get_woocommerce_currency_symbol' ) ) {
-			return;
-		}
-		$this->install_notice_css();
-		$this->install_notice_js();
+	public function prad_banner_notice_css() {
 		?>
-			<div class="prad-pro-notice prad-wc-install wc-install">
-				<img width="100" src="<?php echo esc_url( PRAD_URL . 'assets/img/woocommerce.png' ); ?>" alt="logo" />
-				<div class="prad-install-body">
-					<h3><?php esc_html_e( 'Welcome to WowAddons.', 'product-blocks' ); ?></h3>
-					<p><?php esc_html_e( 'WowAddons is a WooCommerce-based plugin. So you need to installed & activate WooCommerce to start using WowAddons.', 'product-blocks' ); ?></p>
-					<a class="wc-install-btn button button-primary" href="<?php echo esc_url( add_query_arg( array( 'action' => 'prad_install' ), admin_url() ) ); ?>"><span class="dashicons dashicons-image-rotate"></span><?php esc_html_e( 'Install & Activate WooCommerce', 'product-blocks' ); ?></a>
-					<div id="installation-msg"></div>
-				</div>
-			</div>
-			<?php
-	}
-
-	/**
-	 * Plugin Install and Active Action
-	 *
-	 * @since v.1.6.8
-	 * @return STRING | Redirect URL
-	 */
-	public function install_activate_plugin() {
-		$plugin = 'woocommerce';
-		if ( ! file_exists( WP_PLUGIN_DIR . '/' . $plugin . '/' . $plugin . '.php' ) ) {
-			include_once ABSPATH . 'wp-admin/includes/plugin.php';
-			include ABSPATH . 'wp-admin/includes/plugin-install.php';
-			include ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-
-			if ( ! class_exists( 'Plugin_Upgrader' ) ) {
-				include ABSPATH . 'wp-admin/includes/class-plugin-upgrader.php';
-			}
-			if ( ! class_exists( 'WP_Ajax_Upgrader_Skin' ) ) {
-				include ABSPATH . 'wp-admin/includes/class-wp-ajax-upgrader-skin.php';
-			}
-
-			$api = plugins_api(
-				'plugin_information',
-				array(
-					'slug'   => $plugin,
-					'fields' => array(
-						'sections' => false,
-					),
-				)
-			);
-
-			if ( is_wp_error( $api ) ) {
-                wp_die( $api ); //phpcs:ignore
-			}
-
-			$upgrader       = new \Plugin_Upgrader( new \WP_Ajax_Upgrader_Skin( compact( 'title', 'url', 'nonce', 'plugin', 'api' ) ) );
-			$install_result = $upgrader->install( $api->download_link );
-
-			$skin           = new \WP_Ajax_Upgrader_Skin();
-			$upgrader       = new \Plugin_Upgrader( $skin );
-			$install_result = $upgrader->install( $api->download_link );
-
-			if ( ! is_wp_error( $install_result ) ) {
-				activate_plugin( $plugin . '/' . $plugin . '.php' );
-			}
-		} else {
-			activate_plugin( $plugin . '/' . $plugin . '.php' );
-		}
-
-		if ( wp_doing_ajax() || is_network_admin() || isset( $_GET['activate-multi'] ) || isset( $_POST['action'] ) && 'activate-selected' == sanitize_text_field( $_POST['action'] ) ) { //phpcs:ignore
-			return;
-		}
-
-		return wp_send_json_success( admin_url( 'admin.php?page=prad-dashboard#dashboard' ) );
-	}
-
-	/**
-	 * Installation Notice CSS
-	 *
-	 * @since v.1.0.0
-	 */
-	public function install_notice_css() {
-		?>
-		<style type="text/css">
-			.prad-wc-install {
-				display: flex;
-				align-items: center;
-				background: #fff;
-				margin-top: 30px !important;
-				/*width: calc(100% - 65px);*/
-				border: 1px solid #ccd0d4;
-				padding: 4px !important;
-				border-radius: 4px;
-				border-left: 3px solid #46b450;
-				line-height: 0;
-				gap: 15px;
-				padding: 15px 10px !important;
-			}
-			.prad-wc-install img {
-				width: 100px;
-			}
-			.prad-install-body {
-				-ms-flex: 1;
-				flex: 1;
-			}
-			.prad-install-body.prad-image-banner {
-				padding: 0px !important;
-			}
-			.prad-install-body.prad-image-banner img {
-				width: 100%;
-			}
-			.prad-install-body>div {
-				max-width: 450px;
-				margin-bottom: 20px !important;
-			}
-			.prad-install-body h3 {
-				margin: 0 !important;
-				font-size: 20px;
-				margin-bottom: 10px !important;
-				line-height: 1;
-			}
-			.prad-pro-notice .wc-install-btn,
-			.wp-core-ui .prad-wc-active-btn {
-				display: inline-flex;
-				align-items: center;
-				padding: 3px 20px !important;
-			}
-			.prad-pro-notice.loading .wc-install-btn {
-				opacity: 0.7;
-				pointer-events: none;
-			}
-			.prad-wc-install.wc-install .dashicons {
-				display: none;
-				animation: dashicons-spin 1s infinite;
-				animation-timing-function: linear;
-			}
-			.prad-wc-install.wc-install.loading .dashicons {
-				display: inline-block;
-				margin-right: 5px !important;
-			}
-			@keyframes dashicons-spin {
-				0% {
-					transform: rotate(0deg);
-				}
-				100% {
-					transform: rotate(360deg);
-				}
-			}
-			.prad-wc-install .wc-dismiss-notice {
-				position: relative;
-				text-decoration: none;
-				float: right;
-				right: 5px;
-				display: flex;
-				align-items: center;
-			}
-			.prad-wc-install .wc-dismiss-notice .dashicons {
-				display: flex;
-				text-decoration: none;
-				animation: none;
-				align-items: center;
-			}
-			.prad-pro-notice {
-				position: relative;
-				border-left: 3px solid #FF176B;
-			}
-			.prad-pro-notice .prad-install-body h3 {
-				font-size: 20px;
-				margin-bottom: 5px !important;
-			}
-			.prad-pro-notice .prad-install-body>div {
-				max-width: 800px;
-				margin-bottom: 0 !important;
-			}
-			.prad-pro-notice .button-hero {
-				padding: 8px 14px !important;
-				min-height: inherit !important;
-				line-height: 1 !important;
-				box-shadow: none;
-				border: none;
-				transition: 400ms;
-				background: #46b450;
-			}
-			.prad-pro-notice .button-hero:hover,
-			.wp-core-ui .prad-pro-notice .button-hero:active {
-				background: #389e41;
-			}
-			.prad-pro-notice .prad-btn-notice-pro {
-				background: #e5561e;
-				color: #fff;
-			}
-			.prad-pro-notice .prad-btn-notice-pro:hover,
-			.prad-pro-notice .prad-btn-notice-pro:focus {
-				background: #ce4b18;
-			}
-			.prad-pro-notice .button-hero:hover,
-			.prad-pro-notice .button-hero:focus {
-				border: none;
-				box-shadow: none;
-			}
-			.prad-pro-notice .prad-promotional-dismiss-notice {
-				background-color: #000000;
-				padding-top: 0px !important;
-				position: absolute;
-				right: 0;
-				top: 0px;
-				padding: 10px 10px 14px !important;
-				border-radius: 0 0 0 4px;
-				border: 1px solid;
-				display: inline-block;
-				color: #fff;
-			}
-			.prad-eid-notice p {
-				margin: 0 !important;
-				color: #f7f7f7;
-				font-size: 16px;
-			}
-			.prad-eid-notice p.prad-eid-offer {
-				color: #fff;
-				font-weight: 700;
-				font-size: 18px;
-			}
-			.prad-eid-notice p.prad-eid-offer a {
-				background-color: #ffc160;
-				padding: 8px 12px !important;
-				border-radius: 4px;
-				color: #000;
-				font-size: 14px;
-				margin-left: 3px !important;
-				text-decoration: none;
-				font-weight: 500;
-				position: relative;
-				top: -4px;
-			}
-			.prad-eid-notice p.prad-eid-offer a:hover {
-				background-color: #edaa42;
-			}
-			.prad-install-body .prad-promotional-dismiss-notice {
-				right: 4px;
-				top: 3px;
-				border-radius: unset !important;
-				padding: 10px 8px 12px !important;
-				text-decoration: none;
-			}
-			.prad-notice {
-				background: #fff;
-				border: 1px solid #c3c4c7;
-				border-left-color: #037FFF !important;
-				border-left-width: 4px;
-				border-radius: 4px 0px 0px 4px;
-				box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
-				padding: 0px !important;
-				margin: 40px 20px 0 2px !important;
-				clear: both;
-			}
-			.prad-notice .prad-notice-container {
-				display: flex;
-				width: 100%;
-			}
-			.prad-notice .prad-notice-container a {
-				text-decoration: none;
-			}
-			.prad-notice .prad-notice-container a:visited {
-				color: white;
-			}
-			.prad-notice .prad-notice-container img {
-				width: 100%;
-				max-width: 30px !important;
-				padding: 12px !important;
-			}
-			.prad-notice .prad-notice-image {
-				display: flex;
-				align-items: center;
-				flex-direction: column;
-				justify-content: center;
-				background-color: #f4f4ff;
-			}
-			.prad-notice .prad-notice-image img {
-				max-width: 100%;
-			}
-			.prad-notice .prad-notice-content {
-				width: 100%;
-				margin: 5px !important;
-				padding: 8px !important;
-				display: flex;
-				flex-direction: column;
-				gap: 0px;
-			}
-			.prad-notice .prad-notice-prad-button {
-				max-width: fit-content;
-				text-decoration: none;
-				padding: 7px 12px !important;
-				font-size: 12px;
-				color: white;
-				border: none;
-				border-radius: 2px;
-				cursor: pointer;
-				margin-top: 6px !important;
-				background-color: #e5561e;
-			}
-			.prad-notice-heading {
-				font-size: 18px;
-				font-weight: 500;
-				color: #1b2023;
-			}
-			.prad-notice-content-header {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-			}
-			.prad-notice-close .dashicons-no-alt {
-				font-size: 25px;
-				height: 26px;
-				width: 25px;
-				cursor: pointer;
-				color: #585858;
-			}
-			.prad-notice-close .dashicons-no-alt:hover {
-				color: red;
-			}
-			.prad-notice-content-body {
-				font-size: 12px;
-				color: #343b40;
-			}
-			.prad-bold {
-				font-weight: bold;
-			}
-			a.prad-pro-dismiss:focus {
-				outline: none;
-				box-shadow: unset;
-			}
-			.prad-free-notice .loading,
-			.prad-notice .loading {
-				width: 16px;
-				height: 16px;
-				border: 3px solid #FFF;
-				border-bottom-color: transparent;
-				border-radius: 50%;
-				display: inline-block;
-				box-sizing: border-box;
-				animation: rotation 1s linear infinite;
-				margin-left: 10px !important;
-			}
-			a.prad-notice-prad-button:hover {
-				color: #fff !important;
-			}
-			.prad-notice .prad-link-wrap {
-				margin-top: 10px !important;
-			}
-			.prad-notice .prad-link-wrap a {
-				margin-right: 4px !important;
-			}
-			.prad-notice .prad-link-wrap a:hover {
-				background-color: #ce4b18;
-			}
-			body .prad-notice .prad-link-wrap>a.prad-notice-skip {
-				background: none !important;
-				border: 1px solid #e5561e;
-				color: #e5561e;
-				padding: 6px 15px !important;
-			}
-			body .prad-notice .prad-link-wrap>a.prad-notice-skip:hover {
-				background: #ce4b18 !important;
-			}
-			@keyframes rotation {
-				0% {
-					transform: rotate(0deg);
-				}
-				100% {
-					transform: rotate(360deg);
-				}
-			}
-		</style>
-		<?php
-	}
-
-	/**
-	 * Installation Notice JS
-	 *
-	 * @since v.1.0.0
-	 */
-	public function install_notice_js() {
-		?>
-		<script type="text/javascript">
-			jQuery(document).ready(function($) {
-				'use strict';
-				$(document).on('click', '.wc-install-btn', function(e) {
-					e.preventDefault();
-					const $that = $(this);
-					$.ajax({
-						type: 'POST',
-						url: ajaxurl,
-						data: {
-							install_plugin: 'woocommerce',
-							action: 'prad_install'
-						},
-						beforeSend: function() {
-							$that.parents('.wc-install').addClass('loading');
-						},
-						success: function(response) {
-							window.location.reload()
-						},
-						complete: function() {
-							// $that.parents('.wc-install').removeClass('loading');
-						}
-					});
-				});
-
-				// Dismiss notice
-				$(document).on('click', '.wc-dismiss-notice', function(e) {
-					e.preventDefault();
-					const that = $(this);
-
-					$.ajax({
-						url: that.data('ajax'),
-						type: 'POST',
-						data: {
-							action: 'prad_dismiss_notice',
-							wpnonce: that.data('security')
-						},
-						success: function(data) {
-							that.parents('.wc-install').hide("slow", function() {
-								that.parents('.wc-install').remove();
-							});
-						},
-						error: function(xhr) {
-							console.log('Error occured. Please try again' + xhr.statusText + xhr.responseText);
-						},
-					});
-				});
-			});
-		</script>
-		<?php
-	}
-
-	/**
-	 * Admin Notice CSS File
-	 *
-	 * @since v.1.0.7
-	 * @param NULL
-	 * @return STRING
-	 */
-	public function prad_notice_css() {
-		?>
-		<style type="text/css">
+		<style id="prad-notice-css" type="text/css">
 			.prad-notice-wrapper {
 				border: 1px solid #c3c4c7;
 				border-left: 3px solid #037fff;
@@ -980,6 +575,523 @@ class Notice {
 				}
 			}
 		</style>
+		<?php
+	}
+
+	/**
+	 * The Durbin Html
+	 *
+	 * @return STRING | HTML
+	 */
+	public function prad_dashboard_durbin_notice_callback() {
+		$durbin_key = 'prad_durbin_dc12245';
+		if (
+			isset( $_GET['prad_durbin_key'] ) ||
+			'off' === Xpo::get_transient_without_cache( 'prad_durbin_notice_' . $durbin_key ) ||
+			defined( 'PRAD_PRO_VER' )
+		) {
+			return;
+		}
+		if ( ! $this->notice_js_css_applied ) {
+			$this->prad_banner_notice_css();
+			$this->notice_js_css_applied = true;
+		}
+		?>
+		<style>
+			.prad-consent-box {
+				width: 656px;
+				padding: 16px;
+				border: 1px solid #070707;
+				border-left-width: 4px;
+				border-radius: 4px;
+				background-color: #fff;
+				position: relative;
+			}
+			.prad-consent-content {
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-end;
+				gap: 26px;
+			}
+
+			.prad-consent-text-first {
+				font-size: 14px;
+				font-weight: 600;
+				color: #070707;
+			}
+			.prad-consent-text-last {
+				margin: 4px 0 0;
+				font-size: 14px;
+				color: #070707;
+			}
+
+			.prad-consent-accept {
+				background-color: #070707;
+				color: #fff;
+				border: none;
+				padding: 6px 10px;
+				border-radius: 4px;
+				cursor: pointer;
+				font-size: 12px;
+				font-weight: 600;
+				text-decoration: none;
+			}
+			.prad-consent-accept:hover {
+				background-color:rgb(38, 38, 38);
+				color: #fff;
+			}
+		</style>
+
+		<div class="prad-consent-box prad-notice-wrapper notice data_collection_notice">
+			<div class="prad-consent-content">
+			<div class="prad-consent-text">
+			<div class="prad-consent-text-first"><?php esc_html_e( 'Want to help make WowAddons even more awesome?', 'product-addons' ); ?></div>
+			<div class="prad-consent-text-last">
+					<?php esc_html_e( 'Allow us to collect diagnostic data and usage information. see ', 'product-addons' ); ?>
+			<a href="https://www.wpxpo.com/data-collection-policy/" target="_blank" ><?php esc_html_e( 'what we collect.', 'product-addons' ); ?></a>
+			</div>
+			</div>
+			<a
+									class="prad-consent-accept"
+									href=
+					<?php
+									echo esc_url(
+										add_query_arg(
+											array(
+												'prad_durbin_key' => $durbin_key,
+												'prad_get_durbin'  => 'get',
+											)
+										)
+									);
+					?>
+									class="prad-notice-close"
+			><?php esc_html_e( 'Accept & Close', 'product-addons' ); ?></a>
+			</div>
+			<a href=
+					<?php
+								echo esc_url(
+									add_query_arg(
+										array(
+											'prad_durbin_key' => $durbin_key,
+										)
+									)
+								);
+					?>
+								class="prad-notice-close"
+			>
+				<span class="prad-notice-close-icon dashicons dashicons-dismiss"> </span></a>
+			</div>
+		<?php
+	}
+
+	/**
+	 * Woocommerce Notice HTML
+	 *
+	 * @since v.1.0.0
+	 * @return STRING | HTML
+	 */
+	public function other_plugin_install_notice_callback( $type = '' ) {
+		$install_key_tran = 'woocommerce';
+		if ( 'required' !== $type ) {
+			if ( isset( $_GET['prad_install_key'] ) ||
+				'off' === Xpo::get_transient_without_cache( 'prad_install_notice_' . $install_key_tran, )
+			) {
+				return;
+			}
+		}
+
+		if ( function_exists( 'get_woocommerce_currency_symbol' ) ) {
+			return;
+		}
+		$this->install_notice_css();
+		$this->install_notice_js();
+		?>
+			<div class="prad-pro-notice prad-wc-install wc-install">
+				<img width="100" src="<?php echo esc_url( PRAD_URL . 'assets/img/woocommerce.png' ); ?>" alt="logo" />
+				<div class="prad-install-body">
+					<h3><?php esc_html_e( 'Welcome to WowAddons.', 'product-blocks' ); ?></h3>
+					<p><?php esc_html_e( 'WowAddons is a WooCommerce-based plugin. So you need to installed & activate WooCommerce to start using WowAddons.', 'product-blocks' ); ?></p>
+					<div class="prad-install-btn-wrap">
+						<a class="wc-install-btn prad-install-btn button button-primary" data-plugin-slug="woocommerce" href="#"><span class="dashicons dashicons-image-rotate"></span><?php file_exists( WP_PLUGIN_DIR . '/woocommerce/woocommerce.php' ) ? esc_html_e( ' Activate WooCommerce', 'product-blocks' ) : esc_html_e( ' Install WooCommerce', 'product-blocks' ); ?></a>
+						<?php if ( 'required' !== $type ) : ?>
+							<a href="<?php echo esc_url( add_query_arg( array( 'prad_install_key' => $install_key_tran ) ) ); ?>" class="prad-install-cancel wc-dismiss-notice">
+								<?php esc_html_e( 'Discard', 'product-addons' ); ?>
+							</a>
+						<?php endif; ?>
+					</div>
+					<div id="installation-msg"></div>
+				</div>
+			</div>
+		<?php
+	}
+
+	/**
+	 * Plugin Install and Active Action
+	 *
+	 * @since v.1.6.8
+	 * @return STRING | Redirect URL
+	 */
+	public function install_activate_plugin() {
+		if ( ! isset( $_POST['install_plugin'] ) ) {
+			return wp_send_json_error( esc_html__( 'Invalid request.', 'product-addons' ) );
+		}
+
+		$plugin_slug = sanitize_text_field( wp_unslash( $_POST['install_plugin'] ) );
+		Xpo::install_and_active_plugin( $plugin_slug );
+
+		if ( wp_doing_ajax() || is_network_admin() || isset( $_GET['activate-multi'] ) || isset( $_POST['action'] ) && 'activate-selected' == sanitize_text_field( $_POST['action'] ) ) { //phpcs:ignore
+			return;
+		}
+
+		return wp_send_json_success( admin_url( 'admin.php?page=prad-dashboard#dashboard' ) );
+	}
+
+	/**
+	 * Installation Notice CSS
+	 *
+	 * @since v.1.0.0
+	 */
+	public function install_notice_css() {
+		?>
+		<style type="text/css">
+			.prad-wc-install {
+				display: flex;
+				align-items: center;
+				background: #fff;
+				margin-top: 30px !important;
+				/*width: calc(100% - 65px);*/
+				border: 1px solid #ccd0d4;
+				padding: 4px !important;
+				border-radius: 4px;
+				border-left: 3px solid #46b450;
+				line-height: 0;
+				gap: 15px;
+				padding: 15px 10px !important;
+			}
+			.prad-wc-install img {
+				width: 100px;
+			}
+			.prad-install-body {
+				-ms-flex: 1;
+				flex: 1;
+			}
+			.prad-install-body.prad-image-banner {
+				padding: 0px !important;
+			}
+			.prad-install-body.prad-image-banner img {
+				width: 100%;
+			}
+			.prad-install-body>div {
+				max-width: 450px;
+				margin-bottom: 20px !important;
+			}
+			.prad-install-body h3 {
+				margin: 0 !important;
+				font-size: 20px;
+				margin-bottom: 10px !important;
+				line-height: 1;
+			}
+			.prad-pro-notice .wc-install-btn,
+			.wp-core-ui .prad-wc-active-btn {
+				display: inline-flex;
+				align-items: center;
+				padding: 3px 20px !important;
+			}
+			.prad-pro-notice.loading .wc-install-btn {
+				opacity: 0.7;
+				pointer-events: none;
+			}
+			.prad-wc-install.wc-install .dashicons {
+				display: none;
+				animation: dashicons-spin 1s infinite;
+				animation-timing-function: linear;
+			}
+			.prad-wc-install.wc-install.loading .dashicons {
+				display: inline-block;
+				margin-right: 5px !important;
+			}
+			@keyframes dashicons-spin {
+				0% {
+					transform: rotate(0deg);
+				}
+				100% {
+					transform: rotate(360deg);
+				}
+			}
+			.prad-wc-install .wc-dismiss-notice {
+				position: relative;
+				text-decoration: none;
+				float: right;
+				right: 5px;
+				display: flex;
+				align-items: center;
+			}
+			.prad-wc-install .wc-dismiss-notice .dashicons {
+				display: flex;
+				text-decoration: none;
+				animation: none;
+				align-items: center;
+			}
+			.prad-pro-notice {
+				position: relative;
+				border-left: 3px solid #86a62c;
+			}
+			.prad-pro-notice .prad-install-body h3 {
+				font-size: 20px;
+				margin-bottom: 5px !important;
+			}
+			.prad-pro-notice .prad-install-body>div {
+				max-width: 800px;
+				margin-bottom: 0 !important;
+			}
+			.prad-pro-notice .button-hero {
+				padding: 8px 14px !important;
+				min-height: inherit !important;
+				line-height: 1 !important;
+				box-shadow: none;
+				border: none;
+				transition: 400ms;
+				background: #46b450;
+			}
+			.prad-pro-notice .button-hero:hover,
+			.wp-core-ui .prad-pro-notice .button-hero:active {
+				background: #389e41;
+			}
+			.prad-pro-notice .prad-btn-notice-pro {
+				background: #e5561e;
+				color: #fff;
+			}
+			.prad-pro-notice .prad-btn-notice-pro:hover,
+			.prad-pro-notice .prad-btn-notice-pro:focus {
+				background: #ce4b18;
+			}
+			.prad-pro-notice .button-hero:hover,
+			.prad-pro-notice .button-hero:focus {
+				border: none;
+				box-shadow: none;
+			}
+			.prad-pro-notice .prad-promotional-dismiss-notice {
+				background-color: #000000;
+				padding-top: 0px !important;
+				position: absolute;
+				right: 0;
+				top: 0px;
+				padding: 10px 10px 14px !important;
+				border-radius: 0 0 0 4px;
+				border: 1px solid;
+				display: inline-block;
+				color: #fff;
+			}
+			.prad-eid-notice p {
+				margin: 0 !important;
+				color: #f7f7f7;
+				font-size: 16px;
+			}
+			.prad-eid-notice p.prad-eid-offer {
+				color: #fff;
+				font-weight: 700;
+				font-size: 18px;
+			}
+			.prad-eid-notice p.prad-eid-offer a {
+				background-color: #ffc160;
+				padding: 8px 12px !important;
+				border-radius: 4px;
+				color: #000;
+				font-size: 14px;
+				margin-left: 3px !important;
+				text-decoration: none;
+				font-weight: 500;
+				position: relative;
+				top: -4px;
+			}
+			.prad-eid-notice p.prad-eid-offer a:hover {
+				background-color: #edaa42;
+			}
+			.prad-install-body .prad-promotional-dismiss-notice {
+				right: 4px;
+				top: 3px;
+				border-radius: unset !important;
+				padding: 10px 8px 12px !important;
+				text-decoration: none;
+			}
+			.prad-notice {
+				background: #fff;
+				border: 1px solid #c3c4c7;
+				border-left-color: #037FFF !important;
+				border-left-width: 4px;
+				border-radius: 4px 0px 0px 4px;
+				box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+				padding: 0px !important;
+				margin: 40px 20px 0 2px !important;
+				clear: both;
+			}
+			.prad-notice .prad-notice-container {
+				display: flex;
+				width: 100%;
+			}
+			.prad-notice .prad-notice-container a {
+				text-decoration: none;
+			}
+			.prad-notice .prad-notice-container a:visited {
+				color: white;
+			}
+			.prad-notice .prad-notice-container img {
+				width: 100%;
+				max-width: 30px !important;
+				padding: 12px !important;
+			}
+			.prad-notice .prad-notice-image {
+				display: flex;
+				align-items: center;
+				flex-direction: column;
+				justify-content: center;
+				background-color: #f4f4ff;
+			}
+			.prad-notice .prad-notice-image img {
+				max-width: 100%;
+			}
+			.prad-notice .prad-notice-content {
+				width: 100%;
+				margin: 5px !important;
+				padding: 8px !important;
+				display: flex;
+				flex-direction: column;
+				gap: 0px;
+			}
+			.prad-notice .prad-notice-prad-button {
+				max-width: fit-content;
+				text-decoration: none;
+				padding: 7px 12px !important;
+				font-size: 12px;
+				color: white;
+				border: none;
+				border-radius: 2px;
+				cursor: pointer;
+				margin-top: 6px !important;
+				background-color: #e5561e;
+			}
+			.prad-notice-heading {
+				font-size: 18px;
+				font-weight: 500;
+				color: #1b2023;
+			}
+			.prad-notice-content-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+			.prad-notice-close .dashicons-no-alt {
+				font-size: 25px;
+				height: 26px;
+				width: 25px;
+				cursor: pointer;
+				color: #585858;
+			}
+			.prad-notice-close .dashicons-no-alt:hover {
+				color: red;
+			}
+			.prad-notice-content-body {
+				font-size: 12px;
+				color: #343b40;
+			}
+			.prad-bold {
+				font-weight: bold;
+			}
+			a.prad-pro-dismiss:focus {
+				outline: none;
+				box-shadow: unset;
+			}
+			.prad-free-notice .loading,
+			.prad-notice .loading {
+				width: 16px;
+				height: 16px;
+				border: 3px solid #FFF;
+				border-bottom-color: transparent;
+				border-radius: 50%;
+				display: inline-block;
+				box-sizing: border-box;
+				animation: rotation 1s linear infinite;
+				margin-left: 10px !important;
+			}
+			a.prad-notice-prad-button:hover {
+				color: #fff !important;
+			}
+			.prad-notice .prad-link-wrap {
+				margin-top: 10px !important;
+			}
+			.prad-notice .prad-link-wrap a {
+				margin-right: 4px !important;
+			}
+			.prad-notice .prad-link-wrap a:hover {
+				background-color: #ce4b18;
+			}
+			body .prad-notice .prad-link-wrap>a.prad-notice-skip {
+				background: none !important;
+				border: 1px solid #e5561e;
+				color: #e5561e;
+				padding: 6px 15px !important;
+			}
+			body .prad-notice .prad-link-wrap>a.prad-notice-skip:hover {
+				background: #ce4b18 !important;
+			}
+			@keyframes rotation {
+				0% {
+					transform: rotate(0deg);
+				}
+				100% {
+					transform: rotate(360deg);
+				}
+			}
+
+			.prad-install-btn-wrap {
+				display: flex;
+				align-items: stretch;
+				gap: 10px;
+			}
+			.prad-install-btn-wrap .prad-install-cancel {
+				position: static !important;
+				padding: 3px 20px;
+				border: 1px solid #a0a0a0;
+				border-radius: 2px;
+			}
+		</style>
+		<?php
+	}
+
+	/**
+	 * Installation Notice JS
+	 *
+	 * @since v.1.0.0
+	 */
+	public function install_notice_js() {
+		?>
+		<script type="text/javascript">
+			jQuery(document).ready(function($) {
+				'use strict';
+				$(document).on('click', '.wc-install-btn.prad-install-btn', function(e) {
+					e.preventDefault();
+					const $that = $(this);
+					console.log($that.attr('data-plugin-slug'));
+					$.ajax({
+						type: 'POST',
+						url: ajaxurl,
+						data: {
+							install_plugin: $that.attr('data-plugin-slug'),
+							action: 'prad_install'
+						},
+						beforeSend: function() {
+							$that.parents('.wc-install').addClass('loading');
+						},
+						success: function(response) {
+							window.location.reload()
+						},
+						complete: function() {
+							// $that.parents('.wc-install').removeClass('loading');
+						}
+					});
+				});
+			});
+		</script>
 		<?php
 	}
 }

@@ -17,6 +17,9 @@
 	transition: background-color 200ms ease;
 }
 #toplevel_page_prad-dashboard .wp-submenu a.prad-go-pro:hover {
-	background-color: #86a62c;
+	background-color: #7c9731;
 	color: white;
+}
+#toplevel_page_prad-dashboard .wp-submenu a[href*="prad-pro"] {
+	display: none;
 }

@@ -299,7 +299,7 @@ class Render_Blocks {
 						$args = array(
 							'defval'    => $this->get_property( $single_option, 'value', null ),
 							'multiline' => $this->get_property( $single_option, 'multiline', true ),
-							'min'       => $this->get_property( $single_option, 'min', 1 ),
+							'min'       => $this->get_property( $single_option, 'min', 0 ),
 							'max'       => $this->get_property( $single_option, 'max', 100 ),
 							'step'      => $this->get_property( $single_option, 'step', 1 ),
 						);
