@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -189,6 +189,11 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.0.11 – 22th July 2025 =
+* Fix: Addons field is not showing in order details.
+* Fix: Compatibility with Elessi theme add to cart.
+* Fix: Date format is not showing exact format in Date field.
+
 = 1.0.10 – 16th July 2025 =
 * Update: Compatibility with WP Rocket caching plugin.
 

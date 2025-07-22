@@ -65,12 +65,27 @@
 			const day = date.getDate().toString().padStart( 2, '0' );
 			const hour = date.getHours().toString().padStart( 2, '0' );
 			const minute = date.getMinutes().toString().padStart( 2, '0' );
+			const shortMonths = [
+				'Jan',
+				'Feb',
+				'Mar',
+				'Apr',
+				'May',
+				'Jun',
+				'Jul',
+				'Aug',
+				'Sep',
+				'Oct',
+				'Nov',
+				'Dec',
+			];
 
 			let formattedDate = settings.format;
 
 			const replacements = {
 				YYYY: year,
 				YY: year.toString().slice( -2 ),
+				MMM: '#######',
 				MM: month,
 				M: parseInt( month ),
 				DD: day,
@@ -84,6 +99,10 @@
 			Object.entries( replacements ).forEach( ( [ token, value ] ) => {
 				formattedDate = formattedDate.replace( token, value );
 			} );
+			formattedDate = formattedDate.replace(
+				'#######',
+				shortMonths[ parseInt( month ) - 1 ]
+			);
 
 			return formattedDate;
 		}

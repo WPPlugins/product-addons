@@ -407,7 +407,7 @@ class Cart_Page {
 							$price_data[ $field['optionid'] ] += $opt_price;
 						}
 						$extra_data[] = array(
-							'name'  => $field['label'],
+							'name'  => $field['label'] ? $field['label'] : 'Addons Field',
 							'value' => $opt_price ? $res . '<strong>  +<span class="prad-price">' . wc_price(
 								apply_filters(
 									'prad_raw_tax_currency_compitable_price',

@@ -513,7 +513,7 @@ class Render_Blocks {
 			foreach ( $option_data as $k => $optn ) {
 				$prad_blocks .= '<div  class="prad-blocks-container prad-relative" data-productid="' . esc_attr( $product_id ) . '" data-optionid="' . esc_attr( $k ) . '">';
 				if ( current_user_can( apply_filters( 'prad_demo_capability_check', 'manage_options' ) ) ) {
-					$prad_blocks .= '<a class="prad-absolute prad-fron-edit-addon prad-z-99999" target="_blank" href="' . admin_url( 'admin.php?page=prad-dashboard#lists/' ) . $k . '">Edit Addon</a>';
+					$prad_blocks .= '<a class="prad-absolute prad-fron-edit-addon prad-z-99" target="_blank" href="' . admin_url( 'admin.php?page=prad-dashboard#lists/' ) . $k . '">Edit Addon</a>';
 				}
 					$prad_blocks .= $this->build_prad_blocks( $optn, $product_id, '' );
 				$prad_blocks     .= '</div>';

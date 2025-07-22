@@ -59,27 +59,22 @@ class Deactive {
 	 */
 	public function get_deactive_settings() {
 		return array(
+
 			array(
-				'id'    => 'no-need',
+				'id'    => 'not-working',
 				'input' => false,
-				'text'  => __( 'I no longer need the plugin.', 'product-addons' ),
+				'text'  => __( 'The plugin isn’t working properly.', 'product-addons' ),
+			),
+			array(
+				'id'    => 'limited-features',
+				'input' => false,
+				'text'  => __( 'Limited features on the free version.', 'product-addons' ),
 			),
 			array(
 				'id'          => 'better-plugin',
 				'input'       => true,
 				'text'        => __( 'I found a better plugin.', 'product-addons' ),
 				'placeholder' => __( 'Please share which plugin.', 'product-addons' ),
-			),
-			array(
-				'id'          => 'stop-working',
-				'input'       => true,
-				'text'        => __( 'The plugin suddenly stopped working.', 'product-addons' ),
-				'placeholder' => __( 'Please share more details.', 'product-addons' ),
-			),
-			array(
-				'id'    => 'not-working',
-				'input' => false,
-				'text'  => __( 'I could not get the plugin to work.', 'product-addons' ),
 			),
 			array(
 				'id'    => 'temporary-deactivation',
