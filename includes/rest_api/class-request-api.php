@@ -1313,9 +1313,10 @@ class RequestAPI {
 	public function hello_bar_callback( \WP_REST_Request $request ) {
 		$request_params = $request->get_params();
 		$type           = isset( $request_params['type'] ) ? $request_params['type'] : '';
+		$duration       = isset( $request_params['duration'] ) ? $request_params['duration'] : 1296000;
 
 		if ( 'hello_bar' === $type ) {
-			product_addons()->set_transient_without_cache( 'prad_helloBar', 'hide', 1296000 );
+			product_addons()->set_transient_without_cache( 'prad_helloBar', 'hide', $duration );
 		}
 
 		return new WP_REST_Response(

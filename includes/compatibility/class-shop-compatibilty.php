@@ -103,4 +103,27 @@ class ShopCompatibilty {
 
 		return false;
 	}
+
+	// required field check
+	public function has_required( $blocksarray ) {
+		try {
+			foreach ( $blocksarray as $field ) {
+				if (
+					isset( $field->required ) &&
+					$field->required === true
+				) {
+					return true;
+				}
+				if ( isset( $field->innerBlocks ) ) {	//phpcs:ignore
+					$result = $this->has_required( $field->innerBlocks );	//phpcs:ignore
+					if ( null !== $result ) {
+						return $result;
+					}
+				}
+			}
+		} catch ( \Exception $e ) {
+			return false;
+		}
+		return false;
+	}
 }

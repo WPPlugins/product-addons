@@ -37,6 +37,11 @@ $input_type = $multiple ? 'checkbox' : 'radio';
 				</div>
 			<?php endif; ?> 
 		</div>
+		<?php if ( $description ) { ?>
+			<div class="prad-block-description prad-mb-12">
+				<?php echo wp_kses( $description, $prad_allowed_html_tags ); ?>
+			</div>
+		<?php } ?>
 	<?php endif; ?> 
 	<div class="prad-d-flex prad-flex-wrap prad-gap-<?php echo esc_attr( true === $vertical ? '8' : '12' ); ?> prad-flex-<?php echo esc_attr( true === $vertical ? 'column' : 'row' ); ?>">
 		<?php

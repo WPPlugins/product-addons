@@ -267,8 +267,7 @@ class Cart_Page {
 									if ( $this->is_image_url( $item['path'] ) ) {
 										$res .= wp_kses( '<a href="' . esc_url( $item['path'] ) . '"><img style="height: 86px; width: 86px;" src="' . esc_url( $item['path'] ) . '" alt="' . esc_attr( $item['name'] ) . '" /></a>', $prad_allowed_html_tags );
 									} else {
-										// $res .= wp_kses( '<span><strong>' . __( 'Name', 'product-addons' ) . ': </strong>' . wp_kses_post( $item['name'] ) . '</span><span> <strong>' . __( 'Path', 'product-addons' ) . ':</strong> ' . wp_kses_post( $item['path'] ) . '</span>', $prad_allowed_html_tags );
-										$res .= wp_kses( '<span>' . wp_kses_post( $item['name'] ) . '</span>', $prad_allowed_html_tags );
+										$res .= wp_kses( '<a href="' . esc_url( $item['path'] ) . '">' . esc_html( $item['name'] ) . '</a>', $prad_allowed_html_tags );
 									}
 								}
 								$res .= '</span>';

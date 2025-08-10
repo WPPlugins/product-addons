@@ -34,7 +34,7 @@ class Checkout_Page {
 	 */
 	public function woocommerce_checkout_create_order_line_item( $item, $cart_item_key, $cart_item, $order ) {
 
-		// Item order through revenue.
+		// Item order.
 		if ( isset( $cart_item['prad_option_published_ids'] ) && ! empty( $cart_item['prad_option_published_ids'] ) ) {
 			$item->add_meta_data( '_prad_option_ids', $cart_item['prad_option_published_ids'] );
 		}

@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -189,6 +189,14 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.0.12 – 10th August 2025 =
+* Fix: Product price is not calculating properly in Formula field.
+* Fix: File preview is not appropriate in Upload field.
+* Fix: Required field conflict with Woostify theme.
+* Fix: Variation price is not applied correctly in JupiterX theme.
+* Fix: Broken select preview in Products field.
+* Update: Description option added in Addons fields.
+
 = 1.0.11 – 22th July 2025 =
 * Fix: Addons field is not showing in order details.
 * Fix: Compatibility with Elessi theme add to cart.

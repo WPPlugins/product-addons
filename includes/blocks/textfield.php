@@ -46,7 +46,13 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 			<?php endif; ?>
 		</div>
 	<?php } ?>
-	<div class="prad-custom-datetime-picker-container prad-d-flex prad-item-center prad-gap-12 prad-w-full">
+	<?php if ( ! $hide && $description ) { ?>
+		<div class="prad-block-description prad-mb-12">
+			<?php echo wp_kses( $description, $prad_allowed_html_tags ); ?>
+		</div>
+	<?php } ?>
+
+	<div class="prad-d-flex prad-item-center prad-gap-12 prad-w-full">
 		<input
 			class="prad-block-input prad-w-full prad-input"
 			type="text"

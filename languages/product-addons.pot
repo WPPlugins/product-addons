@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.11\n"
+"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.12\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/product-addons\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-07-22T08:15:53+00:00\n"
+"POT-Creation-Date: 2025-08-10T09:06:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -34,50 +34,88 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: includes/admin/class-notice.php:183
-msgid "Black Friday Deal Alert:"
+#: includes/admin/class-notice.php:137
+#: assets/js/wowaddons.js:2
+msgid "Final Hour Sales Alert:"
 msgstr ""
 
-#. translators: %s: Discount percentage
-#: includes/admin/class-notice.php:187
-msgid "Product Addons on Sale - Enjoy %s on the powerful site builder."
+#: includes/admin/class-notice.php:138
+msgid "<strong> WowAddons </strong> on Sale – Get %s on this agile product options plugin."
 msgstr ""
 
-#: includes/admin/class-notice.php:188
-msgid "up to 55% OFF"
+#: includes/admin/class-notice.php:142
+#: includes/admin/class-notice.php:179
+msgid "Claim Your Discount!"
 msgstr ""
 
-#: includes/admin/class-notice.php:194
-#: includes/admin/class-options.php:142
-msgid "Upgrade to Pro"
+#: includes/admin/class-notice.php:155
+#: assets/js/wowaddons.js:2
+msgid "Massive Sales Alert:"
 msgstr ""
 
-#: includes/admin/class-notice.php:205
-msgid "I don’t want to save money"
+#: includes/admin/class-notice.php:156
+msgid "WowAddons on Sale - Get %s on this agile product options plugin."
 msgstr ""
 
-#: includes/admin/class-notice.php:648
+#: includes/admin/class-notice.php:160
+#: includes/admin/class-notice.php:197
+msgid "Upgrade to Pro &nbsp;➤"
+msgstr ""
+
+#: includes/admin/class-notice.php:174
+msgid "Grab the Flash Sale Offer:"
+msgstr ""
+
+#: includes/admin/class-notice.php:175
+msgid "Sale on <strong> WowAddons </strong> - Enjoy %s on this all-in-one extra product options tool!"
+msgstr ""
+
+#: includes/admin/class-notice.php:192
+msgid "Exclusive Sale is Live:"
+msgstr ""
+
+#: includes/admin/class-notice.php:193
+msgid "Sale on WowAddons - Enjoy %s  on this all-in-one extra product options tool!"
+msgstr ""
+
+#: includes/admin/class-notice.php:739
 msgid "Want to help make WowAddons even more awesome?"
 msgstr ""
 
-#: includes/admin/class-notice.php:650
+#: includes/admin/class-notice.php:741
 msgid "Allow us to collect diagnostic data and usage information. see "
 msgstr ""
 
-#: includes/admin/class-notice.php:651
+#: includes/admin/class-notice.php:742
 msgid "what we collect."
 msgstr ""
 
-#: includes/admin/class-notice.php:668
+#: includes/admin/class-notice.php:759
 msgid "Accept & Close"
 msgstr ""
 
-#: includes/admin/class-notice.php:718
+#: includes/admin/class-notice.php:803
+msgid "Welcome to WowAddons."
+msgstr ""
+
+#: includes/admin/class-notice.php:804
+msgid "WowAddons is a WooCommerce-based plugin. So you need to installed & activate WooCommerce to start using WowAddons."
+msgstr ""
+
+#: includes/admin/class-notice.php:806
+msgid " Activate WooCommerce"
+msgstr ""
+
+#: includes/admin/class-notice.php:806
+msgid " Install WooCommerce"
+msgstr ""
+
+#: includes/admin/class-notice.php:809
 #: assets/js/wowaddons.js:2
 msgid "Discard"
 msgstr ""
 
-#: includes/admin/class-notice.php:736
+#: includes/admin/class-notice.php:827
 msgid "Invalid request."
 msgstr ""
 
@@ -130,23 +168,27 @@ msgstr ""
 msgid "License"
 msgstr ""
 
-#: includes/blocks/select.php:35
+#: includes/admin/class-options.php:142
+msgid "Upgrade to Pro"
+msgstr ""
+
+#: includes/blocks/select.php:40
 #: includes/common/Functions.php:714
 #: assets/js/wowaddons.js:2
 msgid "Select an option"
 msgstr ""
 
-#: includes/blocks/telephone.php:67
+#: includes/blocks/telephone.php:72
 #: assets/js/wowaddons.js:2
 msgid "Search"
 msgstr ""
 
-#: includes/blocks/upload.php:86
+#: includes/blocks/upload.php:91
 #: assets/js/wowaddons.js:2
 msgid "Click to upload"
 msgstr ""
 
-#: includes/blocks/upload.php:89
+#: includes/blocks/upload.php:94
 #: assets/js/wowaddons.js:2
 msgid "or drag and drop"
 msgstr ""
@@ -240,11 +282,11 @@ msgstr ""
 msgid "Not Option found in Trash"
 msgstr ""
 
-#: includes/class-render-blocks.php:524
+#: includes/class-render-blocks.php:525
 msgid "Addons Price "
 msgstr ""
 
-#: includes/class-render-blocks.php:528
+#: includes/class-render-blocks.php:529
 msgid "Total "
 msgstr ""
 
@@ -252,16 +294,16 @@ msgstr ""
 msgid "Select Options"
 msgstr ""
 
-#: includes/order/class-cart-page.php:281
+#: includes/order/class-cart-page.php:280
 #: assets/js/wowaddons.js:2
 msgid "Name"
 msgstr ""
 
-#: includes/order/class-cart-page.php:281
+#: includes/order/class-cart-page.php:280
 msgid "Path"
 msgstr ""
 
-#: includes/order/class-cart-page.php:289
+#: includes/order/class-cart-page.php:288
 msgid "Count"
 msgstr ""
 
@@ -357,8 +399,24 @@ msgstr ""
 msgid "Invalid Analytics data."
 msgstr ""
 
-#: includes/rest_api/class-request-api.php:1324
+#: includes/rest_api/class-request-api.php:1325
 msgid "Hello Bar Action performed"
+msgstr ""
+
+#: assets/js/wowactions.js:313
+msgid "This field is required"
+msgstr ""
+
+#. translators: %d: Minimum number of options to select.
+#: assets/js/wowactions.js:358
+#: assets/js/wowactions.js:406
+msgid "Select at least %d options"
+msgstr ""
+
+#. translators: %d: Maximum number of options to select.
+#: assets/js/wowactions.js:364
+#: assets/js/wowactions.js:412
+msgid "Select at most %d options"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -403,6 +461,14 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Label"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Description"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enter description here.."
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -586,7 +652,7 @@ msgid "Active"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Create Addons"
+msgid "Create Options"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -594,15 +660,11 @@ msgid "Our Plugins"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Summer Sale Alert:"
+msgid "Enjoy"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Enjoy a"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Flat 65% Discount"
+msgid "up to 45% OFF"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -610,7 +672,27 @@ msgid "on WowAddons Pro -"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Grab Now"
+msgid "Buy Now!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "up to 50% OFF"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Flash Sale is live:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Get"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Grab it Now!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Exclusive Deals Live:"
 msgstr ""
 
 #: assets/js/wowaddons.js:2

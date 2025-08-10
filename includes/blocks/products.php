@@ -82,6 +82,11 @@ if ( ! product_addons()->handle_all_pro_block() && is_array( $_options ) && coun
 				<div class="prad-block-required prad-absolute">*</div>
 			<?php endif; ?>
 		</div>
+		<?php if ( $description ) { ?>
+			<div class="prad-block-description prad-mb-12">
+				<?php echo wp_kses( $description, $prad_allowed_html_tags ); ?>
+			</div>
+		<?php } ?>
 	<?php endif; ?>
 
 	<div class="<?php echo '_swatches' === $block_type ? 'prad-swatch-wrapper' : 'prad-input-container prad-column-' . esc_attr( $column_class ); ?>">

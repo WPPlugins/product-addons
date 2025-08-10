@@ -60,23 +60,23 @@ class Hooks {
 		echo '</script>';
 
 		$front_script = PRAD_URL . 'assets/js/wowactions.min.js';
-		echo '<script src="' . esc_url( $front_script ) . '" id="prad-front-script-js-2"></script>';
+		echo '<script src="' . esc_url( $front_script ) . '" id="prad-front-script-js-2"></script>'; // phpcs:ignore
 
 		$data_script = PRAD_URL . 'assets/js/wowdate.js';
-		echo '<script src="' . esc_url( $data_script ) . '" id="prad-front-date-js-2"></script>';
+		echo '<script src="' . esc_url( $data_script ) . '" id="prad-front-date-js-2"></script>'; // phpcs:ignore
 
 		$flag_script = PRAD_URL . 'assets/js/wowflag.js';
-		echo '<script src="' . esc_url( $flag_script ) . '" id="prad-flag-script-js-2"></script>';
+		echo '<script src="' . esc_url( $flag_script ) . '" id="prad-flag-script-js-2"></script>'; // phpcs:ignore
 
 		// Load Needed CSS
 		$frontend_css = file_get_contents( PRAD_URL . 'assets/css/wowaddons-frontend.css' );
-		echo '<style id="prad-frontend-css-inline">' . $frontend_css . '</style>';
+		echo '<style id="prad-frontend-css-inline">' . $frontend_css . '</style>'; // phpcs:ignore
 
 		$block_css = file_get_contents( PRAD_URL . 'assets/css/wowaddons-blocks.css' );
-		echo '<style id="prad-blocks-css-inline">' . $block_css . '</style>';
+		echo '<style id="prad-blocks-css-inline">' . $block_css . '</style>'; // phpcs:ignore
 
 		$global_css = get_option( 'prad_global_style_css', '' );
-		echo '<style id="prad-global-css-inline">' . $global_css . '</style>';
+		echo '<style id="prad-global-css-inline">' . $global_css . '</style>'; // phpcs:ignore
 	}
 
 	/**
@@ -87,7 +87,7 @@ class Hooks {
 	 * @return void
 	 */
 	public function enqueue_block_js_callback() {
-		wp_enqueue_script( 'prad-front-script', PRAD_URL . 'assets/js/wowactions.min.js', array( 'wp-api-fetch', 'jquery' ), PRAD_VER, true );
+		wp_enqueue_script( 'prad-front-script', PRAD_URL . 'assets/js/wowactions.min.js', array( 'wp-api-fetch', 'jquery', 'wp-i18n' ), PRAD_VER, true );
 		wp_enqueue_script( 'prad-date-script', PRAD_URL . 'assets/js/wowdate.js', array( 'jquery' ), PRAD_VER, true );
 		wp_enqueue_script( 'prad-flag-script', PRAD_URL . 'assets/js/wowflag.js', array( 'jquery' ), PRAD_VER, true );
 		wp_localize_script(

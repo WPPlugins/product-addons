@@ -37,6 +37,11 @@ if ( 2 == $columns ) {
 				</div>
 			<?php endif; ?>
 		</div>
+		<?php if ( $description ) { ?>
+			<div class="prad-block-description prad-mb-12">
+				<?php echo wp_kses( $description, $prad_allowed_html_tags ); ?>
+			</div>
+		<?php } ?>
 	<?php endif; ?>
 	<div class="prad-input-container prad-column-<?php echo esc_attr( $column_class ); ?>">
 		<?php

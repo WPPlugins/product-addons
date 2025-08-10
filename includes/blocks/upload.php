@@ -58,6 +58,11 @@ if ( empty( $allowed_file_types ) || ! is_array( $allowed_file_types ) ) {
 			<?php } ?>
 		</div>
 	<?php } ?>
+	<?php if ( ! $hide && $description ) { ?>
+		<div class="prad-block-description prad-mb-12">
+			<?php echo wp_kses( $description, $prad_allowed_html_tags ); ?>
+		</div>
+	<?php } ?>
 	<div class="prad-upload-wrapper">
 		<label for="prad_block_upload_<?php echo esc_attr( $blockid ); ?>" class=" prad-drop-zone prad-upload-container prad-border-none prad-bg-transparent prad-m-0">
 			<div class="prad-block-upload-icon prad-lh-0 prad-mb-8">

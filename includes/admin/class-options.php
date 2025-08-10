@@ -93,7 +93,7 @@ class Options {
 			'prad-dashboard',
 			array( self::class, 'tab_page_content' ),
 			PRAD_URL . '/assets/img/logo-menu.svg',
-			59.5
+			58.5
 		);
 
 		add_submenu_page(

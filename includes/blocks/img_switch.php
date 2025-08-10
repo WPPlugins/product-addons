@@ -48,6 +48,11 @@ if ( $layoutVisibility == 'hover_show' ) {
 				</div>
 			<?php endif; ?>
 		</div>
+		<?php if ( $description ) { ?>
+			<div class="prad-block-description prad-mb-12">
+				<?php echo wp_kses( $description, $prad_allowed_html_tags ); ?>
+			</div>
+		<?php } ?>
 	<?php endif; ?>
 	<div class="prad-swatch-wrapper">
 		<?php

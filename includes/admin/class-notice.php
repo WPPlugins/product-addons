@@ -125,19 +125,81 @@ class Notice {
 
 		$content_notices = array(
 			array(
-				'key'        => 'prad_dashboard_content_notice2',
-				'start'      => '2024-07-06 00:00 Asia/Dhaka', // format YY-MM-DD always set time 00:00 and zone Asia/Dhaka
-				'end'        => '2024-07-09 23:59 Asia/Dhaka', // format YY-MM-DD always set time 23:59 and zone Asia/Dhaka
-				'url'        => Xpo::generate_utm_link(
+				'key'                => 'prad_dashboard_content_notice_final_hour',
+				'start'              => '2025-08-04 00:00 Asia/Dhaka',
+				'end'                => '2025-08-14 23:59 Asia/Dhaka',
+				'url'                => Xpo::generate_utm_link(
 					array(
-						'utmKey' => 'summer_db',
+						'utmKey' => 'final_hour',
 					)
 				),
-				'visibility' => ! Xpo::is_lc_active(),
+				'visibility'         => ! Xpo::is_lc_active(),
+				'content_heading'    => __( 'Final Hour Sales Alert:', 'product-addons' ),
+				'content_subheading' => __( '<strong> WowAddons </strong> on Sale – Get %s on this agile product options plugin.', 'product-addons' ),
+				'discount_content'   => 'up to 45% OFF',
+				'border_color'       => '#86a62c', // product default border color.
+				'icon'               => PRAD_URL . 'assets/img/icons/45_red.svg',
+				'button_text'        => __( 'Claim Your Discount!', 'product-addons' ),
+				'is_discount_logo'   => true,
+			),
+			array(
+				'key'                => 'prad_dashboard_content_notice_massive_sale',
+				'start'              => '2025-08-18 00:00 Asia/Dhaka',
+				'end'                => '2025-08-29 23:59 Asia/Dhaka',
+				'url'                => Xpo::generate_utm_link(
+					array(
+						'utmKey' => 'massive_sale',
+					)
+				),
+				'visibility'         => ! Xpo::is_lc_active(),
+				'content_heading'    => __( 'Massive Sales Alert:', 'product-addons' ),
+				'content_subheading' => __( 'WowAddons on Sale - Get %s on this agile product options plugin.', 'product-addons' ),
+				'discount_content'   => 'up to 50% OFF',
+				'border_color'       => '#000000',  // border color set to black for alteration.
+				'icon'               => PRAD_URL . 'assets/img/logo-sm.svg',
+				'button_text'        => __( 'Upgrade to Pro &nbsp;➤', 'product-addons' ),
+				'is_discount_logo'   => false,
+				'background_color'   => '#86a62c',
+			),
+			array(
+				'key'                => 'prad_dashboard_content_notice_flash_sale',
+				'start'              => '2025-09-01 00:00 Asia/Dhaka',
+				'end'                => '2025-09-21 23:59 Asia/Dhaka',
+				'url'                => Xpo::generate_utm_link(
+					array(
+						'utmKey' => 'flash_sale',
+					)
+				),
+				'visibility'         => ! Xpo::is_lc_active(),
+				'content_heading'    => __( 'Grab the Flash Sale Offer:', 'product-addons' ),
+				'content_subheading' => __( 'Sale on <strong> WowAddons </strong> - Enjoy %s on this all-in-one extra product options tool!', 'product-addons' ),
+				'discount_content'   => 'up to 50% OFF',
+				'border_color'       => '#86a62c',
+				'icon'               => PRAD_URL . 'assets/img/icons/50_orange.svg',
+				'button_text'        => __( 'Claim Your Discount!', 'product-addons' ),
+				'is_discount_logo'   => true,
+			),
+			array(
+				'key'                => 'prad_dashboard_content_notice_exclusive_deals',
+				'start'              => '2025-09-21 00:00 Asia/Dhaka',
+				'end'                => '2025-09-30 23:59 Asia/Dhaka',
+				'url'                => Xpo::generate_utm_link(
+					array(
+						'utmKey' => 'exclusive_deals',
+					)
+				),
+				'visibility'         => ! Xpo::is_lc_active(),
+				'content_heading'    => __( 'Exclusive Sale is Live:', 'product-addons' ),
+				'content_subheading' => __( 'Sale on WowAddons - Enjoy %s  on this all-in-one extra product options tool!', 'product-addons' ),
+				'discount_content'   => 'up to 50% OFF',
+				'border_color'       => '#000000',
+				'icon'               => PRAD_URL . 'assets/img/logo-sm.svg',
+				'button_text'        => __( 'Upgrade to Pro &nbsp;➤', 'product-addons' ),
+				'is_discount_logo'   => false,
+				'background_color'   => '#e58b06',
 			),
 		);
 
-		$icon          = PRAD_URL . 'assets/img/logo-sm.svg';
 		$prad_db_nonce = wp_create_nonce( 'prad-dashboard-nonce' );
 
 		foreach ( $content_notices as $key => $notice ) {
@@ -145,12 +207,12 @@ class Notice {
 			if ( isset( $_GET['disable_prad_notice'] ) && $notice_key === $_GET['disable_prad_notice'] ) {
 				return;
 			}
+			$border_color = $notice['border_color'];
 
 			$current_time = gmdate( 'U' );
 			$notice_start = gmdate( 'U', strtotime( $notice['start'] ) );
 			$notice_end   = gmdate( 'U', strtotime( $notice['end'] ) );
 			if ( $current_time >= $notice_start && $current_time <= $notice_end && $notice['visibility'] ) {
-
 				$notice_transient = Xpo::get_transient_without_cache( 'prad_get_pro_notice_' . $notice_key );
 
 				if ( 'off' !== $notice_transient ) {
@@ -166,57 +228,62 @@ class Notice {
 						$query_args['prad_interval'] = $notice['repeat_interval'];
 					}
 
-					$url = isset( $notice['url'] ) ? $notice['url'] : 'https://www.wpxpo.com/product-addons-for-woocommerce/#pricing';
+					$url = isset( $notice['url'] ) ? $notice['url'] : Xpo::generate_utm_link(
+						array(
+							'utmKey' => 'summer_db',
+						)
+					);
 
 					?>
-					<div class="prad-notice-wrapper notice data_collection_notice"> 
-						<?php
-						if ( isset( $icon ) ) {
-							?>
-								<div class="prad-notice-icon"> <img src="<?php echo esc_url( $icon ); ?>"/>  </div>
-							<?php
-						}
+					<div class="prad-notice-wrapper notice data_collection_notice" 
+					style="border-left: 3px solid <?php echo esc_attr( $border_color ); ?>;"
+					> 
+					<?php
+					if ( $notice['is_discount_logo'] ) {
 						?>
+								<div class="prad-notice-discout-icon"> <img src="<?php echo esc_url( $notice['icon'] ); ?>"/>  </div>
+							<?php
+					} else {
+						?>
+								<div class="prad-notice-icon"> <img src="<?php echo esc_url( $notice['icon'] ); ?>"/>  </div>
+						<?php
+					}
+					?>
 						
 						<div class="prad-notice-content-wrapper">
 							<div class="">
-								<strong><?php esc_html_e( 'Black Friday Deal Alert:', 'product-addons' ); ?> </strong>
-								<?php
-								printf(
-									/* translators: %s: Discount percentage */
-									esc_html__( 'Product Addons on Sale - Enjoy %s on the powerful site builder.', 'product-addons' ),
-									'<strong>' . esc_html__( 'up to 55% OFF', 'product-addons' ) . '</strong>'
-								);
-								?>
+								<strong><?php printf( esc_html( $notice['content_heading'] ) ); ?> </strong>
+						<?php
+						printf(
+							wp_kses_post( $notice['content_subheading'] ),
+							'<strong>' . esc_html( $notice['discount_content'] ) . '</strong>'
+						);
+						?>
 							</div>
-							<div class="prad-notice-buttons"> 
-								<a class="prad-notice-btn button button-primary" href="<?php echo esc_url( $url ); ?>" target="_blank">
-									<?php esc_html_e( 'Upgrade to Pro', 'product-addons' ); ?>
-								</a>
-								<a href=
-								<?php
-								echo esc_url(
-									add_query_arg(
-										$query_args
-									)
-								);
-								?>
-								class="prad-notice-dont-save-money">
-									<?php esc_html_e( 'I don’t want to save money', 'product-addons' ); ?>
-								</a>
+							<div class="prad-notice-buttons">
+							<?php if ( isset( $notice['is_discount_logo'] ) && $notice['is_discount_logo'] ) : ?>
+									<a class="prad-discount_btn" href="<?php echo esc_url( $url ); ?>" target="_blank">
+										<?php echo esc_html( $notice['button_text'] ); ?>
+									</a>
+								<?php else : ?>
+									<a class="prad-notice-btn button button-primary" href="<?php echo esc_url( $url ); ?>" target="_blank" style="background-color: <?php echo ! empty( $notice['background_color'] ) ? esc_attr( $notice['background_color'] ) : '#86a62c'; ?>;">
+									<?php echo esc_html( $notice['button_text'] ); ?>
+										
+									</a>
+								<?php endif; ?>
 							</div>
 						</div>
 						<a href=
-						<?php
-						echo esc_url(
-							add_query_arg(
-								$query_args
-							)
-						);
-						?>
+							<?php
+							echo esc_url(
+								add_query_arg(
+									$query_args
+								)
+							);
+							?>
 						class="prad-notice-close"><span class="prad-notice-close-icon dashicons dashicons-dismiss"> </span></a>
 					</div>
-					<?php
+							<?php
 				}
 			}
 		}
@@ -271,7 +338,7 @@ class Notice {
 				margin: 15px 0px !important;
 				display: flex;
 				align-items: center;
-				background: #F7F9FF;
+				background: #ffffff;
 				width: 100%;
 				padding: 10px 0px;
 				position: relative;
@@ -287,9 +354,33 @@ class Notice {
 			.prad-notice-icon {
 				margin-left: 15px;
 			}
+			.prad-notice-discout-icon {
+				margin-left: 5px;
+			}
 			.prad-notice-icon img {
 				max-width: 42px;
-				width: 100%;
+				height: 70px;
+			}
+			.prad-notice-discout-icon img {
+				height: 70px;
+				width: 70px;
+			}
+			.prad-notice-btn {
+				font-weight: 600;
+				text-transform: uppercase !important;
+				padding: 2px 10px !important;
+				background-color: #86a62c ;
+				border: none !important;
+			}
+			.prad-discount_btn {
+				background-color: #ffffff;
+				text-decoration: none;
+				border: 1px solid #86a62c;
+				padding: 5px 10px;
+				border-radius: 5px;
+				font-weight: 500;
+				text-transform: uppercase;
+				color: #86a62c !important;
 			}
 			.prad-notice-content-wrapper {
 				display: flex;
@@ -709,10 +800,10 @@ class Notice {
 			<div class="prad-pro-notice prad-wc-install wc-install">
 				<img width="100" src="<?php echo esc_url( PRAD_URL . 'assets/img/woocommerce.png' ); ?>" alt="logo" />
 				<div class="prad-install-body">
-					<h3><?php esc_html_e( 'Welcome to WowAddons.', 'product-blocks' ); ?></h3>
-					<p><?php esc_html_e( 'WowAddons is a WooCommerce-based plugin. So you need to installed & activate WooCommerce to start using WowAddons.', 'product-blocks' ); ?></p>
+					<h3><?php esc_html_e( 'Welcome to WowAddons.', 'product-addons' ); ?></h3>
+					<p><?php esc_html_e( 'WowAddons is a WooCommerce-based plugin. So you need to installed & activate WooCommerce to start using WowAddons.', 'product-addons' ); ?></p>
 					<div class="prad-install-btn-wrap">
-						<a class="wc-install-btn prad-install-btn button button-primary" data-plugin-slug="woocommerce" href="#"><span class="dashicons dashicons-image-rotate"></span><?php file_exists( WP_PLUGIN_DIR . '/woocommerce/woocommerce.php' ) ? esc_html_e( ' Activate WooCommerce', 'product-blocks' ) : esc_html_e( ' Install WooCommerce', 'product-blocks' ); ?></a>
+						<a class="wc-install-btn prad-install-btn button button-primary" data-plugin-slug="woocommerce" href="#"><span class="dashicons dashicons-image-rotate"></span><?php file_exists( WP_PLUGIN_DIR . '/woocommerce/woocommerce.php' ) ? esc_html_e( ' Activate WooCommerce', 'product-addons' ) : esc_html_e( ' Install WooCommerce', 'product-addons' ); ?></a>
 						<?php if ( 'required' !== $type ) : ?>
 							<a href="<?php echo esc_url( add_query_arg( array( 'prad_install_key' => $install_key_tran ) ) ); ?>" class="prad-install-cancel wc-dismiss-notice">
 								<?php esc_html_e( 'Discard', 'product-addons' ); ?>
@@ -732,7 +823,7 @@ class Notice {
 	 * @return STRING | Redirect URL
 	 */
 	public function install_activate_plugin() {
-		if ( ! isset( $_POST['install_plugin'] ) ) {
+		if ( ! isset( $_POST['install_plugin'] ) || ! current_user_can( 'manage_options' ) ) {
 			return wp_send_json_error( esc_html__( 'Invalid request.', 'product-addons' ) );
 		}
 

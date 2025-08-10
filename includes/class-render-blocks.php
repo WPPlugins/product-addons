@@ -202,6 +202,7 @@ class Render_Blocks {
 					'blockid'                => $this->get_property( $single_option, 'blockid' ),
 					'sectionid'              => $this->get_property( $single_option, 'sectionid' ),
 					'hide'                   => $this->get_property( $single_option, 'hide' ),
+					'description'            => $this->get_property( $single_option, 'description', '' ),
 					'required'               => $this->get_property( $single_option, 'required' ),
 					'label'                  => $this->get_property( $single_option, 'label' ),
 					'_options'               => $this->get_property( $single_option, '_options', array() ),

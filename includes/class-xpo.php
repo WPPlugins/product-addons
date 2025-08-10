@@ -202,24 +202,44 @@ class Xpo {
 
 	public static function generate_utm_link( $params ) {
 		$default_config = array(
-			'example'     => array(
+			'example'         => array(
 				'source'   => 'db-wowaddons-featurename',
 				'medium'   => 'block-feature',
 				'campaign' => 'wowaddons-dashboard',
 			),
-			'summer_db'   => array(
+			'summer_db'       => array(
 				'source'   => 'db-wowaddons-notice',
 				'medium'   => 'summer-sale',
 				'campaign' => 'wowaddons-dashboard',
 			),
-			'sub_menu'    => array(
+			'sub_menu'        => array(
 				'source'   => 'db-wowaddons-plugin',
 				'medium'   => 'sub-menu',
 				'campaign' => 'wowaddons-dashboard',
 			),
-			'plugin_meta' => array(
+			'plugin_meta'     => array(
 				'source'   => 'db-wowaddons-plugin',
 				'medium'   => 'plugin-meta',
+				'campaign' => 'wowaddons-dashboard',
+			),
+			'final_hour'      => array(
+				'source'   => 'db-wowaddons-text',
+				'medium'   => 'final-hour-sale',
+				'campaign' => 'wowaddons-dashboard',
+			),
+			'massive_sale'    => array(
+				'source'   => 'db-wowaddons-notice-logo',
+				'medium'   => 'massive-sale',
+				'campaign' => 'wowaddons-dashboard',
+			),
+			'flash_sale'      => array(
+				'source'   => 'db-wowaddons-notice-text',
+				'medium'   => 'flash-sale',
+				'campaign' => 'wowaddons-dashboard',
+			),
+			'exclusive_deals' => array(
+				'source'   => 'db-wowaddons-notice-logo',
+				'medium'   => 'exclusive-deals',
 				'campaign' => 'wowaddons-dashboard',
 			),
 		);

@@ -45,6 +45,11 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 			<?php endif; ?>
 		</div>
 	<?php } ?>
+	<?php if ( ! $hide && $description ) { ?>
+		<div class="prad-block-description prad-mb-12">
+			<?php echo wp_kses( $description, $prad_allowed_html_tags ); ?>
+		</div>
+	<?php } ?>
 	<div class="prad-d-flex prad-item-center prad-gap-12 prad-mb-12">
 		<input 
 			class='prad-w-full prad-block-input prad-input'

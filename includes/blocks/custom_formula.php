@@ -30,5 +30,10 @@ if ( ! isset( $formula_data->valid ) || ! $formula_data->valid || ! isset( $form
 			<?php echo wp_kses( wc_price( 0 ), $prad_allowed_html_tags ); ?>
 		</div>
 	</div>
+	<?php if ( $description ) { ?>
+			<div class="prad-block-description prad-mb-12">
+				<?php echo wp_kses( $description, $prad_allowed_html_tags ); ?>
+			</div>
+		<?php } ?>
 	
 </div>
