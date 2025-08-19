@@ -646,7 +646,7 @@ class RequestAPI {
 		$params         = $request->get_params();
 		$trigger_type   = isset( $params['type'] ) ? sanitize_text_field( $params['type'] ) : 'products';
 		$search_keyword = isset( $params['term'] ) ? sanitize_text_field( $params['term'] ) : '';
-		$limit          = isset( $params['limit'] ) ? absint( $params['limit'] ) : 5;
+		$limit          = isset( $params['limit'] ) ? absint( $params['limit'] ) : 25;
 
 		$response_data = array();
 		switch ( $trigger_type ) {

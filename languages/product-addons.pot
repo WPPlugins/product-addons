@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.12\n"
+"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.13\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/product-addons\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-08-10T09:06:38+00:00\n"
+"POT-Creation-Date: 2025-08-19T10:39:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -904,15 +904,15 @@ msgid "All Product"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Assign Products"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Exclude Specific Products"
+msgid "Product Selection"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Select"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Exclude Specific Products"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -921,6 +921,14 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "You have unsaved changes. Save Before leave"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Proceed"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Please choose at least one product."
 msgstr ""
 
 #: assets/js/wowaddons.js:2

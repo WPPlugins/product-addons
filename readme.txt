@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.12
+Stable tag: 1.0.13
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -49,6 +49,10 @@ And if it’s too advanced, don’t worry. The custom product options logic sett
 WowAddons is a powerful WooCommerce product options plugin, offering dynamic custom fields and extra product options. 
 
 Its intuitive UI simplifies creating personalized product experiences. Easily add WooCommerce Custom Fields, swatches, date, time, slider, ranges, and more with core components, allowing you to offer more variations of your offerings to customers.
+
+## Here's another great video on the ins-and-outs of the features of WowAddons. It's going to give you a 360-degree view of the WowAddons custom product fields for WooCommerce: ##
+
+[youtube https://www.youtube.com/watch?v=xgiXz1IaGOc]
 
 Here are the core custom fields of WowAddons: 
 
@@ -95,7 +99,11 @@ Enable customers to upload images or files - if you’re running a printing busi
 
 **Create Fields with Advanced Conditional Logic**
 
-Show or hide fields based on selections! Creating dynamic, engaging WooCommerce Product Fields for shoppers is super easy with WowAddons. 
+Show or hide fields based on selections! Creating dynamic, engaging WooCommerce Product Fields for shoppers is super easy with WowAddons.
+
+## Find out how to create custom product fields for WooCommerce - watch the video ##
+
+[youtube https://www.youtube.com/watch?v=t0CptTWgooo]
 
 
 ## Explore More WPXPO Plugins! ##
@@ -189,6 +197,9 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.0.13 – 19th August 2025 =
+* Fix: Showing 5 products in product search option.
+
 = 1.0.12 – 10th August 2025 =
 * Fix: Product price is not calculating properly in Formula field.
 * Fix: File preview is not appropriate in Upload field.

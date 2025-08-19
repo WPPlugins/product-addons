@@ -79,7 +79,7 @@ class Functions {
 		$assigned_data = json_decode( stripslashes( get_post_meta( $option_id, 'prad_base_assigned_data', true ) ), true );
 		if ( empty( $assigned_data ) ) {
 			return (object) array(
-				'aType'    => '',
+				'aType'    => 'specific_product',
 				'includes' => array(),
 				'excludes' => array(),
 			);
