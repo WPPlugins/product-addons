@@ -21,6 +21,34 @@ class Checkout_Page {
 		add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'woocommerce_checkout_create_order_line_item' ), 10, 4 );
 		add_action( 'woocommerce_checkout_order_processed', array( $this, 'woocommerce_checkout_create_order' ), 10 );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'woocommerce_checkout_create_order' ), 10 );
+		add_action( 'woocommerce_view_order', array( $this, 'prad_custom_view_order_fields' ), 10, 1 );
+		add_action( 'woocommerce_thankyou', array( $this, 'prad_custom_view_order_fields' ), 10, 1 );
+	}
+
+	/**
+	 * Display and enqueue custom assets for the "View Order" page in My Account.
+	 *
+	 * Retrieves the WooCommerce order by ID and checks for the custom meta field
+	 * `_prad_option_ids`. If the meta exists and is not empty, enqueue the
+	 * required CSS and JavaScript files for displaying custom order details.
+	 *
+	 * @param int $order_id The ID of the WooCommerce order being viewed.
+	 *
+	 * @return void
+	 */
+	public function prad_custom_view_order_fields( $order_id ) {
+		$order = wc_get_order( $order_id );
+
+		if ( ! $order ) {
+			return;
+		}
+
+		$custom_note = $order->get_meta( '_prad_option_ids' );
+
+		if ( ! empty( $custom_note ) ) {
+			wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
+			wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
+		}
 	}
 
 	/**
@@ -35,11 +63,11 @@ class Checkout_Page {
 	public function woocommerce_checkout_create_order_line_item( $item, $cart_item_key, $cart_item, $order ) {
 
 		// Item order.
-		if ( isset( $cart_item['prad_option_published_ids'] ) && ! empty( $cart_item['prad_option_published_ids'] ) ) {
+		if ( ! empty( $cart_item['prad_option_published_ids'] ) ) {
 			$item->add_meta_data( '_prad_option_ids', $cart_item['prad_option_published_ids'] );
 		}
 
-		if ( isset( $cart_item['prad_selection']['extra_data'] ) && ! empty( $cart_item['prad_selection']['extra_data'] ) ) {
+		if ( ! empty( $cart_item['prad_selection']['extra_data'] ) ) {
 			foreach ( $cart_item['prad_selection']['extra_data'] as $val ) {
 				$item->add_meta_data( $val['name'], $val['value'] );
 			}

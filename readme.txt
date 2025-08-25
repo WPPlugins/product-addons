@@ -1,10 +1,10 @@
-=== Product Addons for WooCommerce and Product Options With Custom Fields - WowAddons ===
+=== Product Addons and Product Options With Custom Fields – WowAddons ===
 Contributors: wpxpo, anik4e, jakirhasan
 Tags: product addons, woocommerce product addons, extra product options, product fields, WooCommerce product fields
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.13
+Stable tag: 1.0.14
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -197,6 +197,14 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.0.14 – 25th August 2025 =
+* Fix: Translation issue in checkbox field minimum maximum warning message.
+* Fix: Conditions feature added in Heading field.
+* Fix: Title hide is not working in Shortcode field.
+* Fix: Product price is not adding properly in Formula field.
+* Fix: Broken Date field in Customify theme.
+* Fix: Broken input fields in Sober theme.
+
 = 1.0.13 – 19th August 2025 =
 * Fix: Showing 5 products in product search option.
 

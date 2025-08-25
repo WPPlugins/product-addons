@@ -51,6 +51,7 @@ class PRAD_Initialization {
 		require_once PRAD_PATH . 'includes/rest_api/class-request-api.php';
 		require_once PRAD_PATH . 'includes/compatibility/class-compatibility.php';
 		require_once PRAD_PATH . 'includes/compatibility/class-shop-compatibilty.php';
+		require_once PRAD_PATH . 'includes/common/class-safe-math-evaluator.php';
 
 		new \PRAD\Deactive();
 		new \PRAD\PostType();
@@ -70,6 +71,7 @@ class PRAD_Initialization {
 		new \PRAD\RequestAPI();
 		new \PRAD\Compatibility();
 		new \PRAD\Includes\Compatibility\ShopCompatibilty();
+		new \PRAD\Includes\Common\SafeMathEvaluator();
 	}
 
 
@@ -125,6 +127,7 @@ class PRAD_Initialization {
 						product_addons()->get_wow_products_details()
 					)
 				);
+				wp_set_script_translations( 'prad-editor-script', 'product-addons', PRAD_PATH . 'languages/' );
 			}
 		}
 	}

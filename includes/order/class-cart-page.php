@@ -7,6 +7,8 @@
  */
 namespace PRAD;
 
+use PRAD\Includes\Common\SafeMathEvaluator;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -261,7 +263,7 @@ class Cart_Page {
 							continue;
 						}
 						if ( isset( $field['type'] ) && 'upload' === $field['type'] ) {
-							if ( isset( $field['value'] ) && ! empty( $field['value'] ) ) {
+							if ( ! empty( $field['value'] ) ) {
 								$res = '<span>';
 								foreach ( $field['value'] as $item ) {
 									if ( $this->is_image_url( $item['path'] ) ) {
@@ -534,44 +536,6 @@ class Cart_Page {
 	 * @return float The calculated result.
 	 */
 	public function evaluate_expression( $expression, $dynamic_variables = array() ) {
-		$expression           = sanitize_text_field( $expression );
-		$processed_expression = preg_replace_callback(
-			'/\{\{([a-zA-Z0-9_-]+)\}\}/',
-			function ( $matches ) use ( $dynamic_variables ) {
-				return ! empty( $dynamic_variables[ $matches[1] ] ) ? $dynamic_variables[ $matches[1] ] : 0;
-			},
-			$expression
-		);
-
-		// Handle percentages: convert 'X%' to '(X/100)'
-		// This regex looks for a number potentially with a decimal, followed by a '%'.
-		$processed_expression = preg_replace( '/(\d+(?:\.\d+)?)%/', '($1/100)', $processed_expression );
-
-		// Evaluate the expression using `eval()`.
-		// WARNING: `eval()` is dangerous if the input string is not controlled.
-		// Ensure that the input string is sanitized or comes from a trusted source.
-		// For a more robust solution, consider a dedicated math expression parser library.
-		try {
-			// Suppress errors from eval temporarily to catch them.
-			set_error_handler(
-				function ( $errno, $errstr, $errfile, $errline ) {
-					throw new \ErrorException( $errstr, $errno, 0, $errfile, $errline );
-				}
-			);
-
-			$result = eval( 'return ' . $processed_expression . ';' ); // phpcs:ignore WordPress.PHP.EvalFound
-
-			restore_error_handler(); // Restore error handler.
-
-			// Check for common eval errors (e.g., syntax errors).
-			if ( false === $result && null !== error_get_last() ) {
-				echo 'Evaluation failed: ' . error_get_last()['message']; // phpcs:ignore
-			}
-
-			return is_numeric( $result ) && $result >= 0 ? (float) $result : 0;
-		} catch ( \Throwable $e ) {
-			echo 'Error evaluating expression: ' . $e->getMessage(); // phpcs:ignore
-			return 0;
-		}
+		return SafeMathEvaluator::evaluate_expression( $expression, $dynamic_variables );
 	}
 }

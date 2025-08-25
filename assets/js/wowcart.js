@@ -7,6 +7,7 @@
 			const selectors = [
 				'dl.variation',
 				'ul.wc-block-components-product-details',
+				'ul.wc-item-meta',
 			];
 
 			$( selectors.join( ',' ) ).each( function () {
@@ -49,6 +50,8 @@
 						);
 					}
 
+					const expandedHeight = $container.outerHeight();
+
 					// Hide extra items
 					for ( let i = 3; i < $items.length; i++ ) {
 						$items[ i ].addClass( 'prad-collapsed-hidden' );
@@ -58,25 +61,18 @@
 					$container.css( 'max-height', 'none' );
 					const collapsedHeight = $container.outerHeight();
 
-					$items.forEach( function ( $item ) {
-						$item.removeClass( 'prad-collapsed-hidden' );
-					} );
-					const expandedHeight = $container.outerHeight();
-
-					// Reset hiding
-					for ( let i = 3; i < $items.length; i++ ) {
-						$items[ i ].addClass( 'prad-collapsed-hidden' );
-					}
-
 					$container.css( {
 						'max-height': collapsedHeight,
 						transition: 'max-height 0.4s ease',
-						overflow: 'hidden',
 					} );
 
 					// Create toggle button
 					const $toggle = $(
 						'<div class="prad-show-more-btn">Show More</div>'
+					);
+					$toggle.css(
+						'padding-left',
+						$container.css( 'padding-left' )
 					);
 					$container.parent().append( $toggle );
 

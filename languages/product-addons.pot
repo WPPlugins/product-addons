@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.13\n"
+"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.14\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/product-addons\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-08-19T10:39:10+00:00\n"
+"POT-Creation-Date: 2025-08-25T06:25:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -282,11 +282,11 @@ msgstr ""
 msgid "Not Option found in Trash"
 msgstr ""
 
-#: includes/class-render-blocks.php:525
+#: includes/class-render-blocks.php:526
 msgid "Addons Price "
 msgstr ""
 
-#: includes/class-render-blocks.php:529
+#: includes/class-render-blocks.php:530
 msgid "Total "
 msgstr ""
 
@@ -294,16 +294,16 @@ msgstr ""
 msgid "Select Options"
 msgstr ""
 
-#: includes/order/class-cart-page.php:280
+#: includes/order/class-cart-page.php:282
 #: assets/js/wowaddons.js:2
 msgid "Name"
 msgstr ""
 
-#: includes/order/class-cart-page.php:280
+#: includes/order/class-cart-page.php:282
 msgid "Path"
 msgstr ""
 
-#: includes/order/class-cart-page.php:288
+#: includes/order/class-cart-page.php:290
 msgid "Count"
 msgstr ""
 
@@ -408,14 +408,14 @@ msgid "This field is required"
 msgstr ""
 
 #. translators: %d: Minimum number of options to select.
-#: assets/js/wowactions.js:358
-#: assets/js/wowactions.js:406
+#: assets/js/wowactions.js:362
+#: assets/js/wowactions.js:410
 msgid "Select at least %d options"
 msgstr ""
 
 #. translators: %d: Maximum number of options to select.
-#: assets/js/wowactions.js:364
-#: assets/js/wowactions.js:412
+#: assets/js/wowactions.js:368
+#: assets/js/wowactions.js:416
 msgid "Select at most %d options"
 msgstr ""
 
@@ -508,6 +508,14 @@ msgid "Price Position"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
+msgid "Time Range (Min)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Time Range (Max)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
 msgid "Date Format"
 msgstr ""
 
@@ -517,14 +525,6 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Disable Dates"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Time Range (Min)"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Time Range (Max)"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -649,6 +649,58 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Active"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Padding Top-Bottom"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Padding Left-Right"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Border Width"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Border Radius"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Size"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font Size"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Line Height"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Letter Spacing"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font Weight"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font Style"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Text Decoration"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Normal"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Active/Hover"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -1037,6 +1089,22 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Upgrade Now"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Settings"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Advanced Settings"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Element Class Name"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Element ID"
 msgstr ""
 
 #: assets/js/wowaddons.js:2

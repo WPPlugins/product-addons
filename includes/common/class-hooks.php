@@ -41,42 +41,30 @@ class Hooks {
 	public function handle_prad_load_script_on_ajax() {
 
 		// Load Needed JS
-		$prad_option_front = array_merge(
-			array(
-				'url'            => PRAD_URL,
-				'nonce'          => wp_create_nonce( 'prad-nonce' ),
-				'isActive'       => product_addons()->is_lc_active(),
-				'thousand_sep'   => get_option( 'woocommerce_price_thousand_sep', ',' ),
-				'decimal_sep'    => get_option( 'woocommerce_price_decimal_sep', '.' ),
-				'num_decimals'   => get_option( 'woocommerce_price_num_decimals', '2' ),
-				'currency_pos'   => get_option( 'woocommerce_currency_pos', 'left' ),
-				'currencySymbol' => function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$',
-			),
-			product_addons()->get_currency_converted_data(),
-		);
+		$prad_option_front = $this->get_prad_option_front_data();
 
 		echo '<script id="prad-option-front-data" type="text/javascript">';
 			echo 'var prad_option_front = ' . wp_json_encode( $prad_option_front ) . ';';
 		echo '</script>';
 
-		$front_script = PRAD_URL . 'assets/js/wowactions.min.js';
-		echo '<script src="' . esc_url( $front_script ) . '" id="prad-front-script-js-2"></script>'; // phpcs:ignore
+		$front_script = PRAD_URL . 'assets/js/wowactions-min.js';
+		echo '<script src="' . esc_url( $front_script ) . '" id="prad-front-script-js-2"></script>';
 
 		$data_script = PRAD_URL . 'assets/js/wowdate.js';
-		echo '<script src="' . esc_url( $data_script ) . '" id="prad-front-date-js-2"></script>'; // phpcs:ignore
+		echo '<script src="' . esc_url( $data_script ) . '" id="prad-front-date-js-2"></script>';
 
 		$flag_script = PRAD_URL . 'assets/js/wowflag.js';
-		echo '<script src="' . esc_url( $flag_script ) . '" id="prad-flag-script-js-2"></script>'; // phpcs:ignore
+		echo '<script src="' . esc_url( $flag_script ) . '" id="prad-flag-script-js-2"></script>';
 
-		// Load Needed CSS
+		// Load Needed CSS.
 		$frontend_css = file_get_contents( PRAD_URL . 'assets/css/wowaddons-frontend.css' );
-		echo '<style id="prad-frontend-css-inline">' . $frontend_css . '</style>'; // phpcs:ignore
+		echo '<style id="prad-frontend-css-inline">' . wp_strip_all_tags( $frontend_css ) . '</style>';
 
 		$block_css = file_get_contents( PRAD_URL . 'assets/css/wowaddons-blocks.css' );
-		echo '<style id="prad-blocks-css-inline">' . $block_css . '</style>'; // phpcs:ignore
+		echo '<style id="prad-blocks-css-inline">' . wp_strip_all_tags( $block_css ) . '</style>';
 
 		$global_css = get_option( 'prad_global_style_css', '' );
-		echo '<style id="prad-global-css-inline">' . $global_css . '</style>'; // phpcs:ignore
+		echo '<style id="prad-global-css-inline">' . wp_strip_all_tags( $global_css ) . '</style>';
 	}
 
 	/**
@@ -87,26 +75,15 @@ class Hooks {
 	 * @return void
 	 */
 	public function enqueue_block_js_callback() {
-		wp_enqueue_script( 'prad-front-script', PRAD_URL . 'assets/js/wowactions.min.js', array( 'wp-api-fetch', 'jquery', 'wp-i18n' ), PRAD_VER, true );
+		wp_enqueue_script( 'prad-front-script', PRAD_URL . 'assets/js/wowactions-min.js', array( 'wp-api-fetch', 'jquery', 'wp-i18n' ), PRAD_VER, true );
 		wp_enqueue_script( 'prad-date-script', PRAD_URL . 'assets/js/wowdate.js', array( 'jquery' ), PRAD_VER, true );
 		wp_enqueue_script( 'prad-flag-script', PRAD_URL . 'assets/js/wowflag.js', array( 'jquery' ), PRAD_VER, true );
 		wp_localize_script(
 			'prad-front-script',
 			'prad_option_front',
-			array_merge(
-				array(
-					'url'            => PRAD_URL,
-					'nonce'          => wp_create_nonce( 'prad-nonce' ),
-					'isActive'       => product_addons()->is_lc_active(),
-					'thousand_sep'   => get_option( 'woocommerce_price_thousand_sep', ',' ),
-					'decimal_sep'    => get_option( 'woocommerce_price_decimal_sep', '.' ),
-					'num_decimals'   => get_option( 'woocommerce_price_num_decimals', '2' ),
-					'currency_pos'   => get_option( 'woocommerce_currency_pos', 'left' ),
-					'currencySymbol' => function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$',
-				),
-				product_addons()->get_currency_converted_data(),
-			)
+			$this->get_prad_option_front_data()
 		);
+		wp_set_script_translations( 'prad-front-script', 'product-addons', PRAD_PATH . 'languages/' );
 	}
 	/**
 	 * Enqueues the front-end styles.
@@ -510,5 +487,21 @@ class Hooks {
 			)
 		);
 		return $tax_applied_price ? $tax_applied_price : 0;
+	}
+
+	public function get_prad_option_front_data() {
+		return array_merge(
+			array(
+				'url'            => PRAD_URL,
+				'nonce'          => wp_create_nonce( 'prad-nonce' ),
+				'isActive'       => product_addons()->is_lc_active(),
+				'thousand_sep'   => get_option( 'woocommerce_price_thousand_sep', ',' ),
+				'decimal_sep'    => get_option( 'woocommerce_price_decimal_sep', '.' ),
+				'num_decimals'   => get_option( 'woocommerce_price_num_decimals', '2' ),
+				'currency_pos'   => get_option( 'woocommerce_currency_pos', 'left' ),
+				'currencySymbol' => function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$',
+			),
+			product_addons()->get_currency_converted_data(),
+		);
 	}
 }

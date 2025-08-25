@@ -12,10 +12,14 @@
 	transition: opacity 0.01s ease;
 }
 .prad-collapsed-hidden {
-	display: none;
+	display: none !important;
 }
 .prad-variation-container {
 	margin-bottom: 20px;
+}
+.prad-variation-container .prad-processed {
+	line-height: normal !important;
+	overflow: hidden;
 }
 /* Initial opacity for dl */
 .variation {
@@ -23,4 +27,20 @@
 }
 .variation.prad-processed {
 	opacity: 1;
+}
+/* Virtue theme */
+.theme-virtue .wc-item-meta {
+	list-style: none;
+}
+.theme-virtue .wc-item-meta > li {
+	float: unset;
+	margin-right: unset;
+	width: auto !important;
+}
+.theme-virtue .wc-item-meta > li strong {
+	display: inline-block;
+}
+.theme-virtue .wc-item-meta > li p {
+	display: inline-block;
+	margin: 0;
 }

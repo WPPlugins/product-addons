@@ -123,7 +123,7 @@
 				class: 'prad-custom-date-picker',
 			} ).html( `
             <div class="prad-custom-calendar-header">
-              <button class="prad-custom-prev-month">
+              <div class="prad-custom-prev-month">
 			  	<svg
 					xmlns="http://www.w3.org/2000/svg"
 					width="6"
@@ -139,12 +139,12 @@
 						d="m7.5 13-6-6 6-6"
 					/>
 				</svg>
-			</button>
+			</div>
 			  <select class="prad-select prad-custom-month-dropdown prad-scrollbar">
 			  </select>
 			  <select class="prad-select prad-custom-year-dropdown prad-scrollbar">
 			  </select>
-              <button class="prad-custom-next-month">
+              <div class="prad-custom-next-month">
 			  	<svg
 					xmlns="http://www.w3.org/2000/svg"
 					width="6"
@@ -160,7 +160,7 @@
 						d="m1.5 13 6-6-6-6"
 					/>
 				</svg>
-			</button>
+			</div>
             </div>
             <div class="prad-custom-calendar-body">
               <div class="prad-custom-date-container prad-custom-weekdays">
@@ -315,41 +315,50 @@
 			}
 
 			// Event handlers
-			$input.on( 'click', () => {
-				const inputElement = $( this );
-				const rect = inputElement[ 0 ].getBoundingClientRect();
-				const inputHeight = $( this ).outerHeight();
-				const pickerHeight = $picker.outerHeight();
-				const spaceBelow =
-					$( window ).height() - ( rect.top + inputHeight );
-				const spaceAbove = rect.top;
+			$input
+				.add( $input.siblings( '.prad-input-date-icon' ) )
+				.on( 'click', () => {
+					const inputElement = $( this ).hasClass(
+						'prad-input-date-icon'
+					)
+						? $input
+						: $( this );
+					const rect = inputElement[ 0 ].getBoundingClientRect();
+					const inputHeight = $( this ).outerHeight();
+					const pickerHeight = $picker.outerHeight();
+					const spaceBelow =
+						$( window ).height() - ( rect.top + inputHeight );
+					const spaceAbove = rect.top;
 
-				let topPosition;
+					let topPosition;
 
-				if ( spaceBelow < pickerHeight && spaceAbove > pickerHeight ) {
-					// Not enough space below, but enough space above
-					topPosition = rect.top - pickerHeight - 8;
-				} else {
-					// Default: show below
-					topPosition = rect.top + inputHeight + 1;
-				}
+					if (
+						spaceBelow < pickerHeight &&
+						spaceAbove > pickerHeight
+					) {
+						// Not enough space below, but enough space above
+						topPosition = rect.top - pickerHeight - 8;
+					} else {
+						// Default: show below
+						topPosition = rect.top + inputHeight + 1;
+					}
 
-				// $( '.prad-custom-date-picker' ).not( $picker ).hide();
-				// $picker.show();
+					// $( '.prad-custom-date-picker' ).not( $picker ).hide();
+					// $picker.show();
 
-				if ( $picker.is( ':visible' ) ) {
-					$picker.hide();
-				} else {
-					$( '.prad-custom-date-picker' ).hide(); // Hide other open pickers
-					$picker.show();
-					currentDate = new Date( selectedDate );
-				}
+					if ( $picker.is( ':visible' ) ) {
+						$picker.hide();
+					} else {
+						$( '.prad-custom-date-picker' ).hide(); // Hide other open pickers
+						$picker.show();
+						currentDate = new Date( selectedDate );
+					}
 
-				// $picker.css( {
-				// 	top: topPosition,
-				// 	left: rect.left,
-				// } );
-			} );
+					// $picker.css( {
+					// 	top: topPosition,
+					// 	left: rect.left,
+					// } );
+				} );
 
 			$picker
 				.find( '.prad-custom-prev-month' )
@@ -659,36 +668,45 @@
 			} );
 
 			// Event handlers
-			$input.on( 'click', () => {
-				const inputElement = $( this );
-				const rect = inputElement[ 0 ].getBoundingClientRect();
-				const inputHeight = $( this ).outerHeight();
-				const pickerHeight = $picker.outerHeight();
-				const spaceBelow =
-					$( window ).height() - ( rect.top + inputHeight );
-				const spaceAbove = rect.top;
+			$input
+				.add( $input.siblings( '.prad-input-time-icon' ) )
+				.on( 'click', () => {
+					const inputElement = $( this ).hasClass(
+						'prad-input-time-icon'
+					)
+						? $input
+						: $( this );
+					const rect = inputElement[ 0 ].getBoundingClientRect();
+					const inputHeight = $( this ).outerHeight();
+					const pickerHeight = $picker.outerHeight();
+					const spaceBelow =
+						$( window ).height() - ( rect.top + inputHeight );
+					const spaceAbove = rect.top;
 
-				let topPosition;
+					let topPosition;
 
-				if ( spaceBelow < pickerHeight && spaceAbove > pickerHeight ) {
-					// Not enough space below, but enough space above
-					topPosition = rect.top - pickerHeight - 8;
-				} else {
-					// Default: show below
-					topPosition = rect.top + inputHeight + 1;
-				}
+					if (
+						spaceBelow < pickerHeight &&
+						spaceAbove > pickerHeight
+					) {
+						// Not enough space below, but enough space above
+						topPosition = rect.top - pickerHeight - 8;
+					} else {
+						// Default: show below
+						topPosition = rect.top + inputHeight + 1;
+					}
 
-				if ( $picker.is( ':visible' ) ) {
-					$picker.hide();
-					$picker.find( '.prad-custom-options' ).hide();
-				} else {
-					$(
-						'.prad-custom-time-field-picker .prad-custom-options'
-					).hide();
-					$( '.prad-custom-time-field-picker' ).hide(); // Hide other open pickers
-					$picker.show();
-				}
-			} );
+					if ( $picker.is( ':visible' ) ) {
+						$picker.hide();
+						$picker.find( '.prad-custom-options' ).hide();
+					} else {
+						$(
+							'.prad-custom-time-field-picker .prad-custom-options'
+						).hide();
+						$( '.prad-custom-time-field-picker' ).hide(); // Hide other open pickers
+						$picker.show();
+					}
+				} );
 
 			$( document ).on( 'click', ( e ) => {
 				const $container = $input.closest(

@@ -53,7 +53,7 @@ $price_obj = apply_filters( 'prad_blocks_price_both_show', $item->type, $item->r
 	<?php } ?>
 	<div class="prad-custom-datetime-picker-container prad-d-flex prad-item-center prad-gap-12 prad-w-full">
 		<div class="prad-time-picker-container prad-block-input prad-w-full prad-d-flex prad-item-center prad-gap-8">
-			<div class="prad-lh-0">
+			<div class="prad-lh-0 prad-input-time-icon prad-cursor-pointer">
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
 					fill="none"

@@ -471,6 +471,7 @@ class Render_Blocks {
 
 		$merged     = array_unique( array_merge( $option_all, $option_term, $option_product ) );
 		$option_ids = array_diff( $merged, $option_exclude );
+		sort( $option_ids );
 
 		$option_data   = array();
 		$published_ids = array();
