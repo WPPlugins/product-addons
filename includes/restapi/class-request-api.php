@@ -6,8 +6,9 @@
  * @since 1.0.0
  */
 
-namespace PRAD;
+namespace PRAD\Includes\Restapi;
 
+use PRAD\Includes\Analytics;
 use WP_REST_Response;
 use WC_Data_Store;
 
@@ -17,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @since 1.0.0
  */
-class RequestAPI {
+class RequestApi {
 
 	/**
 	 * Initialize the RequestAPI class
@@ -1119,7 +1120,7 @@ class RequestAPI {
 		// Allowed file types and size.
 		$allowed_extensions = array( 'jpg', 'jpeg', 'png', 'txt', 'pdf', 'csv', 'doc', 'ppt' );
 		$allowed_mime_types = array( 'image/jpeg', 'image/png', 'text/plain', 'application/pdf', 'text/csv', 'application/msword', 'application/vnd.ms-powerpoint' );
-		$max_file_size      = 5 * 1024 * 1024; // 5MB
+		$max_file_size      = 25 * 1024 * 1024; // 5MB
 		$file_error         = '';
 		// Validate file size.
 		if ( $uploaded_file['size'] > $max_file_size ) {
@@ -1220,7 +1221,7 @@ class RequestAPI {
 		} else {
 			$wpdb->hide_errors();
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-			$analytics = new \PRAD\PRAD_Analytics();
+			$analytics = new Analytics();
 			$analytics->create_stats_graph_table();
 			$stats_graph = array();
 		}
@@ -1243,7 +1244,7 @@ class RequestAPI {
 		if ( ! $table_exists ) {
 			$wpdb->hide_errors();
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-			$analytics = new \PRAD\PRAD_Analytics();
+			$analytics = new Analytics();
 			$analytics->create_stats_table();
 			return array();
 		}

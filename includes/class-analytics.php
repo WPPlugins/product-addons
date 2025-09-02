@@ -5,14 +5,14 @@
  * @package PRAD
  * @since 1.0.0
  */
-namespace PRAD;
+namespace PRAD\Includes;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Initialization class.
  */
-class PRAD_Analytics {
+class Analytics {
 
 	/**
 	 * Setup class.

@@ -1,5 +1,5 @@
 <?php //phpcs:ignore
-namespace PRAD\Includes;
+namespace PRAD\Includes\Common;
 
 use WC_Data_Store;
 
@@ -59,6 +59,14 @@ class Functions {
 	 * @return bool True if the license is expired, otherwise false.
 	 */
 	public function handle_all_pro_block() {
+		if ( defined( 'PRAD_PRO_VER' ) ) {
+			$license_data = get_option( 'edd_prad_license_data', array() );
+			return isset( $license_data['license'] ) && ( 'valid' === $license_data['license'] || 'expired' === $license_data['license'] ) ? true : false;
+		}
+		return false;
+	}
+
+	public function is_pro_feature_available() {
 		if ( defined( 'PRAD_PRO_VER' ) ) {
 			$license_data = get_option( 'edd_prad_license_data', array() );
 			return isset( $license_data['license'] ) && ( 'valid' === $license_data['license'] || 'expired' === $license_data['license'] ) ? true : false;
@@ -304,11 +312,16 @@ class Functions {
 			return $price;
 		}
 
-		// CURCY Currency Switcher.
-		if ( defined( 'WOOMULTI_CURRENCY_F_VERSION' ) && function_exists( 'wmc_get_price' ) && class_exists( 'WOOMULTI_CURRENCY_F_Data' ) ) {
-			$curcy = \WOOMULTI_CURRENCY_F_Data::get_ins();
-			if ( $curcy->get_enable() ) {
+		if ( function_exists( 'wmc_get_price' ) ) {
+			if ( defined( 'WOOMULTI_CURRENCY_VERSION' ) && class_exists( 'WOOMULTI_CURRENCY_Data' ) ) {
+				$curcy = \WOOMULTI_CURRENCY_Data::get_ins();
+			} elseif ( defined( 'WOOMULTI_CURRENCY_F_VERSION' ) && class_exists( 'WOOMULTI_CURRENCY_F_Data' ) ) {
+				$curcy = \WOOMULTI_CURRENCY_F_Data::get_ins();
+			}
+
+			if ( isset( $curcy ) && $curcy->get_enable() ) {
 				$price = wmc_get_price( $price );
+				return $price;
 			}
 		}
 
@@ -395,10 +408,15 @@ class Functions {
 			return $price;
 		}
 
-		// CURCY Currency Switcher.
-		if ( defined( 'WOOMULTI_CURRENCY_F_VERSION' ) && function_exists( 'wmc_revert_price' ) && class_exists( 'WOOMULTI_CURRENCY_F_Data' ) ) {
-			$curcy = \WOOMULTI_CURRENCY_F_Data::get_ins();
-			if ( $curcy->get_enable() ) {
+		if ( function_exists( 'wmc_revert_price' ) ) {
+
+			if ( defined( 'WOOMULTI_CURRENCY_VERSION' ) && class_exists( 'WOOMULTI_CURRENCY_Data' ) ) {
+				$curcy = \WOOMULTI_CURRENCY_Data::get_ins();
+			} elseif ( defined( 'WOOMULTI_CURRENCY_F_VERSION' ) && class_exists( 'WOOMULTI_CURRENCY_F_Data' ) ) {
+				$curcy = \WOOMULTI_CURRENCY_F_Data::get_ins();
+			}
+
+			if ( isset( $curcy ) && $curcy->get_enable() ) {
 				$price = wmc_revert_price( $price );
 				return $price;
 			}
