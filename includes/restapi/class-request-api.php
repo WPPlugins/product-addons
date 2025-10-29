@@ -1317,7 +1317,7 @@ class RequestApi {
 		$duration       = isset( $request_params['duration'] ) ? $request_params['duration'] : 1296000;
 
 		if ( 'hello_bar' === $type ) {
-			product_addons()->set_transient_without_cache( 'prad_helloBar', 'hide', $duration );
+			product_addons()->set_transient_without_cache( 'prad_helloBar_bfcm', 'hide', $duration );
 		}
 
 		return new WP_REST_Response(

@@ -43,19 +43,34 @@ class Options {
 		$setting_link['prad_options'] = '<a href="' . esc_url( admin_url( 'admin.php?page=prad-dashboard#lists' ) ) . '">' . esc_html__( 'Options', 'product-addons' ) . '</a>';
 		$upgrade_link                 = array();
 		if ( ! defined( 'PRAD_PRO_VER' ) || Xpo::is_lc_expired() ) {
-			$url = defined( 'PRAD_PRO_VER' ) ?
-			'https://account.wpxpo.com/checkout/?edd_license_key=' . Xpo::get_lc_key() . '&renew=1'
-			:
-			Xpo::generate_utm_link(
-				array(
-					'utmKey' => 'plugin_meta',
-				)
-			);
 
-			$text                     = ! defined( 'PRAD_PRO_VER' ) ? esc_html__( 'Switch to Pro', 'product-addons' ) : esc_html__( 'Renew License', 'product-addons' );
-			$upgrade_link['prad_pro'] = '<a style="color: #e83838; font-weight: bold;" target="_blank" href="' . esc_url( $url ) . '">' . $text . '</a>';
+			if ( Xpo::is_lc_expired() ) {
+				$url  = 'https://account.wpxpo.com/checkout/?edd_license_key=' . Xpo::get_lc_key() . '&renew=1';
+				$text = esc_html__( 'Renew License', 'product-addons' );
+			} else {
+				$url  = Xpo::generate_utm_link(
+					array(
+						'utmKey' => 'plugin_meta',
+					)
+				);
+				$text = esc_html__( 'Switch to Pro', 'product-addons' );
+
+				$is_offer_running = true;
+				if ( $is_offer_running ) {
+					$current_time = gmdate( 'U' );
+					$start        = '2025-11-05 00:00 Asia/Dhaka';
+					$end          = '2025-12-10 23:59 Asia/Dhaka';
+					$notice_start = gmdate( 'U', strtotime( $start ) );
+					$notice_end   = gmdate( 'U', strtotime( $end ) );
+					if ( $current_time >= $notice_start && $current_time <= $notice_end ) {
+						$text = esc_html__( 'Unlock BFCM Savings! - 65% OFF', 'product-options' );
+					}
+				}
+
+				$upgrade_link['prad_pro'] = '<a style="color: #e83838; font-weight: bold;" target="_blank" href="' . esc_url( $url ) . '">' . $text . '</a>';
+			}
+			return array_merge( $setting_link, $links, $upgrade_link );
 		}
-		return array_merge( $setting_link, $links, $upgrade_link );
 	}
 
 	/**

@@ -785,7 +785,7 @@ class Functions {
 			),
 			'summer_db'       => array(
 				'source'   => 'db-wowaddons-notice',
-				'medium'   => 'summer-sale',
+				'medium'   => 'black-friday-sale',
 				'campaign' => 'wowaddons-dashboard',
 			),
 			'final_hour'      => array(
