@@ -456,6 +456,10 @@ class Hooks {
 		$product_id = isset( $args['product_id'] ) ? $args['product_id'] : 0;
 		$source     = isset( $args['source'] ) ? $args['source'] : '';
 
+		if ( ! $price ) {
+			return $price;
+		}
+
 		if ( ! $product_id ) {
 			return $price ? $price : 0;
 		}
