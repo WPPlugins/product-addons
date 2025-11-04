@@ -19,6 +19,8 @@ use PRAD\Includes\Order\CartPage;
 use PRAD\Includes\Order\CheckoutPage;
 use PRAD\Includes\Restapi\RequestApi;
 
+use PRAD\Includes\Cron\Cleanup;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -47,7 +49,6 @@ class Initialization {
 
 		new Deactive();
 		new PostType();
-		new RenderBlocks();
 		new Analytics();
 		new Xpo();
 
@@ -65,6 +66,8 @@ class Initialization {
 		new Compatibility();
 		new ShopCompatibilty();
 		new SafeMathEvaluator();
+
+		new Cleanup();
 	}
 
 
@@ -93,7 +96,7 @@ class Initialization {
 				wp_enqueue_style( 'prad-editor-css', PRAD_URL . 'assets/css/wowaddons-backend.css', array(), PRAD_VER );
 				wp_enqueue_style( 'prad-blocks-css', PRAD_URL . 'assets/css/wowaddons-blocks.css', array(), PRAD_VER );
 				wp_enqueue_script( 'prad-editor-script', PRAD_URL . 'assets/js/wowaddons.js', array( 'wp-api-fetch' ), PRAD_VER, true );
-				wp_enqueue_script( 'prad-date-script', PRAD_URL . 'assets/js/wowdate.js', array( 'jquery' ), PRAD_VER, true );
+				wp_enqueue_script( 'prad-date-script', PRAD_URL . 'assets/js/wowdate-min.js', array( 'jquery' ), PRAD_VER, true );
 				wp_enqueue_media();
 				wp_localize_script(
 					'prad-editor-script',

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.0.19\n"
+"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/build\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-10-30T04:10:42+00:00\n"
+"POT-Creation-Date: 2025-11-04T10:58:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -102,7 +102,7 @@ msgid "Options"
 msgstr ""
 
 #: includes/admin/class-options.php:49
-#: includes/admin/class-options.php:161
+#: includes/admin/class-options.php:162
 #: assets/js/wowaddons.js:2
 msgid "Renew License"
 msgstr ""
@@ -121,8 +121,8 @@ msgstr ""
 
 #: includes/admin/class-options.php:105
 #: includes/admin/class-options.php:106
-#: includes/admin/class-options.php:128
 #: includes/admin/class-options.php:129
+#: includes/admin/class-options.php:130
 msgid "WowAddons"
 msgstr ""
 
@@ -142,49 +142,41 @@ msgstr ""
 msgid "Analytics"
 msgstr ""
 
-#: includes/admin/class-options.php:136
+#: includes/admin/class-options.php:125
+#: assets/js/wowaddons.js:2
+msgid "Settings"
+msgstr ""
+
+#: includes/admin/class-options.php:137
 msgid "License"
 msgstr ""
 
-#: includes/admin/class-options.php:157
+#: includes/admin/class-options.php:158
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: includes/blocks/class-render-product-fields.php:119
+#: includes/blocks/class-render-product-fields.php:121
 msgid "Edit Addon"
 msgstr ""
 
-#: includes/blocks/class-render-product-fields.php:208
+#: includes/blocks/class-render-product-fields.php:204
 msgid "Addons Price"
 msgstr ""
 
-#: includes/blocks/class-render-product-fields.php:210
+#: includes/blocks/class-render-product-fields.php:205
 msgid "Total"
 msgstr ""
 
-#: includes/blocks/select.php:40
-#: includes/blocks/types/class-select-block.php:96
-#: includes/common/class-functions.php:732
+#: includes/blocks/types/class-font-picker-block.php:120
+#: includes/blocks/types/class-select-block.php:97
+#: includes/common/class-functions.php:733
 #: assets/js/wowaddons.js:2
 msgid "Select an option"
 msgstr ""
 
-#: includes/blocks/telephone.php:72
-#: includes/blocks/types/class-telephone-block.php:149
+#: includes/blocks/types/class-telephone-block.php:186
 #: assets/js/wowaddons.js:2
 msgid "Search"
-msgstr ""
-
-#: includes/blocks/types/class-upload-block.php:176
-#: includes/blocks/upload.php:91
-#: assets/js/wowaddons.js:2
-msgid "Click to upload"
-msgstr ""
-
-#: includes/blocks/types/class-upload-block.php:177
-#: includes/blocks/upload.php:94
-#: assets/js/wowaddons.js:2
-msgid "or drag and drop"
 msgstr ""
 
 #: includes/class-deactive.php:66
@@ -276,125 +268,161 @@ msgstr ""
 msgid "Not Option found in Trash"
 msgstr ""
 
-#: includes/class-render-blocks.php:527
-msgid "Addons Price "
-msgstr ""
-
-#: includes/class-render-blocks.php:531
-msgid "Total "
-msgstr ""
-
-#: includes/compatibility/class-shop-compatibilty.php:34
+#: includes/compatibility/class-shop-compatibilty.php:82
 msgid "Select Options"
 msgstr ""
 
-#: includes/order/class-cart-page.php:282
+#: includes/order/class-cart-page.php:278
 #: assets/js/wowaddons.js:2
 msgid "Name"
 msgstr ""
 
-#: includes/order/class-cart-page.php:282
+#: includes/order/class-cart-page.php:278
 msgid "Path"
 msgstr ""
 
-#: includes/order/class-cart-page.php:290
+#: includes/order/class-cart-page.php:286
 msgid "Count"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:241
-#: includes/restapi/class-request-api.php:496
+#: includes/restapi/class-request-api.php:300
+#: includes/restapi/class-request-api.php:555
 msgid "Post not found."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:297
+#: includes/restapi/class-request-api.php:356
 msgid "Failed to create a new option."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:312
+#: includes/restapi/class-request-api.php:371
 msgid "New option added."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:325
+#: includes/restapi/class-request-api.php:384
 msgid "Failed to update the option."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:343
+#: includes/restapi/class-request-api.php:402
 msgid "Option updated."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:367
-#: includes/restapi/class-request-api.php:428
+#: includes/restapi/class-request-api.php:426
+#: includes/restapi/class-request-api.php:487
 msgid "No IDs provided."
 msgstr ""
 
 #. translators: %1s - Post Id, %2s - Error Message
-#: includes/restapi/class-request-api.php:389
+#: includes/restapi/class-request-api.php:448
 msgid "Failed to update post ID: %1$s. Error: %2$s"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:405
+#: includes/restapi/class-request-api.php:464
 msgid "Items updated successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:459
+#: includes/restapi/class-request-api.php:518
 msgid "Items deleted successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:484
+#: includes/restapi/class-request-api.php:543
 msgid "No ID provided."
 msgstr ""
 
 #. translators: %1s - Post Id
-#: includes/restapi/class-request-api.php:521
+#: includes/restapi/class-request-api.php:580
 msgid "Failed to duplicate post ID: %s."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:537
+#: includes/restapi/class-request-api.php:596
 msgid "Item duplicated successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:568
+#: includes/restapi/class-request-api.php:627
 msgid "Imported successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:863
+#: includes/restapi/class-request-api.php:821
+msgid "Invalid assigned data."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1095
 msgid "No ID found"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:936
+#: includes/restapi/class-request-api.php:1168
 msgid "Option Assigned Updated successfully"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1040
+#: includes/restapi/class-request-api.php:1272
 msgid "Style saved successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1109
+#: includes/restapi/class-request-api.php:1314
+msgid "Settings saved successfully."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1381
+#: includes/restapi/class-request-api.php:1636
 msgid "No file found or invalid nonce."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1127
+#: includes/restapi/class-request-api.php:1399
 msgid "File size exceeds the maximum allowed limit."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1132
+#: includes/restapi/class-request-api.php:1404
 msgid "Invalid file extension. Allowed types are: jpg, jpeg, png, txt, pdf, csv, doc, ppt."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1137
+#: includes/restapi/class-request-api.php:1409
 msgid "Invalid MIME type. Allowed types are: image/jpeg, image/png, text/plain, application/pdf."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1189
+#: includes/restapi/class-request-api.php:1461
 msgid "Analytics data updated."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1197
+#: includes/restapi/class-request-api.php:1469
 msgid "Invalid Analytics data."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1326
+#: includes/restapi/class-request-api.php:1598
 msgid "Hello Bar Action performed"
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1650
+#: includes/restapi/class-request-api.php:1900
+msgid "Font title is required."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1679
+msgid "File size exceeds the maximum allowed limit (10MB)."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1685
+msgid "Invalid file extension. Allowed types are: woff, woff2, ttf."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1775
+msgid "Font uploaded successfully."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1821
+#: includes/restapi/class-request-api.php:1890
+msgid "Font ID is required."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1857
+#: includes/restapi/class-request-api.php:1926
+msgid "Font not found."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1866
+msgid "Font deleted successfully."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1935
+msgid "Font updated successfully."
 msgstr ""
 
 #: includes/services/class-block-assets.php:184
@@ -509,24 +537,357 @@ msgstr ""
 msgid "Searching..."
 msgstr ""
 
-#: assets/js/wowactions.js:309
+#. translators: %s: Variable name.
+#: assets/js/frontend-script.js:3
 msgid "This field is required"
 msgstr ""
 
+#: assets/js/frontend-script.js:3
+msgid "Please fill all required fields"
+msgstr ""
+
 #. translators: %d: Minimum number of options to select.
-#: assets/js/wowactions.js:358
-#: assets/js/wowactions.js:406
+#: assets/js/frontend-script.js:5
+#: assets/js/frontend-script.js:9
 msgid "Select at least %d options"
 msgstr ""
 
 #. translators: %d: Maximum number of options to select.
-#: assets/js/wowactions.js:364
-#: assets/js/wowactions.js:412
+#: assets/js/frontend-script.js:7
+#: assets/js/frontend-script.js:11
 msgid "Select at most %d options"
+msgstr ""
+
+#: assets/js/frontend-script.js:7
+msgid "Please check selection limits"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Pro"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Title"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Image"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Price Type"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Regular"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Sales"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Active"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add New Option"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Color selected"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "dates selected"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Pick a Date"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enable Conditional Logic for this Element"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "this field if"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "of these rules match:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Field"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Comparison"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Value"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Hide Title"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Help Text"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Min Restriction"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Max Restriction"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Minimum Quantity"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enter HTML code here…"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Loading editor…"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Text Format & Headings"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Highlight"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "HTML Source"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add Image"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Media Library"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "or"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enter image URL…"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Alt text (optional)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Width - optional"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Height will be automatically adjusted"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Cancel"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Insert Link"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enter URL…"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Apply"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Remove Link"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Remove"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "List Styles"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Basic Lists"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Bullet List"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Numbered List"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "List Actions"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Decrease Indent"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Increase Indent"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Split List Item"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Remove List"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Table Operations"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Insert Table"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Row/Column Options"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add Row Above"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add Row Below"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add Column Left"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add Column Right"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Delete Row"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Delete Column"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Cell Operations"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Merge Cells"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Split Cell"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Toggle Header Row"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Toggle Header Column"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Delete Table"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Undo (Ctrl+Z)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Redo (Ctrl+Y)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Date Format"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Disable Today"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Disable Weekdays"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Select days to disable"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Disable Monthly Days"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Select dates to disable"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Time Range (Min)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Time Range (Max)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Disable Specific Dates"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Remove date"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Price Position"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enter description here.."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Disable Days"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Disable Dates"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Height"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Applied Fields:"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -562,18 +923,6 @@ msgid "Calculation error:"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Title"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Description"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Enter description here.."
-msgstr ""
-
-#: assets/js/wowaddons.js:2
 msgid "Custom Formula"
 msgstr ""
 
@@ -598,51 +947,63 @@ msgid "Addon Field"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Hide Title"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Price Position"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Time Range (Min)"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Time Range (Max)"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Date Format"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Disable Days"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Disable Dates"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Width"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Height"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
 msgid "Heading Tag"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Min Restriction"
+msgid "Minimum Character"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Max Restriction"
+msgid "Maximum Character"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enable PostFix"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "PostFix Text"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Steps"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Minimum Value"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Maximum Value"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enable Min/Max Restriction"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Row"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Default Value"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Placeholder"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Select Variations"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "No valid variation available"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Edit Variation"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -662,19 +1023,19 @@ msgid "Merge Variation Products into one product"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Minimum Quantity"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
 msgid "Hide Section Title"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Accordion Style"
+msgid "Shortcode"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Shortcode"
+msgid "Upload Text"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Drag & Drop Text"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -706,47 +1067,75 @@ msgid "Allowed Type Prefix Text"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Flag & Dial Code"
+msgid "Element Class Name"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Placeholder"
+msgid "Element ID"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Row"
+msgid "Block Type"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Steps"
+msgid "Image Styles"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Default Value"
+msgid "Width"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Image"
+msgid "Border Radius"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Price Type"
+msgid "Visibility"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Regular"
+msgid "Always"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Sales"
+msgid "Show on Hover"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Active"
+msgid "Hide on Hover"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Add New Option"
+msgid "Overlay Color"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Overlay Background"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "This field is deprecated"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Migrate"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Unknown Font"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Select Font"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Upload"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Click or drag and drop"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -763,10 +1152,6 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Border Width"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Border Radius"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -850,6 +1235,10 @@ msgid "Our Plugins"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
+msgid "Upgrade Pro"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
 msgid "This is Dummy Data"
 msgstr ""
 
@@ -898,15 +1287,19 @@ msgid "Product Selection"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Select"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
 msgid "Exclude Specific Products"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Select Products"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Select"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Preview"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -927,6 +1320,146 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Save & Exit"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "No custom fonts uploaded yet."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Edit Font"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font Title"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enter font title"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font Family Name"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Enter font family name"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "This will be used in CSS font-family property"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font Family:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Format:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "The quick brown fox jumps over the lazy dog"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Upload Custom Font"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font Title *"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "e.g., My Custom Font"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "e.g., my-custom-font (optional)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "CSS font-family name. Auto-generated if left empty."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font File *"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Choose Font File"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "or drag and drop here"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Accepted formats: WOFF, WOFF2, TTF (Max: 10MB)"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Failed to load fonts"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Invalid file type. Only WOFF, WOFF2, and TTF files are allowed."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "File size exceeds 10MB limit."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Please select a font file."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Please enter a font title."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font uploaded successfully!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Upload failed"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Upload failed. Please try again."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Are you sure you want to delete this font?"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font deleted successfully!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Delete failed"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Font updated successfully!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Update failed"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Update failed. Please try again."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Custom Fonts"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Add New Font"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -1019,6 +1552,10 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Are you sure you want to delete this option?"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Option Status Updated"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -1170,6 +1707,54 @@ msgid "Write a Review"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
+msgid "Failed to load settings"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Settings saved successfully!"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Save failed"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Cleanup Upload Field Files"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Files that are uploaded but not placed in order"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Removes after a specified number of days."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Files that are uploaded and placed in order"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Files that are uploaded and completed in order"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Other Settings"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Change your Addon Price text here."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Change your Total Price text here."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
+msgid "Change your shop page Add to Cart text here."
+msgstr ""
+
+#: assets/js/wowaddons.js:2
 msgid "Thank You!"
 msgstr ""
 
@@ -1179,50 +1764,6 @@ msgstr ""
 
 #: assets/js/wowaddons.js:2
 msgid "Message"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Settings"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Advanced Settings"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Element Class Name"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Element ID"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Image Styles"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Visibility"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Always"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Show on Hover"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Hide on Hover"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Overlay Color"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Overlay Background"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
@@ -1250,41 +1791,13 @@ msgid "YouTube Tutorials"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "Enable Conditional Logic for this Element"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "this field if"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "of these rules match:"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Field"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Comparison"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Value"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Color selected"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "dates selected"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
-msgid "Pick a Date"
-msgstr ""
-
-#: assets/js/wowaddons.js:2
 msgid "Yes"
+msgstr ""
+
+#: assets/js/wowcart.js:1
+msgid "Show More"
+msgstr ""
+
+#: assets/js/wowcart.js:1
+msgid "Show Less"
 msgstr ""

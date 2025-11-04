@@ -47,10 +47,10 @@ class Hooks {
 			echo 'var prad_option_front = ' . wp_json_encode( $prad_option_front ) . ';';
 		echo '</script>';
 
-		$front_script = PRAD_URL . 'assets/js/wowactions-min.js';
+		$front_script = PRAD_URL . 'assets/js/frontend-script.js';
 		echo '<script src="' . esc_url( $front_script ) . '" id="prad-front-script-js-2"></script>';
 
-		$data_script = PRAD_URL . 'assets/js/wowdate.js';
+		$data_script = PRAD_URL . 'assets/js/wowdate-min.js';
 		echo '<script src="' . esc_url( $data_script ) . '" id="prad-front-date-js-2"></script>';
 
 		$flag_script = PRAD_URL . 'assets/js/wowflag.js';
@@ -75,8 +75,8 @@ class Hooks {
 	 * @return void
 	 */
 	public function enqueue_block_js_callback() {
-		wp_enqueue_script( 'prad-front-script', PRAD_URL . 'assets/js/wowactions-min.js', array( 'wp-api-fetch', 'jquery', 'wp-i18n' ), PRAD_VER, true );
-		wp_enqueue_script( 'prad-date-script', PRAD_URL . 'assets/js/wowdate.js', array( 'jquery' ), PRAD_VER, true );
+		wp_enqueue_script( 'prad-front-script', PRAD_URL . 'assets/js/frontend-script.js', array( 'wp-api-fetch', 'jquery', 'wp-i18n' ), PRAD_VER, true );
+		wp_enqueue_script( 'prad-date-script', PRAD_URL . 'assets/js/wowdate-min.js', array( 'jquery' ), PRAD_VER, true );
 		wp_enqueue_script( 'prad-flag-script', PRAD_URL . 'assets/js/wowflag.js', array( 'jquery' ), PRAD_VER, true );
 		wp_localize_script(
 			'prad-front-script',
@@ -374,10 +374,10 @@ class Hooks {
 		if ( ! $option_id ) {
 			return;
 		}
-		$assigned_data = json_decode( stripslashes( get_post_meta( $option_id, 'prad_base_assigned_data', true ) ), true );
+		$assigned_data = json_decode( product_addons()->safe_stripslashes( get_post_meta( $option_id, 'prad_base_assigned_data', true ) ), true );
 		if ( $assigned_data ) {
 			if ( 'all_product' === $assigned_data['aType'] ) {       /* Remove options for All Products */
-				$option_settings = json_decode( stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
+				$option_settings = json_decode( product_addons()->safe_stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
 
 				if ( is_array( $option_settings ) ) {
 					if ( in_array( $option_id, $option_settings, false ) ) { //phpcs:ignore
@@ -392,9 +392,9 @@ class Hooks {
 					foreach ( $assigned_data['includes'] as $key => $include ) {
 						$meta_inc = array();
 						if ( 'specific_product' === $assigned_data['aType'] ) {
-							$meta_inc = json_decode( stripslashes( get_post_meta( $include, 'prad_product_assigned_meta_inc', true ) ), true );
+							$meta_inc = json_decode( product_addons()->safe_stripslashes( get_post_meta( $include, 'prad_product_assigned_meta_inc', true ) ), true );
 						} elseif ( 'specific_category' === $assigned_data['aType'] || 'specific_tag' === $assigned_data['aType'] || 'specific_brand' === $assigned_data['aType'] ) {
-							$meta_inc = json_decode( stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
+							$meta_inc = json_decode( product_addons()->safe_stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
 						}
 						if ( is_array( $meta_inc ) ) {
 							if ( in_array( $option_id, $meta_inc, false ) ) { //phpcs:ignore
@@ -413,7 +413,7 @@ class Hooks {
 				/* Handle excludes */
 				if ( is_array( $assigned_data['excludes'] ) && count( $assigned_data['excludes'] ) > 0 ) {
 					foreach ( $assigned_data['excludes'] as $key => $exclude ) {
-						$meta_exc = json_decode( stripslashes( get_post_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
+						$meta_exc = json_decode( product_addons()->safe_stripslashes( get_post_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
 						if ( is_array( $meta_exc ) ) {
 							if ( in_array( $option_id, $meta_exc, false ) ) { //phpcs:ignore
 								$meta_exc = array_values( array_diff( $meta_exc, array( $option_id ) ) );

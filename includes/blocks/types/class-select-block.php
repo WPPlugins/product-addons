@@ -44,9 +44,9 @@ class Select_Block extends Abstract_Block {
 		);
 
 		$html  = sprintf( '<div %s>', $this->build_attributes( $attributes ) );
-		$html .= $this->render_title_section();
-		$html .= $this->render_description();
+		$html .= $this->render_title_description_noprice();
 		$html .= $this->render_select_container( $options );
+		$html .= $this->render_description_below_field();
 		$html .= '</div>';
 
 		return $html;
@@ -64,6 +64,7 @@ class Select_Block extends Abstract_Block {
 			'prad-block-select',
 			'prad-block-' . $this->get_block_id(),
 			$this->get_css_class(),
+			'prad-block-item-img-parent prad-block-img-' . $this->get_property( 'imgStyle', 'normal' ),
 		);
 		$attributes['class'] = $this->build_css_classes( $css_classes );
 

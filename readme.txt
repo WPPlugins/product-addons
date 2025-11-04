@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.0.19
+Stable tag: 1.5.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,7 +12,7 @@ Product addons for WooCommerce is the ultimate plugin that lets you add extra pr
 
 == Description ==
 
-🥇 The Ultimate **Product Addons** Plugin - With **UX That Wows**.
+🥇 The Ultimate **Product Addons** Plugin - With **UX That Wows**. 
 💲  Other Plugins Add Options. We Add **Revenue**.
 💞 A WPXPO Plugin **Trusted by 60K+** Businesses.
 🤝 Backed by a Dedicated Support Team with **4.9/5** [Trustpilot Rating](https://uk.trustpilot.com/review/wpxpo.com).
@@ -197,6 +197,12 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.5.0 – 4th November 2025 =
+* New: Font Picker field.
+* New: Content field.
+* New: Popup field.
+* Update: Upload files cleanup cron job added.
+
 = 1.0.19 – 30th October 2025 =
 * Fix: Issue in plugin links meta.
 * Fix: Sale price issue in Products field.

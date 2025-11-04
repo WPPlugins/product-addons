@@ -51,9 +51,9 @@ class Image_Switch_Block extends Abstract_Block {
 		);
 
 		$html  = sprintf( '<div %s>', $this->build_attributes( $attributes ) );
-		$html .= $this->render_title_section();
-		$html .= $this->render_description();
+		$html .= $this->render_title_description_noprice();
 		$html .= $this->render_swatch_wrapper( $options );
+		$html .= $this->render_description_below_field();
 		$html .= '</div>';
 
 		return $html;
@@ -81,8 +81,9 @@ class Image_Switch_Block extends Abstract_Block {
 		);
 
 		$attributes['class'] = $this->build_css_classes( $css_classes );
+		$enableMinMaxRes     = $this->get_property( 'enableMinMaxRes', true );
 
-		if ( $multiple ) {
+		if ( $multiple && $enableMinMaxRes ) {
 			$attributes['data-minselect'] = $this->get_property( 'minSelect', '' );
 			$attributes['data-maxselect'] = $this->get_property( 'maxSelect', '' );
 		}

@@ -371,7 +371,7 @@ class Product_Blocks_Service {
 	 */
 	private function get_json_option( string $option_name, array $default = array() ): array {
 		$value   = get_option( $option_name, '[]' );
-		$decoded = json_decode( stripslashes( $value ), true );
+		$decoded = json_decode( product_addons()->safe_stripslashes( $value ), true );
 
 		return is_array( $decoded ) ? $decoded : $default;
 	}
@@ -391,7 +391,7 @@ class Product_Blocks_Service {
 			return $default;
 		}
 
-		$decoded = json_decode( stripslashes( $value ), true );
+		$decoded = json_decode( product_addons()->safe_stripslashes( $value ), true );
 
 		return is_array( $decoded ) ? $decoded : $default;
 	}
@@ -411,7 +411,7 @@ class Product_Blocks_Service {
 			return $default;
 		}
 
-		$decoded = json_decode( stripslashes( $value ), true );
+		$decoded = json_decode( product_addons()->safe_stripslashes( $value ), true );
 
 		return is_array( $decoded ) ? $decoded : $default;
 	}

@@ -122,6 +122,7 @@ class Options {
 		$menu_lists              = array();
 		$menu_lists['lists']     = esc_html__( 'Option Lists', 'product-addons' );
 		$menu_lists['analytics'] = esc_html__( 'Analytics', 'product-addons' );
+		$menu_lists['settings']  = esc_html__( 'Settings', 'product-addons' );
 
 		add_submenu_page(
 			'edit.php?post_type=product',
@@ -208,7 +209,6 @@ class Options {
 	 * @return void
 	 */
 	public static function tab_page_content() {
-		// echo '<div id="prad-dashboard-wrap"></div>';
 		echo wp_kses( '<div id="prad-dashboard-wrap"></div>', apply_filters( 'get_prad_allowed_html_tags', array() ) );
 	}
 

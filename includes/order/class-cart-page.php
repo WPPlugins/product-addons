@@ -124,7 +124,7 @@ class CartPage {
 		$prad_selection = isset( $_POST['prad_selection'] ) ? product_addons()->sanitize_rest_params( $_POST['prad_selection'] ) : ''; //phpcs:ignore
 		$option_ids     = isset( $_POST['prad_option_published_ids'] ) ? product_addons()->sanitize_rest_params( json_decode( wp_unslash( $_POST['prad_option_published_ids'] ), true ) ) : array();//phpcs:ignore
 		$prad_products_selection = isset( $_POST['prad_products_selection'] ) ? product_addons()->sanitize_rest_params( $_POST['prad_products_selection'] ) : ''; // phpcs:ignore
-		$prad_products_selection = json_decode( stripslashes( $prad_products_selection ), true );
+		$prad_products_selection = json_decode( product_addons()->safe_stripslashes( $prad_products_selection ), true );
 
 		$_POST['prad_selection']            = '';
 		$_POST['prad_option_published_ids'] = '';
@@ -138,7 +138,7 @@ class CartPage {
 		if ( ! empty( $prad_selection ) ) {
 			$data = $this->calculate_option_price( $prad_selection, $product_id, $option_ids, ! empty( $variation_id ) ? $variation_id : '' );
 
-			$cart_item_data['prad_selection']            = $data;
+			$cart_item_data['prad_selection']            = $data; // This will be used in checkout order create and others order area
 			$cart_item_data['prad_products_selection']   = $prad_products_selection;
 			$cart_item_data['prad_selection_base_price'] = apply_filters(
 				'prad_cart_checkout_page_price',
@@ -209,13 +209,13 @@ class CartPage {
 		try {
 			/* Fallback for option_ids if it is not set from cart  object   */
 			if ( ! ( is_array( $option_ids ) && ! empty( $option_ids ) ) ) {
-				$option_all = json_decode( stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );        // do for all cat , product.
+				$option_all = json_decode( product_addons()->safe_stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );        // do for all cat , product.
 				$option_all = is_array( $option_all ) ? $option_all : array();
 
-				$option_product = json_decode( stripslashes( get_post_meta( $product_id, 'prad_product_assigned_meta_inc', true ) ), true );
+				$option_product = json_decode( product_addons()->safe_stripslashes( get_post_meta( $product_id, 'prad_product_assigned_meta_inc', true ) ), true );
 				$option_product = is_array( $option_product ) ? $option_product : array();
 
-				$option_exclude = json_decode( stripslashes( get_post_meta( $product_id, 'prad_product_assigned_meta_exc', true ) ), true );
+				$option_exclude = json_decode( product_addons()->safe_stripslashes( get_post_meta( $product_id, 'prad_product_assigned_meta_exc', true ) ), true );
 				$option_exclude = is_array( $option_exclude ) ? $option_exclude : array();
 
 				$option_term = array();
@@ -226,7 +226,7 @@ class CartPage {
 					$terms = get_the_terms( $product_id, $taxonomy );
 					if ( $terms && ! is_wp_error( $terms ) ) {
 						foreach ( $terms as $term ) {
-							$meta_inc = json_decode( stripslashes( get_term_meta( $term->term_id, 'prad_term_assigned_meta_inc', true ) ), true );
+							$meta_inc = json_decode( product_addons()->safe_stripslashes( get_term_meta( $term->term_id, 'prad_term_assigned_meta_inc', true ) ), true );
 							if ( is_array( $meta_inc ) ) {
 								$option_term = array_unique( array_merge( $option_term, $meta_inc ) );
 							}
@@ -252,7 +252,7 @@ class CartPage {
 				}
 			}
 
-			$prad_cart_item_selection = json_decode( stripslashes( $prad_selection ), true );
+			$prad_cart_item_selection = json_decode( product_addons()->safe_stripslashes( $prad_selection ), true );
 			if ( is_array( $prad_cart_item_selection ) && ! empty( $prad_cart_item_selection ) ) {
 				$prad_allowed_html_tags = apply_filters( 'get_prad_allowed_html_tags', array() );
 				foreach ( $prad_cart_item_selection as $key => $field ) {
@@ -266,11 +266,7 @@ class CartPage {
 							if ( ! empty( $field['value'] ) ) {
 								$res = '<span>';
 								foreach ( $field['value'] as $item ) {
-									if ( $this->is_image_url( $item['path'] ) ) {
-										$res .= wp_kses( '<a href="' . esc_url( $item['path'] ) . '"><img style="height: 86px; width: 86px;" src="' . esc_url( $item['path'] ) . '" alt="' . esc_attr( $item['name'] ) . '" /></a>', $prad_allowed_html_tags );
-									} else {
-										$res .= wp_kses( '<a href="' . esc_url( $item['path'] ) . '">' . esc_html( $item['name'] ) . '</a>', $prad_allowed_html_tags );
-									}
+									$res .= wp_kses( '<a href="' . esc_url( $item['path'] ) . '">' . esc_html( $item['name'] ) . '</a>&nbsp;&nbsp;', $prad_allowed_html_tags );
 								}
 								$res .= '</span>';
 							}
@@ -294,6 +290,10 @@ class CartPage {
 									}
 								}
 								$res = $labels;
+							} elseif ( isset( $field['value']['date'] ) || isset( $field['value']['time'] ) ) {
+								$date = isset( $field['value']['date'] ) ? $field['value']['date'] : '';
+								$time = isset( $field['value']['time'] ) ? $field['value']['time'] : '';
+								$res  = $date . ' ' . $time;
 							} else {
 								$res = implode( ' | ', $field['value'] );
 							}
@@ -408,8 +408,23 @@ class CartPage {
 							$price_data[ $field['optionid'] ] += $opt_price;
 						}
 						$extra_data[] = array(
-							'name'  => $field['label'] ? $field['label'] : 'Addons Field',
-							'value' => $opt_price ? $res . '<strong>  +<span class="prad-price">' . wc_price(
+							'prad_additional' => array(
+								'type'                => $field['type'] ? $field['type'] : '',
+								'field_raw'           => $field,
+								'opt_price'           => $opt_price,
+								'opt_price_with_html' => '<strong>  +<span class="prad-price">' . wc_price(
+									apply_filters(
+										'prad_raw_tax_currency_compitable_price',
+										array(
+											'product_id' => $product_id,
+											'price'      => $opt_price,
+											'source'     => 'cart',
+										)
+									)
+								) . '</span></strong>',
+							),
+							'name'            => $field['label'] ? $field['label'] : 'Addons Field',
+							'value'           => $opt_price ? $res . '<strong>  +<span class="prad-price">' . wc_price(
 								apply_filters(
 									'prad_raw_tax_currency_compitable_price',
 									array(
