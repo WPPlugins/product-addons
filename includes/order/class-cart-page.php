@@ -80,7 +80,7 @@ class CartPage {
 	 */
 	public function woocommerce_before_calculate_totals( $cart ) {
 
-		if ( is_admin() ) {
+		if ( is_admin() && ! wp_doing_ajax() ) {
 			return;
 		}
 

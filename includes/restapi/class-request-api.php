@@ -948,8 +948,6 @@ class RequestApi {
 
 			if ( $term_id ) {
 				$term_products = get_objects_in_term( $term_id, $taxonomy );
-				print_r( $term_id );
-				print_r( $term_products );
 				if ( ! empty( $term_products ) ) {
 					$all_product_ids = array_merge( $all_product_ids, $term_products );
 				}

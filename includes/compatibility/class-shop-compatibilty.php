@@ -77,9 +77,8 @@ class ShopCompatibilty {
 	 * @return string Modified button text.
 	 */
 	public function handle_add_to_cart_text( $btn_text, $product ) {
-		if ( $this->product_has_options( $product ) && Xpo::get_prad_settings_item( 'enableSelectOptionInShop' ) ) {
-			$custom_text = Xpo::get_prad_settings_item( 'shopAddToCartText' );
-			$btn_text    = ! empty( $custom_text ) ? $custom_text : __( 'Select Options', 'product-addons' );
+		if ( $this->product_has_options( $product ) && Xpo::get_prad_settings_item( 'enableSelectOptionInShop', true ) ) {
+			$btn_text = Xpo::get_prad_settings_item( 'shopAddToCartText', 'Select Options' );
 		}
 		return $btn_text;
 	}
@@ -92,7 +91,7 @@ class ShopCompatibilty {
 	 * @return string Modified button URL.
 	 */
 	public function handle_add_to_cart_url( $btn_url, $product ) {
-		if ( $this->product_has_options( $product ) ) {
+		if ( $this->product_has_options( $product ) && Xpo::get_prad_settings_item( 'enableSelectOptionInShop', true ) ) {
 			$btn_url = $product->get_permalink();
 		}
 		return $btn_url;

@@ -450,9 +450,9 @@ class Xpo {
 	 * @param string $key The key of the setting to retrieve.
 	 * @return mixed|null The value of the setting if found, otherwise null.
 	 */
-	public static function get_prad_settings_item( $key ) {
+	public static function get_prad_settings_item( $key, $default = '' ) {
 		if ( empty( $key ) ) {
-			return null;
+			return $default;
 		}
 
 		$prad_settings = get_option( 'prad_settings', array() );
@@ -464,6 +464,6 @@ class Xpo {
 			return $prad_settings->$key;
 		}
 
-		return null;
+		return $default;
 	}
 }

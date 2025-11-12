@@ -404,7 +404,7 @@ class Notice {
 			}   
 			.prad-free-notice.wc-install img {
 				margin-right: 0; 
-				max-width: 100%;
+				max-width: 100%;width: 100%;
 			}
 			.prad-free-notice .wc-install-body {
 				-ms-flex: 1;

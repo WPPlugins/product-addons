@@ -195,14 +195,14 @@ class Render_Product_Fields {
 	 */
 	private function render_price_summary( $product ): string {
 		$base_price                = $this->blocks_service->get_product_base_price( $product );
-		$enable_addons_price       = Xpo::get_prad_settings_item( 'enableAddonsPriceText' );
-		$enable_addons_price_total = Xpo::get_prad_settings_item( 'enableAddonsPriceTotalText' );
+		$enable_addons_price       = Xpo::get_prad_settings_item( 'enableAddonsPriceText', true );
+		$enable_addons_price_total = Xpo::get_prad_settings_item( 'enableAddonsPriceTotalText', true );
 		if ( $enable_addons_price === false && $enable_addons_price_total === false ) {
 			return '';
 		}
 
-		$addons_label = esc_html( Xpo::get_prad_settings_item( 'addonsPriceText' ) ? Xpo::get_prad_settings_item( 'addonsPriceText' ) : __( 'Addons Price', 'product-addons' ) );
-		$total_label  = esc_html( Xpo::get_prad_settings_item( 'totalPriceText' ) ? Xpo::get_prad_settings_item( 'totalPriceText' ) : __( 'Total', 'product-addons' ) );
+		$addons_label = esc_html( Xpo::get_prad_settings_item( 'addonsPriceText', 'Addons Price' ) );
+		$total_label  = esc_html( Xpo::get_prad_settings_item( 'totalPriceText', 'Total Price' ) );
 
 		$addons_price_html = sprintf(
 			'<div class="prad-price-row">
@@ -230,7 +230,7 @@ class Render_Product_Fields {
 		}
 
 		return sprintf(
-			'<div class="prad-product-price-summary prad-mb-32 prad-mt-48">%s%s</div>',
+			'<div class="prad-product-price-summary prad-mt-48">%s%s</div>',
 			$addons_price_html,
 			$total_price_html
 		);

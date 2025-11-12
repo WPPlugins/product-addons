@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -197,6 +197,10 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling
 
 == Changelog ==
+= 1.5.1 – 12th November 2025 = 
+* Fix: Mini cart compatibility issue with WoodMart child theme.
+* Fix: Added CSS class option for Shortcode and Formula fields.
+
 = 1.5.0 – 4th November 2025 =
 * New: Font Picker field.
 * New: Content field.
