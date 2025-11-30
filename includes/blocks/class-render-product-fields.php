@@ -265,24 +265,27 @@ class Render_Product_Fields {
 	 * @return array Modified gallery image IDs.
 	 */
 	public function prad_add_custom_gallery_image( $gallery_image_ids, $product ) {
-		$published_options = $this->blocks_service->get_product_blocks_data( $product->get_id() );
-		if ( empty( $published_options['published_ids'] ) ) {
-			return $gallery_image_ids;
-		}
-
-		$image_data = get_option( 'prad_product_image_update_data', array() );
-		if ( empty( $image_data ) ) {
-			return $gallery_image_ids;
-		}
-
-		$custom_image_id = array();
-		foreach ( $image_data as $k => $ids ) {
-			if ( in_array( $k, $published_options['published_ids'] ) ) {
-				$custom_image_id = array_merge( $custom_image_id, $ids );
+		if ( is_product() ) {
+			$published_options = $this->blocks_service->get_product_blocks_data( $product->get_id() );
+			if ( empty( $published_options['published_ids'] ) ) {
+				return $gallery_image_ids;
 			}
-		}
 
-		$gallery_image_ids = array_values( array_unique( array_merge( $gallery_image_ids, $custom_image_id ) ) );
+			$image_data = get_option( 'prad_product_image_update_data', array() );
+			if ( empty( $image_data ) ) {
+				return $gallery_image_ids;
+			}
+
+			$custom_image_id = array();
+			foreach ( $image_data as $k => $ids ) {
+				if ( in_array( $k, $published_options['published_ids'] ) ) {
+					$custom_image_id = array_merge( $custom_image_id, $ids );
+				}
+			}
+
+			$gallery_image_ids = array_values( array_unique( array_merge( $gallery_image_ids, $custom_image_id ) ) );
+
+		}
 
 		return $gallery_image_ids;
 	}

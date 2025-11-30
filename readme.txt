@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 5.6
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -194,9 +194,14 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 4. Editable Custom Fields (Addon blocks)
 5. Image and Color Swatches
 6. Smart Upselling
-7. Strategic Cross-selling
+7. Strategic Cross-selling 
 
 == Changelog ==
+= 1.5.3 – 30th November 2025 =
+* Fix: Color Popup issue in Conditional fields.
+* Fix: Minimum maximum warning issue in Checkbox field.
+* Update: Compatibility with Currency Switcher feature of WooPayments plugin.
+
 = 1.5.2 – 16th November 2025 =
 * Fix: File upload field issue when condition applied.
 

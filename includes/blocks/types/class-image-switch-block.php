@@ -137,8 +137,10 @@ class Image_Switch_Block extends Abstract_Block {
 		$thumbnail_prop       = '';
 
 		if ( $update_product_image && isset( $item['imgid'] ) ) {
-			$thumbnail      = wp_get_attachment_image_src( $item['imgid'], 'thumbnail' ) ? wp_get_attachment_image_src( $item['imgid'], 'thumbnail' )[0] : '';
-			$thumbnail_prop = wc_get_product_attachment_props( $item['imgid'] );
+			$thumbnail                              = wp_get_attachment_image_src( $item['imgid'], 'thumbnail' ) ? wp_get_attachment_image_src( $item['imgid'], 'thumbnail' )[0] : '';
+			$woocommerce_gallery_thumbnail          = wp_get_attachment_image_src( $item['imgid'], 'woocommerce_gallery_thumbnail' ) ? wp_get_attachment_image_src( $item['imgid'], 'woocommerce_gallery_thumbnail' )[0] : '';
+			$thumbnail_prop                         = wc_get_product_attachment_props( $item['imgid'] );
+			$thumbnail_prop['pradGalleryThumbnail'] = $woocommerce_gallery_thumbnail;
 		}
 
 		return array(
@@ -221,6 +223,7 @@ class Image_Switch_Block extends Abstract_Block {
 			'class'        => 'prad-input-hidden',
 			'type'         => $multiple ? 'checkbox' : 'radio',
 			'data-index'   => $index,
+			'data-uid'     => $item['uid'] ?? '',
 			'id'           => $blockid . $index,
 			'name'         => $blockid,
 			'value'        => $price_info['price'],

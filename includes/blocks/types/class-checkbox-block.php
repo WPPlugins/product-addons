@@ -180,6 +180,7 @@ class Checkbox_Block extends Abstract_Block {
 			'value'        => $price_info['price'],
 			'data-ptype'   => $item['type'],
 			'data-index'   => $index,
+			'data-uid'     => $item['uid'] ?? '',
 			'data-label'   => $item['value'],
 			'data-count'   => $enable_count ? 'yes' : 'no',
 			'data-counter' => $blockid . $index . '-switcher-count',

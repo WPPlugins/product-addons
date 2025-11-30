@@ -62,7 +62,7 @@ class ShopCompatibilty {
 	 * @return bool Modified support value.
 	 */
 	public function handle_product_support( $support, $feature, $product ) {
-		if ( 'ajax_add_to_cart' === $feature && $this->product_has_options( $product ) ) {
+		if ( 'ajax_add_to_cart' === $feature && $this->product_has_options( $product ) && Xpo::get_prad_settings_item( 'enableSelectOptionInShop', true ) ) {
 			$support = false;
 		}
 		return $support;

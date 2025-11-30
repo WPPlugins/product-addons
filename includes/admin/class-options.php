@@ -68,9 +68,8 @@ class Options {
 				}
 			}
 			$upgrade_link['prad_pro'] = '<a style="color: #e83838; font-weight: bold;" target="_blank" href="' . esc_url( $url ) . '">' . $text . '</a>';
-			return array_merge( $setting_link, $links, $upgrade_link );
 		}
-		return $links;
+		return array_merge( $setting_link, $links, $upgrade_link );
 	}
 
 	/**

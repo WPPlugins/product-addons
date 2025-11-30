@@ -65,6 +65,9 @@ class Products_Block extends Abstract_Block {
 	 * @return array
 	 */
 	private function process_product_options(): array {
+		global $product;
+		$product_id = $product ? $product->get_id() : 0;
+
 		$manual_products = $this->get_property( 'manualProducts', array() );
 		$merge_variation = $this->get_property( 'mergeVariation', false );
 		$options         = array();
@@ -86,7 +89,7 @@ class Products_Block extends Abstract_Block {
 					}
 				}
 			} else {
-				$product_data = $this->get_product_data( $item['id'], false );
+				$product_data = $product_id == $item['id'] ? '' : $this->get_product_data( $item['id'], false );
 				if ( $product_data && $product_data->is_in_stock && $product_data->is_purchasable ) {
 					$options[] = $product_data;
 				}

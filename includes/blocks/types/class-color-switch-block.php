@@ -188,6 +188,7 @@ class Color_Switch_Block extends Abstract_Block {
 			'class'        => 'prad-input-hidden',
 			'type'         => $multiple ? 'checkbox' : 'radio',
 			'data-index'   => $index,
+			'data-uid'     => $item['uid'] ?? '',
 			'id'           => $blockid . $index,
 			'name'         => $blockid,
 			'value'        => $price_info['price'],

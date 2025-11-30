@@ -153,6 +153,7 @@ class Button_Block extends Abstract_Block {
 			'class'      => 'prad-input-hidden',
 			'type'       => $input_type,
 			'data-index' => $index,
+			'data-uid'   => $item['uid'] ?? '',
 			'id'         => $blockid . $index,
 			'name'       => $blockid,
 			'value'      => $price_obj['price'],

@@ -120,6 +120,7 @@ class Select_Block extends Abstract_Block {
 				'data-value' => $price_info['price'],
 				'data-label' => $item['value'],
 				'data-index' => $index,
+				'data-uid'   => $item['uid'] ?? '',
 				'data-ptype' => $item['type'] ?? 'no_cost',
 			);
 
