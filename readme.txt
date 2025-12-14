@@ -2,9 +2,9 @@
 Contributors: wpxpo, anik4e, jakirhasan
 Tags: product addons, woocommerce product addons, extra product options, product fields, WooCommerce product fields
 Requires at least: 5.0
-Tested up to: 6.8
+Tested up to: 6.9
 Requires PHP: 5.6
-Stable tag: 1.5.3
+Stable tag: 1.5.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -197,6 +197,11 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling 
 
 == Changelog ==
+= 1.5.4 – 14th December 2025 =
+* Fix: Image gallery issue in Elessi theme.
+* Fix: Prevent add to cart conflict with Astra Addons plugin.
+* Fix: Cart item price conflict with Bookings and Appointments For WooCommerce Premium plugin.
+
 = 1.5.3 – 30th November 2025 =
 * Fix: Color Popup issue in Conditional fields.
 * Fix: Minimum maximum warning issue in Checkbox field.

@@ -51,8 +51,6 @@ class Cleanup {
 			'order_completed' => $order_completed_days_raw,
 		);
 
-		update_option( 'prad_all_datas', $folders );
-
 		foreach ( $folders as $folder => $days_raw ) {
 			if ( empty( $days_raw ) || absint( $days_raw ) <= 0 ) {
 				continue;

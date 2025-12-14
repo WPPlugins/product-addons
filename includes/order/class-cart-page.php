@@ -97,6 +97,12 @@ class CartPage {
 					'prad_cart_checkout_page_price',
 					! empty( $cart_item['variation_id'] ) ? $cart_item['variation_id'] : $cart_item['product_id']
 				);
+
+				// Support for Bookings and Appointments For WooCommerce Premium by PluginHive.
+				if ( ! empty( $cart_item['phive_booked_price'] ) ) {
+					$product_price = $cart_item['phive_booked_price'];
+				}
+				
 				$option_price  = $option_price + floatval( $product_price );
 
 				// As Aelia does not modify price in cart item. And prad_cart_checkout_page_price reverts currency price before return

@@ -50,7 +50,7 @@ class RequestApi {
 				'permission_callback' => '__return_true',
 			),
 
-			// Get Analytics Data
+			// Get Analytics Data.
 			array(
 				'endpoint'            => 'get_analytics',
 				'methods'             => 'GET',
@@ -812,7 +812,7 @@ class RequestApi {
 		$assigned_data = isset( $params['assignedData'] ) ? $params['assignedData'] : array();
 		$option_id     = isset( $params['optionId'] ) ? $params['optionId'] : '';
 
-		// Validate assigned data
+		// Validate assigned data.
 		if ( empty( $assigned_data ) || ! isset( $assigned_data['aType'] ) ) {
 			return new WP_REST_Response(
 				array(
@@ -823,22 +823,22 @@ class RequestApi {
 				400
 			);
 		}
-		$isPublished = false;
+		$is_published = false;
 		if ( $option_id && 'new' !== $option_id ) {
-			$isPublished = 'publish' === get_post_status( $option_id );
+			$is_published = 'publish' === get_post_status( $option_id );
 		}
 
 		$assign_type = $assigned_data['aType'];
 
 		$product_link = '';
-		if ( 'specific_product' !== $assign_type && $isPublished ) {
+		if ( 'specific_product' !== $assign_type && $is_published ) {
 			$product_link = $this->get_first_product_link( $assigned_data );
 		}
 
 		return new WP_REST_Response(
 			array(
 				'success'     => true,
-				'published'   => $isPublished,
+				'published'   => $is_published,
 				'productLink' => $product_link,
 			),
 			200
@@ -884,7 +884,7 @@ class RequestApi {
 			if ( is_array( $exclude_item ) && isset( $exclude_item['item_id'] ) ) {
 				$exclude_ids[] = absint( $exclude_item['item_id'] );
 			} elseif ( is_numeric( $exclude_item ) ) {
-				// Fallback for legacy format
+				// Fallback for legacy format.
 				$exclude_ids[] = absint( $exclude_item );
 			}
 		}
@@ -935,7 +935,7 @@ class RequestApi {
 			return '';
 		}
 
-		// Parse term IDs and get products in one optimized flow
+		// Parse term IDs and get products in one optimized flow.
 		$all_product_ids = array();
 
 		foreach ( $assigned_data['includes'] as $include_item ) {
@@ -954,7 +954,7 @@ class RequestApi {
 			}
 		}
 
-		// Process and find first valid product
+		// Process and find first valid product.
 		if ( ! empty( $all_product_ids ) ) {
 			$unique_products   = array_unique( array_map( 'absint', $all_product_ids ) );
 			$filtered_products = ! empty( $exclude_ids ) ? array_diff( $unique_products, $exclude_ids ) : $unique_products;
@@ -1326,11 +1326,11 @@ class RequestApi {
 	 */
 	public function product_image_callback( \WP_REST_Request $request ) {
 		$request_params = $request->get_params();
-		$productData    = isset( $request_params['productData'] ) ? $request_params['productData'] : '';
+		$product_data   = isset( $request_params['productData'] ) ? $request_params['productData'] : '';
 
 		$to_return = array();
-		if ( ! empty( $productData ) && is_array( $productData ) ) {
-			foreach ( $productData as $key => $value ) {
+		if ( ! empty( $product_data ) && is_array( $product_data ) ) {
+			foreach ( $product_data as $key => $value ) {
 				$id                = function_exists( 'attachment_url_to_postid' ) && $value['src'] ? attachment_url_to_postid( $value['src'] ) : '';
 				$to_return[ $key ] = $id;
 			}
@@ -1339,7 +1339,7 @@ class RequestApi {
 		return new WP_REST_Response(
 			array(
 				'success'   => true,
-				'message'   => $productData,
+				'message'   => $product_data,
 				'to_return' => $to_return,
 			),
 			200
