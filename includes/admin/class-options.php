@@ -58,12 +58,12 @@ class Options {
 				$is_offer_running = true;
 				if ( $is_offer_running ) {
 					$current_time = gmdate( 'U' );
-					$start        = '2025-11-05 00:00 Asia/Dhaka';
-					$end          = '2025-12-10 23:59 Asia/Dhaka';
+					$start        = '2026-01-01 00:00 Asia/Dhaka';
+					$end          = '2026-02-15 23:59 Asia/Dhaka';
 					$notice_start = gmdate( 'U', strtotime( $start ) );
 					$notice_end   = gmdate( 'U', strtotime( $end ) );
 					if ( $current_time >= $notice_start && $current_time <= $notice_end ) {
-						$text = esc_html__( 'Unlock BFCM Savings! - 65% OFF', 'product-options' );
+						$text = esc_html__( 'New Year Sale!', 'product-options' );
 					}
 				}
 			}
@@ -154,7 +154,19 @@ class Options {
 					'utmKey' => 'sub_menu',
 				)
 			);
-			$pro_link_text = __( 'Upgrade to Pro', 'product-addons' );
+			$pro_link_text = __( 'Upgrade to Pro!', 'product-addons' );
+
+			$is_offer_running = true;
+			if ( $is_offer_running ) {
+				$current_time = gmdate( 'U' );
+				$start        = '2026-01-01 00:00 Asia/Dhaka';
+				$end          = '2026-02-15 23:59 Asia/Dhaka';
+				$notice_start = gmdate( 'U', strtotime( $start ) );
+				$notice_end   = gmdate( 'U', strtotime( $end ) );
+				if ( $current_time >= $notice_start && $current_time <= $notice_end ) {
+					$pro_link_text = esc_html__( 'New Year Offer!', 'product-options' );
+				}
+			}
 		} elseif ( Xpo::is_lc_expired() ) {
 			$license_key   = Xpo::get_lc_key();
 			$pro_link      = 'https://account.wpxpo.com/checkout/?edd_license_key=' . $license_key;

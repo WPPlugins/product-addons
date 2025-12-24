@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.5.4\n"
+"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.5.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/build\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-12-14T10:31:01+00:00\n"
+"POT-Creation-Date: 2025-12-24T09:41:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -30,70 +30,78 @@ msgstr ""
 msgid "https://www.wpxpo.com/about"
 msgstr ""
 
-#: includes/admin/class-notice.php:118
+#: includes/admin/class-notice.php:130
 msgid "Dismiss"
 msgstr ""
 
-#: includes/admin/class-notice.php:149
-#: assets/js/wowaddons.js:2
-msgid "Booming Black Friday Deals:"
+#: includes/admin/class-notice.php:161
+msgid "New Year Sales Offers:"
 msgstr ""
 
-#: includes/admin/class-notice.php:150
+#: includes/admin/class-notice.php:162
 msgid "WowAddons offers are live - Enjoy %s on this extra options plugin for WooCommerce."
 msgstr ""
 
-#: includes/admin/class-notice.php:154
-#: includes/admin/class-notice.php:172
+#: includes/admin/class-notice.php:166
+#: includes/admin/class-notice.php:184
+#: includes/admin/class-notice.php:202
 msgid "Claim Your Discount!"
 msgstr ""
 
-#: includes/admin/class-notice.php:167
-msgid "Black Friday Sales Alert:"
+#: includes/admin/class-notice.php:179
+msgid "New Year Sales Alert:"
 msgstr ""
 
-#: includes/admin/class-notice.php:168
+#: includes/admin/class-notice.php:180
 msgid "WowAddons is on Sale - Enjoy %s  on this  extra options plugin for WooCommerce."
 msgstr ""
 
-#: includes/admin/class-notice.php:715
+#: includes/admin/class-notice.php:197
+msgid "Fresh New Year Deals:"
+msgstr ""
+
+#: includes/admin/class-notice.php:198
+msgid "WowAddons is on Sale - Enjoy %s  on this extra options plugin for WooCommerce."
+msgstr ""
+
+#: includes/admin/class-notice.php:745
 msgid "Want to help make WowAddons even more awesome?"
 msgstr ""
 
-#: includes/admin/class-notice.php:717
+#: includes/admin/class-notice.php:747
 msgid "Allow us to collect diagnostic data and usage information. see "
 msgstr ""
 
-#: includes/admin/class-notice.php:718
+#: includes/admin/class-notice.php:748
 msgid "what we collect."
 msgstr ""
 
-#: includes/admin/class-notice.php:735
+#: includes/admin/class-notice.php:765
 msgid "Accept & Close"
 msgstr ""
 
-#: includes/admin/class-notice.php:779
+#: includes/admin/class-notice.php:809
 msgid "Welcome to WowAddons."
 msgstr ""
 
-#: includes/admin/class-notice.php:780
+#: includes/admin/class-notice.php:810
 msgid "WowAddons is a WooCommerce-based plugin. So you need to installed & activate WooCommerce to start using WowAddons."
 msgstr ""
 
-#: includes/admin/class-notice.php:782
+#: includes/admin/class-notice.php:812
 msgid " Activate WooCommerce"
 msgstr ""
 
-#: includes/admin/class-notice.php:782
+#: includes/admin/class-notice.php:812
 msgid " Install WooCommerce"
 msgstr ""
 
-#: includes/admin/class-notice.php:785
+#: includes/admin/class-notice.php:815
 #: assets/js/wowaddons.js:2
 msgid "Discard"
 msgstr ""
 
-#: includes/admin/class-notice.php:803
+#: includes/admin/class-notice.php:833
 msgid "Invalid request."
 msgstr ""
 
@@ -102,7 +110,7 @@ msgid "Options"
 msgstr ""
 
 #: includes/admin/class-options.php:49
-#: includes/admin/class-options.php:161
+#: includes/admin/class-options.php:173
 #: assets/js/wowaddons.js:2
 msgid "Renew License"
 msgstr ""
@@ -152,7 +160,7 @@ msgid "License"
 msgstr ""
 
 #: includes/admin/class-options.php:157
-msgid "Upgrade to Pro"
+msgid "Upgrade to Pro!"
 msgstr ""
 
 #: includes/blocks/class-render-product-fields.php:121
@@ -260,16 +268,16 @@ msgstr ""
 msgid "Not Option found in Trash"
 msgstr ""
 
-#: includes/order/class-cart-page.php:284
+#: includes/order/class-cart-page.php:293
 #: assets/js/wowaddons.js:2
 msgid "Name"
 msgstr ""
 
-#: includes/order/class-cart-page.php:284
+#: includes/order/class-cart-page.php:293
 msgid "Path"
 msgstr ""
 
-#: includes/order/class-cart-page.php:292
+#: includes/order/class-cart-page.php:301
 msgid "Count"
 msgstr ""
 
@@ -349,67 +357,70 @@ msgstr ""
 msgid "Settings saved successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1379
-#: includes/restapi/class-request-api.php:1634
-msgid "No file found or invalid nonce."
+#: includes/restapi/class-request-api.php:1378
+msgid "No file found."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1397
+#: includes/restapi/class-request-api.php:1396
 msgid "File size exceeds the maximum allowed limit."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1402
+#: includes/restapi/class-request-api.php:1401
 msgid "Invalid file extension. Allowed types are: jpg, jpeg, png, txt, pdf, csv, doc, ppt."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1407
+#: includes/restapi/class-request-api.php:1406
 msgid "Invalid MIME type. Allowed types are: image/jpeg, image/png, text/plain, application/pdf."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1459
+#: includes/restapi/class-request-api.php:1458
 msgid "Analytics data updated."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1467
+#: includes/restapi/class-request-api.php:1466
 msgid "Invalid Analytics data."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1596
+#: includes/restapi/class-request-api.php:1595
 msgid "Hello Bar Action performed"
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1648
-#: includes/restapi/class-request-api.php:1898
+#: includes/restapi/class-request-api.php:1633
+msgid "No file found or invalid nonce."
+msgstr ""
+
+#: includes/restapi/class-request-api.php:1647
+#: includes/restapi/class-request-api.php:1897
 msgid "Font title is required."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1677
+#: includes/restapi/class-request-api.php:1676
 msgid "File size exceeds the maximum allowed limit (10MB)."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1683
+#: includes/restapi/class-request-api.php:1682
 msgid "Invalid file extension. Allowed types are: woff, woff2, ttf."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1773
+#: includes/restapi/class-request-api.php:1772
 msgid "Font uploaded successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1819
-#: includes/restapi/class-request-api.php:1888
+#: includes/restapi/class-request-api.php:1818
+#: includes/restapi/class-request-api.php:1887
 msgid "Font ID is required."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1855
-#: includes/restapi/class-request-api.php:1924
+#: includes/restapi/class-request-api.php:1854
+#: includes/restapi/class-request-api.php:1923
 msgid "Font not found."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1864
+#: includes/restapi/class-request-api.php:1863
 msgid "Font deleted successfully."
 msgstr ""
 
-#: includes/restapi/class-request-api.php:1933
+#: includes/restapi/class-request-api.php:1932
 msgid "Font updated successfully."
 msgstr ""
 
@@ -1195,11 +1206,15 @@ msgid "Performance Insights"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
+msgid "Fresh New Year Savings:"
+msgstr ""
+
+#: assets/js/wowaddons.js:2
 msgid "Enjoy"
 msgstr ""
 
 #: assets/js/wowaddons.js:2
-msgid "up to 65% OFF"
+msgid "up to 60% OFF"
 msgstr ""
 
 #: assets/js/wowaddons.js:2

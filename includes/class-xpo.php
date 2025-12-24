@@ -233,7 +233,7 @@ class Xpo {
 			),
 			'summer_db'       => array(
 				'source'   => 'db-wowaddons-notice',
-				'medium'   => 'black-friday-sale',
+				'medium'   => 'new-year-sale',
 				'campaign' => 'wowaddons-dashboard',
 			),
 			'sub_menu'        => array(
@@ -248,7 +248,7 @@ class Xpo {
 			),
 			'final_hour'      => array(
 				'source'   => 'db-wowaddons-text',
-				'medium'   => 'black-friday-sale',
+				'medium'   => 'new-year-sale',
 				'campaign' => 'wowaddons-dashboard',
 			),
 			'massive_sale'    => array(

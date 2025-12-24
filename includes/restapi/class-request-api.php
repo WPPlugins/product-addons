@@ -1007,7 +1007,7 @@ class RequestApi {
 			);
 
 			if ( $product->is_type( 'variable' ) ) {
-				$variation_ids_input  = is_array( $item['variation'] ) ? array_map( 'absint', $item['variation'] ) : array();
+				$variation_ids_input  = isset( $item['variation'] ) && is_array( $item['variation'] ) ? array_map( 'absint', $item['variation'] ) : array();
 				$available_variations = $product->get_available_variations();
 				$variations_data      = array();
 
@@ -1370,13 +1370,12 @@ class RequestApi {
 	public function upload_files_callback() {
 		if (
 		empty( $_FILES['prad_file'] ) ||
-		! isset( $_FILES['prad_file']['name'] ) ||
-		( ! ( isset( $_POST['pradnonce'] ) && wp_verify_nonce( sanitize_key( wp_unslash( $_POST['pradnonce'] ) ), 'prad-nonce' ) ) )
+		! isset( $_FILES['prad_file']['name'] )
 		) {
 			return new WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'No file found or invalid nonce.', 'product-addons' ),
+					'message' => __( 'No file found.', 'product-addons' ),
 				),
 				400
 			);
@@ -1587,7 +1586,7 @@ class RequestApi {
 		$duration       = isset( $request_params['duration'] ) ? $request_params['duration'] : 1296000;
 
 		if ( 'hello_bar' === $type ) {
-			product_addons()->set_transient_without_cache( 'prad_helloBar_bfcm', 'hide', $duration );
+			product_addons()->set_transient_without_cache( 'prad_helloBar_newyr26', 'hide', $duration );
 		}
 
 		return new WP_REST_Response(

@@ -118,7 +118,7 @@ class Initialization {
 								'name'  => $user_info->first_name ? $user_info->first_name . ( $user_info->last_name ? ' ' . $user_info->last_name : '' ) : $user_info->user_login,
 								'email' => $user_info->user_email,
 							),
-							'helloBar'       => product_addons()->get_transient_without_cache( 'prad_helloBar_bfcm' ),
+							'helloBar'       => product_addons()->get_transient_without_cache( 'prad_helloBar_newyr26' ),
 						),
 						product_addons()->get_wow_products_details()
 					)

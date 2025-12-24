@@ -102,8 +102,8 @@ class CartPage {
 				if ( ! empty( $cart_item['phive_booked_price'] ) ) {
 					$product_price = $cart_item['phive_booked_price'];
 				}
-				
-				$option_price  = $option_price + floatval( $product_price );
+
+				$option_price = $option_price + floatval( $product_price );
 
 				// As Aelia does not modify price in cart item. And prad_cart_checkout_page_price reverts currency price before return
 				if ( class_exists( 'WC_Aelia_CurrencySwitcher' ) ) {
@@ -159,7 +159,7 @@ class CartPage {
 	/**
 	 * Display Option Meta in cart Data
 	 *
-	 *  @param object $item_data Item Object.
+	 *  @param array  $item_data Item Object.
 	 *  @param object $cart_item Cart Object .
 	 *
 	 * @return object
@@ -171,7 +171,16 @@ class CartPage {
 			if ( isset( $data['extra_data'] ) ) {
 				wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
 				wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
-				$item_data = array_merge( $item_data, $data['extra_data'] );
+
+				$addon_data = $data['extra_data'] ?? array();
+
+				foreach ( $addon_data as $key => $item ) {
+					if ( is_array( $item ) && isset( $item['prad_additional'] ) ) {
+						unset( $addon_data[ $key ]['prad_additional'] );
+					}
+				}
+
+				$item_data = array_merge( $item_data, $addon_data );
 			}
 		}
 
@@ -429,7 +438,7 @@ class CartPage {
 									)
 								) . '</span></strong>',
 							),
-							'name'            => $field['label'] ? $field['label'] : 'Addons Field',
+							'name'            => ! empty( $field['label'] ) ? $field['label'] : 'Addons Field',
 							'value'           => $opt_price ? $res . '<strong>  +<span class="prad-price">' . wc_price(
 								apply_filters(
 									'prad_raw_tax_currency_compitable_price',

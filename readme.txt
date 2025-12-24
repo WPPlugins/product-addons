@@ -1,10 +1,10 @@
 === Product Addons and Product Options With Custom Fields – WowAddons ===
 Contributors: wpxpo, anik4e, jakirhasan
 Tags: product addons, woocommerce product addons, extra product options, product fields, WooCommerce product fields
-Requires at least: 5.0
+Requires at least: 6.8
 Tested up to: 6.9
-Requires PHP: 5.6
-Stable tag: 1.5.4
+Requires PHP: 7.4
+Stable tag: 1.5.5
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -133,8 +133,8 @@ Developed by [WPXPO](https://www.wpxpo.com). [Contribute to Product Addons on Bi
 
 = Minimum Requirements =
 
-* WordPress 5.0.0 or greater
-* PHP version 7.3 or greater
+* WordPress 6.8 or greater
+* PHP version 7.4 or greater
 * MySQL version 5.6 or greater
 
 = Automatic installation =
@@ -197,6 +197,9 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling 
 
 == Changelog ==
+= 1.5.5 – 24th December 2025 =
+* Fix: Compatibility issue with woocommerce cart block.
+
 = 1.5.4 – 14th December 2025 =
 * Fix: Image gallery issue in Elessi theme.
 * Fix: Prevent add to cart conflict with Astra Addons plugin.
