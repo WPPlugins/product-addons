@@ -1041,4 +1041,35 @@ class Functions {
 
 		return $value;
 	}
+
+	/**
+	 * Retrieves the list of allowed file types for uploads.
+	 *
+	 * This function returns an array of file types that are permitted to be uploaded
+	 * through the product addons functionality.
+	 *
+	 * @return array List of allowed file types for uploads.
+	 */
+	public function prad_get_upload_allowed_file_types() {
+
+		$allowed_types = array(
+			'png'  => 'image/png',
+			'jpg'  => 'image/jpeg',
+			'jpeg' => 'image/jpeg',
+			'pdf'  => 'application/pdf',
+			'csv'  => 'text/csv',
+			'doc'  => 'application/msword',
+			'txt'  => 'text/plain',
+			'ppt'  => 'application/vnd.ms-powerpoint',
+			'heic' => 'image/heic',
+			'svg'  => 'image/svg+xml',
+			'ai'   => 'application/pdf',
+			'psd'  => 'image/vnd.adobe.photoshop',
+			'eps'  => 'application/postscript',
+			'cdr'  => 'application/vnd.corel-draw',
+			'gpx'  => 'text/xml',
+		);
+
+		return apply_filters( 'prad_upload_field_allowed_file_types', $allowed_types );
+	}
 }

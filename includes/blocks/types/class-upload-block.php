@@ -77,7 +77,7 @@ class Upload_Block extends Abstract_Block {
 				array_filter(
 					$allowed,
 					function ( $ext ) {
-						return ( $ext === 'jpg' || $ext === 'png' || 'jpeg' );
+						return in_array( $ext, array( 'jpg', 'jpeg', 'png' ), true );
 					}
 				)
 			);

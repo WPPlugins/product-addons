@@ -61,7 +61,7 @@ class Notice {
 				'banner_src' => PRAD_URL . 'assets/img/dashboard_banner/new_year_sale_26_v1.png',
 				'url'        => Xpo::generate_utm_link(
 					array(
-						'utmKey' => 'summer_db',
+						'utmKey' => 'banner_notice',
 					)
 				),
 				'visibility' => ! Xpo::is_lc_active(),
@@ -73,7 +73,7 @@ class Notice {
 				'banner_src' => PRAD_URL . 'assets/img/dashboard_banner/new_year_sale_26_v2.png',
 				'url'        => Xpo::generate_utm_link(
 					array(
-						'utmKey' => 'summer_db',
+						'utmKey' => 'banner_notice',
 					)
 				),
 				'visibility' => ! Xpo::is_lc_active(),
@@ -85,7 +85,7 @@ class Notice {
 				'banner_src' => PRAD_URL . 'assets/img/dashboard_banner/new_year_sale_26_v3.png',
 				'url'        => Xpo::generate_utm_link(
 					array(
-						'utmKey' => 'summer_db',
+						'utmKey' => 'banner_notice',
 					)
 				),
 				'visibility' => ! Xpo::is_lc_active(),
@@ -154,7 +154,7 @@ class Notice {
 				'end'                => '2026-11-14 23:59 Asia/Dhaka',
 				'url'                => Xpo::generate_utm_link(
 					array(
-						'utmKey' => 'final_hour',
+						'utmKey' => 'content_notice',
 					)
 				),
 				'visibility'         => ! Xpo::is_lc_active(),
@@ -172,7 +172,7 @@ class Notice {
 				'end'                => '2026-01-30 23:59 Asia/Dhaka',
 				'url'                => Xpo::generate_utm_link(
 					array(
-						'utmKey' => 'final_hour',
+						'utmKey' => 'content_notice',
 					)
 				),
 				'visibility'         => ! Xpo::is_lc_active(),
@@ -190,7 +190,7 @@ class Notice {
 				'end'                => '2026-02-15 23:59 Asia/Dhaka',
 				'url'                => Xpo::generate_utm_link(
 					array(
-						'utmKey' => 'final_hour',
+						'utmKey' => 'content_notice',
 					)
 				),
 				'visibility'         => ! Xpo::is_lc_active(),
@@ -235,7 +235,7 @@ class Notice {
 
 						$url = isset( $notice['url'] ) ? $notice['url'] : Xpo::generate_utm_link(
 							array(
-								'utmKey' => 'summer_db',
+								'utmKey' => 'content_notice',
 							)
 						);
 

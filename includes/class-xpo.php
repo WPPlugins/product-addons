@@ -231,8 +231,13 @@ class Xpo {
 				'medium'   => 'block-feature',
 				'campaign' => 'wowaddons-dashboard',
 			),
-			'summer_db'       => array(
+			'content_notice'  => array(
 				'source'   => 'db-wowaddons-notice',
+				'medium'   => 'new-year-sale',
+				'campaign' => 'wowaddons-dashboard',
+			),
+			'banner_notice'   => array(
+				'source'   => 'db-wowaddons-banner',
 				'medium'   => 'new-year-sale',
 				'campaign' => 'wowaddons-dashboard',
 			),
@@ -244,11 +249,6 @@ class Xpo {
 			'plugin_meta'     => array(
 				'source'   => 'db-wowaddons-plugin',
 				'medium'   => 'plugin-meta',
-				'campaign' => 'wowaddons-dashboard',
-			),
-			'final_hour'      => array(
-				'source'   => 'db-wowaddons-text',
-				'medium'   => 'new-year-sale',
 				'campaign' => 'wowaddons-dashboard',
 			),
 			'massive_sale'    => array(
@@ -465,5 +465,19 @@ class Xpo {
 		}
 
 		return $default;
+	}
+
+	public static function prad_old_view_permisson_handler( $default = 'manage_options' ) {
+		$view_capability = apply_filters( 'prad_handle_capability_admin_only', $default );  // check for admin hook first.
+		$view_capability = apply_filters( 'prad_handle_capability_view_only', $view_capability );   // then check for view only hook.
+		$view_capability = apply_filters( 'prad_demo_capability_check', $view_capability ); // finally check for old demo hook for backward compatibility.
+
+		return $view_capability;
+	}
+
+	public static function prad_manage_admin_permisson_handler( $default = 'manage_options' ) {
+		$admin_capability = apply_filters( 'prad_handle_capability_admin_only', $default );  // check for admin hook.
+
+		return $admin_capability;
 	}
 }

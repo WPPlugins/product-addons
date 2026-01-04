@@ -114,7 +114,7 @@ class Render_Product_Fields {
 			);
 
 			// Edit link for administrators.
-			if ( current_user_can( apply_filters( 'prad_demo_capability_check', 'manage_options' ) ) ) {
+			if ( current_user_can( Xpo::prad_old_view_permisson_handler() ) ) {
 				$html .= sprintf(
 					'<a class="prad-absolute prad-fron-edit-addon prad-z-99" target="_blank" href="%s">%s</a>',
 					esc_url( admin_url( 'admin.php?page=prad-dashboard#lists/' . $addon_id ) ),

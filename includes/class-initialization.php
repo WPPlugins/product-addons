@@ -103,22 +103,23 @@ class Initialization {
 					'pradBackendData',
 					array_merge(
 						array(
-							'url'            => PRAD_URL,
-							'db_url'         => admin_url( 'admin.php?page=prad-dashboard#' ),
-							'ajax'           => admin_url( 'admin-ajax.php' ),
-							'version'        => PRAD_VER,
-							'isActive'       => product_addons()->is_lc_active(),
-							'license'        => get_option( 'edd_prad_license_key' ),
-							'nonce'          => wp_create_nonce( 'prad-nonce' ),
-							'decimal_sep'    => get_option( 'woocommerce_price_decimal_sep', '.' ),
-							'num_decimals'   => get_option( 'woocommerce_price_num_decimals', '2' ),
-							'currency_pos'   => get_option( 'woocommerce_currency_pos', 'left' ),
-							'currencySymbol' => function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$',
-							'userInfo'       => array(
+							'url'             => PRAD_URL,
+							'db_url'          => admin_url( 'admin.php?page=prad-dashboard#' ),
+							'ajax'            => admin_url( 'admin-ajax.php' ),
+							'version'         => PRAD_VER,
+							'isActive'        => product_addons()->is_lc_active(),
+							'license'         => get_option( 'edd_prad_license_key' ),
+							'nonce'           => wp_create_nonce( 'prad-nonce' ),
+							'decimal_sep'     => get_option( 'woocommerce_price_decimal_sep', '.' ),
+							'num_decimals'    => get_option( 'woocommerce_price_num_decimals', '2' ),
+							'currency_pos'    => get_option( 'woocommerce_currency_pos', 'left' ),
+							'currencySymbol'  => function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$',
+							'userInfo'        => array(
 								'name'  => $user_info->first_name ? $user_info->first_name . ( $user_info->last_name ? ' ' . $user_info->last_name : '' ) : $user_info->user_login,
 								'email' => $user_info->user_email,
 							),
-							'helloBar'       => product_addons()->get_transient_without_cache( 'prad_helloBar_newyr26' ),
+							'helloBar'        => product_addons()->get_transient_without_cache( 'prad_helloBar_newyr26' ),
+							'uploadFileTypes' => product_addons()->prad_get_upload_allowed_file_types(),
 						),
 						product_addons()->get_wow_products_details()
 					)

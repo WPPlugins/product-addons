@@ -8,6 +8,7 @@
 namespace PRAD\Includes\Order;
 
 use PRAD\Includes\Common\SafeMathEvaluator;
+use PRAD\Includes\Xpo;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -165,6 +166,11 @@ class CartPage {
 	 * @return object
 	 */
 	public function display_custom_meta_in_cart( $item_data, $cart_item ) {
+		if ( ( is_cart() && Xpo::get_prad_settings_item( 'hideFieldsInCart', false ) ) ||
+			( is_checkout() && Xpo::get_prad_settings_item( 'hideFieldsInCheckout', false ) ) ) {
+			return $item_data;
+		}
+
 		// approach 1.
 		if ( isset( $cart_item['prad_selection_raw'] ) ) {
 			$data = $this->calculate_option_price( $cart_item['prad_selection_raw'], $cart_item['product_id'], $cart_item['prad_option_published_ids'], $cart_item['variation_id'] );

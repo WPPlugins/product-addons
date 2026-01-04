@@ -9,6 +9,7 @@
 namespace PRAD\Includes\Restapi;
 
 use PRAD\Includes\Analytics;
+use PRAD\Includes\Xpo;
 use WP_REST_Response;
 use WC_Data_Store;
 
@@ -55,7 +56,7 @@ class RequestApi {
 				'endpoint'            => 'get_analytics',
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_analytics_data_callback' ),
-				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 
 			// Backend Option Listing.
@@ -63,126 +64,110 @@ class RequestApi {
 				'endpoint'            => 'option_list',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'option_listing_callback' ),
-				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 			// Duplicate List.
 			array(
 				'endpoint'            => 'list_duplicate',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'list_duplicate_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Import List.
 			array(
 				'endpoint'            => 'list_import',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'list_import_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Delete List.
 			array(
 				'endpoint'            => 'list_delete',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'list_delete_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Update List.
 			array(
 				'endpoint'            => 'list_update',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'list_update_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Get Option Edit Page Data.
 			array(
 				'endpoint'            => 'get_option',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_option_callback' ),
-				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 			// Save Option Edit Page Data.
 			array(
 				'endpoint'            => 'set_option',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'set_option_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Option Assign Search Products.
 			array(
 				'endpoint'            => 'assign_search',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'assign_search_callback' ),
-				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 			array(
 				'endpoint'            => 'product_search',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_product_search_callback' ),
-				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 			array(
 				'endpoint'            => 'products_details',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_products_details_callback' ),
-				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 			// Get Assign Data.
 			array(
 				'endpoint'            => 'get_assign',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_assign_product_callback' ),
-				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 			// Set Assign Data.
 			array(
 				'endpoint'            => 'set_assign',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'set_assign_product_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Get Global Settings.
 			array(
 				'endpoint'            => 'get_global',
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_global_callback' ),
-				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 			// Set Global Settings.
 			array(
 				'endpoint'            => 'set_global',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'set_global_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Get Global Settings.
 			array(
 				'endpoint'            => 'get_settings',
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_settings_callback' ),
-				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 			// Set Global Settings.
 			array(
 				'endpoint'            => 'set_settings',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'set_settings_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Set Global Settings.
 			array(
@@ -193,66 +178,54 @@ class RequestApi {
 					return current_user_can( 'manage_options' );
 				},
 			),
-			// Product Image Compability.
+			// Product Image Compatibility.
 			array(
 				'endpoint'            => 'product_image',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'product_image_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Hello Bar.
 			array(
 				'endpoint'            => 'hello_bar',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'hello_bar_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Font Upload.
 			array(
 				'endpoint'            => 'upload_font',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'upload_font_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Get Fonts List.
 			array(
 				'endpoint'            => 'get_fonts',
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_fonts_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 			// Delete Font.
 			array(
 				'endpoint'            => 'delete_font',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'delete_font_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 			// Update Font.
 			array(
 				'endpoint'            => 'update_font',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'update_font_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
+				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 
 			array(
 				'endpoint'            => 'product_link',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_product_link_callback' ),
-				'permission_callback' => array( $this, 'get_endpoint_permissions' ),
+				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
 		);
 
@@ -276,8 +249,16 @@ class RequestApi {
 	 *
 	 * @return bool
 	 */
-	public function get_endpoint_permissions() {
-		return current_user_can( apply_filters( 'prad_demo_capability_check', 'manage_options' ) );
+	public function prad_get_view_only_permissions() {
+		return current_user_can( Xpo::prad_old_view_permisson_handler() );
+	}
+	/**
+	 * Check permissions for Edit, Update endpoint.
+	 *
+	 * @return bool
+	 */
+	public function prad_get_admin_permissions() {
+		return current_user_can( Xpo::prad_manage_admin_permisson_handler() );
 	}
 
 	/**
@@ -363,7 +344,7 @@ class RequestApi {
 			if ( $css ) {
 				update_post_meta( $id, 'prad_addons_css', $css );
 			}
-			do_action( 'prad_wp_rocket_clear_cache' );
+			do_action( 'prad_handle_cache_on_save' );
 
 			return new WP_REST_Response(
 				array(
@@ -393,7 +374,7 @@ class RequestApi {
 
 			update_post_meta( $id, 'prad_addons_blocks', $content );
 
-			do_action( 'prad_wp_rocket_clear_cache' );
+			do_action( 'prad_handle_cache_on_save' );
 
 			return new WP_REST_Response(
 				array(
@@ -455,7 +436,7 @@ class RequestApi {
 			}
 		}
 
-		do_action( 'prad_wp_rocket_clear_cache' );
+		do_action( 'prad_handle_cache_on_save' );
 		// Return success response.
 		return new WP_REST_Response(
 			array(
@@ -1346,6 +1327,115 @@ class RequestApi {
 		);
 	}
 
+	/**
+	 * Allowed file extensions and MIME types.
+	 *
+	 * @return array
+	 */
+	public function prad_handle_upload_field_mimes( $mimes ) {
+		$prad_mimes = product_addons()->prad_get_upload_allowed_file_types();
+
+		return array_merge( $mimes, $prad_mimes );
+	}
+
+	/**
+	 * Retrieve and validate uploaded file.
+	 *
+	 * @return array|WP_Error
+	 */
+	protected function get_uploaded_file() {
+
+		if ( empty( $_FILES['prad_file'] ) ||
+			empty( $_FILES['prad_file']['name'] )
+		) {
+			return new \WP_Error( 'no_file', __( 'No file found.', 'product-addons' ) );
+		}
+
+		$file = $_FILES['prad_file']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+
+		$max_file_size = 25 * 1024 * 1024; // 25MB
+
+		if ( (int) $file['size'] > $max_file_size ) {
+			return new \WP_Error(
+				'file_size',
+				__( 'File size exceeds the maximum allowed limit (25MB).', 'product-addons' )
+			);
+		}
+
+		$allowed_types = product_addons()->prad_get_upload_allowed_file_types();
+		$filetype      = wp_check_filetype_and_ext(
+			$file['tmp_name'],
+			$file['name'],
+			$allowed_types
+		);
+
+		if ( empty( $filetype['ext'] ) || empty( $filetype['type'] ) ) {
+			$file_mime_type = mime_content_type( $file['tmp_name'] );
+			print_r( $file_mime_type );
+			return new \WP_Error(
+				'invalid_type',
+				__( 'Invalid file type.', 'product-addons' )
+			);
+		}
+
+		return $file;
+	}
+
+
+	public function upload_files_callback() {
+
+		add_filter( 'upload_mimes', array( $this, 'prad_handle_upload_field_mimes' ) );
+
+		$file = $this->get_uploaded_file();
+
+		if ( is_wp_error( $file ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => $file->get_error_message(),
+				),
+				400
+			);
+		}
+
+		if ( ! function_exists( 'wp_handle_upload' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
+		// ✅ Add required filters ONLY for this upload
+		add_filter( 'upload_dir', array( $this, 'prad_handle_upload_dir' ) );
+
+		$uploaded = wp_handle_upload(
+			$file,
+			array(
+				'test_form' => false,
+			)
+		);
+
+		// ✅ Remove filters immediately
+		remove_filter( 'upload_dir', array( $this, 'prad_handle_upload_dir' ) );
+		remove_filter( 'upload_mimes', array( $this, 'prad_handle_upload_field_mimes' ) );
+
+		if ( isset( $uploaded['error'] ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => $uploaded['error'],
+				),
+				400
+			);
+		}
+
+		return new WP_REST_Response(
+			array(
+				'success' => true,
+				'data'    => array(
+					'file' => $uploaded,
+				),
+			),
+			200
+		);
+	}
 
 	/**
 	 * Customize the upload directory path for PRAD files.
@@ -1359,88 +1449,6 @@ class RequestApi {
 		$upload['path']   = $upload['basedir'] . $upload['subdir'];
 		$upload['url']    = $upload['baseurl'] . $upload['subdir'];
 		return $upload;
-	}
-	/**
-	 * Handles file uploads for PRAD.
-	 *
-	 * @since check_version
-	 *
-	 * @return WP_REST_Response Response indicating success or failure.
-	 */
-	public function upload_files_callback() {
-		if (
-		empty( $_FILES['prad_file'] ) ||
-		! isset( $_FILES['prad_file']['name'] )
-		) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'No file found.', 'product-addons' ),
-				),
-				400
-			);
-		}
-
-		$uploaded_file = $_FILES['prad_file']; // phpcs:ignore
-		// Check if the wp_handle_upload function exists.
-		if ( ! function_exists( 'wp_handle_upload' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-		}
-		// Allowed file types and size.
-		$allowed_extensions = array( 'jpg', 'jpeg', 'png', 'txt', 'pdf', 'csv', 'doc', 'ppt' );
-		$allowed_mime_types = array( 'image/jpeg', 'image/png', 'text/plain', 'application/pdf', 'text/csv', 'application/msword', 'application/vnd.ms-powerpoint' );
-		$max_file_size      = 25 * 1024 * 1024; // 5MB
-		$file_error         = '';
-		// Validate file size.
-		if ( $uploaded_file['size'] > $max_file_size ) {
-			$file_error = __( 'File size exceeds the maximum allowed limit.', 'product-addons' );
-		}
-		// Validate file extension.
-		$file_extension = strtolower( pathinfo( $uploaded_file['name'], PATHINFO_EXTENSION ) );
-		if ( ! in_array( $file_extension, $allowed_extensions, true ) ) {
-			$file_error = __( 'Invalid file extension. Allowed types are: jpg, jpeg, png, txt, pdf, csv, doc, ppt.', 'product-addons' );
-		}
-		// Validate MIME type.
-		$file_mime_type = mime_content_type( $uploaded_file['tmp_name'] ); // Use tmp_name for accuracy.
-		if ( ! in_array( $file_mime_type, $allowed_mime_types, true ) ) {
-			$file_error = __( 'Invalid MIME type. Allowed types are: image/jpeg, image/png, text/plain, application/pdf.', 'product-addons' );
-		}
-		// Return error response if validation fails.
-		if ( $file_error ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => $file_error,
-				),
-				400
-			);
-		}
-		// Upload settings.
-		$upload_overrides = array( 'test_form' => false );
-		// Add custom upload directory filter.
-		add_filter( 'upload_dir', array( $this, 'prad_handle_upload_dir' ) );
-		// Handle the file upload.
-		$uploaded = wp_handle_upload( $uploaded_file, $upload_overrides );
-		// Remove the custom upload directory filter after processing.
-		remove_filter( 'upload_dir', array( $this, 'prad_handle_upload_dir' ) );
-		if ( isset( $uploaded['error'] ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => $uploaded['error'],
-				),
-				400
-			);
-		}
-		return new WP_REST_Response(
-			array(
-				'success' => true,
-				'data'    => array(
-					'file' => $uploaded,
-				),
-			),
-			200
-		);
 	}
 
 	public function set_analytics_data_callback( \WP_REST_Request $request ) {

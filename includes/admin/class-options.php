@@ -98,7 +98,7 @@ class Options {
 	 * @return void
 	 */
 	public static function menu_page_callback() {
-		$menupage_cap = apply_filters( 'prad_demo_capability_check', 'manage_options' );
+		$menupage_cap = Xpo::prad_old_view_permisson_handler();
 
 		add_menu_page(
 			__( 'WowAddons', 'product-addons' ),
@@ -140,7 +140,7 @@ class Options {
 				'prad-dashboard',
 				$val,
 				$val,
-				'manage_options',
+				$menupage_cap,
 				'prad-dashboard#' . $key,
 				array( __CLASS__, 'render_main' )
 			);
@@ -189,7 +189,7 @@ class Options {
 				'prad-dashboard',
 				'',
 				$submenu_content,
-				'manage_options',
+				$menupage_cap,
 				'prad-pro',
 				array( self::class, 'handle_external_redirects' )
 			);

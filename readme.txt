@@ -4,7 +4,7 @@ Tags: product addons, woocommerce product addons, extra product options, product
 Requires at least: 6.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.5.5
+Stable tag: 1.5.6
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -197,7 +197,12 @@ No, for some product fields like Headings, Texts, advanced custom logic options 
 7. Strategic Cross-selling 
 
 == Changelog ==
-= 1.5.5 – 24th December 2025 =
+= 1.5.6 – 4th January 2026 =
+* New: New file types support in Upload field.
+* Fix: Compatibility with LiteSpeed Cache plugin.
+* Update: Settings added to hide option fields in cart or checkout page.
+
+= 1.5.5 – 24th December 2025 = 
 * Fix: Compatibility issue with woocommerce cart block.
 
 = 1.5.4 – 14th December 2025 =
