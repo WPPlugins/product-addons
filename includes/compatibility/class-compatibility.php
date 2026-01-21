@@ -123,7 +123,7 @@ class Compatibility {
 	 * @return float The original price before conversion. Returns 0 if conversion rate is invalid.
 	 */
 	public function handle_prad_get_currency_reverted_price( $price ) {
-		return product_addons()->get_currency_reverted_price( $price );
+		return BaseCurrency::revert( floatval( $price ) );
 	}
 
 	/**

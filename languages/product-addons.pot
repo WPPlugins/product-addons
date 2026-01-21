@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.5.6\n"
+"Project-Id-Version: WowAddons - Product Addons for WooCommerce 1.5.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/build\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-01-04T09:41:12+00:00\n"
+"POT-Creation-Date: 2026-01-21T05:40:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.8.1\n"
 "X-Domain: product-addons\n"
@@ -163,15 +163,19 @@ msgstr ""
 msgid "Upgrade to Pro!"
 msgstr ""
 
-#: includes/blocks/class-render-product-fields.php:121
+#: includes/blocks/class-render-product-fields.php:110
 msgid "Edit Addon"
 msgstr ""
 
 #: includes/blocks/types/class-font-picker-block.php:120
-#: includes/blocks/types/class-select-block.php:97
-#: includes/common/class-functions.php:786
+#: includes/common/class-functions.php:789
 #: assets/js/wowaddons.js:2
 msgid "Select an option"
+msgstr ""
+
+#: includes/blocks/types/class-select-block.php:99
+#: assets/js/wowaddons.js:2
+msgid "Choose an option"
 msgstr ""
 
 #: includes/blocks/types/class-telephone-block.php:186
@@ -268,16 +272,16 @@ msgstr ""
 msgid "Not Option found in Trash"
 msgstr ""
 
-#: includes/order/class-cart-page.php:299
+#: includes/order/class-cart-page.php:303
 #: assets/js/wowaddons.js:2
 msgid "Name"
 msgstr ""
 
-#: includes/order/class-cart-page.php:299
+#: includes/order/class-cart-page.php:303
 msgid "Path"
 msgstr ""
 
-#: includes/order/class-cart-page.php:307
+#: includes/order/class-cart-page.php:311
 msgid "Count"
 msgstr ""
 
@@ -366,7 +370,6 @@ msgid "File size exceeds the maximum allowed limit (25MB)."
 msgstr ""
 
 #: includes/restapi/class-request-api.php:1377
-#: includes/services/class-block-assets.php:188
 msgid "Invalid file type."
 msgstr ""
 
@@ -419,114 +422,6 @@ msgstr ""
 
 #: includes/restapi/class-request-api.php:1940
 msgid "Font updated successfully."
-msgstr ""
-
-#: includes/services/class-block-assets.php:184
-msgid "This field is required."
-msgstr ""
-
-#: includes/services/class-block-assets.php:185
-msgid "Please enter a valid email address."
-msgstr ""
-
-#: includes/services/class-block-assets.php:186
-msgid "Please enter a valid URL."
-msgstr ""
-
-#: includes/services/class-block-assets.php:187
-msgid "File size is too large."
-msgstr ""
-
-#: includes/services/class-block-assets.php:189
-msgid "Please fix the errors above."
-msgstr ""
-
-#: includes/services/class-block-assets.php:252
-msgid "January"
-msgstr ""
-
-#: includes/services/class-block-assets.php:253
-msgid "February"
-msgstr ""
-
-#: includes/services/class-block-assets.php:254
-msgid "March"
-msgstr ""
-
-#: includes/services/class-block-assets.php:255
-msgid "April"
-msgstr ""
-
-#: includes/services/class-block-assets.php:256
-msgid "May"
-msgstr ""
-
-#: includes/services/class-block-assets.php:257
-msgid "June"
-msgstr ""
-
-#: includes/services/class-block-assets.php:258
-msgid "July"
-msgstr ""
-
-#: includes/services/class-block-assets.php:259
-msgid "August"
-msgstr ""
-
-#: includes/services/class-block-assets.php:260
-msgid "September"
-msgstr ""
-
-#: includes/services/class-block-assets.php:261
-msgid "October"
-msgstr ""
-
-#: includes/services/class-block-assets.php:262
-msgid "November"
-msgstr ""
-
-#: includes/services/class-block-assets.php:263
-msgid "December"
-msgstr ""
-
-#: includes/services/class-block-assets.php:266
-msgid "Sunday"
-msgstr ""
-
-#: includes/services/class-block-assets.php:267
-msgid "Monday"
-msgstr ""
-
-#: includes/services/class-block-assets.php:268
-msgid "Tuesday"
-msgstr ""
-
-#: includes/services/class-block-assets.php:269
-msgid "Wednesday"
-msgstr ""
-
-#: includes/services/class-block-assets.php:270
-msgid "Thursday"
-msgstr ""
-
-#: includes/services/class-block-assets.php:271
-msgid "Friday"
-msgstr ""
-
-#: includes/services/class-block-assets.php:272
-msgid "Saturday"
-msgstr ""
-
-#: includes/services/class-block-assets.php:288
-msgid "Select an option..."
-msgstr ""
-
-#: includes/services/class-block-assets.php:289
-msgid "No results found"
-msgstr ""
-
-#: includes/services/class-block-assets.php:290
-msgid "Searching..."
 msgstr ""
 
 #. translators: %s: Variable name.

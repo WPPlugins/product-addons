@@ -151,7 +151,7 @@ class Notice {
 			array(
 				'key'                => 'prad_dashboard_content_notice_newyr26_v1',
 				'start'              => '2026-01-09 00:00 Asia/Dhaka',
-				'end'                => '2026-11-14 23:59 Asia/Dhaka',
+				'end'                => '2026-01-14 23:59 Asia/Dhaka',
 				'url'                => Xpo::generate_utm_link(
 					array(
 						'utmKey' => 'content_notice',

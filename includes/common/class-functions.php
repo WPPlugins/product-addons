@@ -1,6 +1,7 @@
 <?php //phpcs:ignore
 namespace PRAD\Includes\Common;
 
+use PRAD\Includes\Compatibility\BaseCurrency;
 use WC_Data_Store;
 
 defined( 'ABSPATH' ) || exit;
@@ -350,6 +351,7 @@ class Functions {
 						'format_price'  => 'no',
 					)
 				);
+				return $price;
 			}
 		}
 
@@ -385,6 +387,7 @@ class Functions {
 			// Convert price if instance exists
 			if ( $multi_currency instanceof \WCPay\MultiCurrency\MultiCurrency && method_exists( $multi_currency, 'get_price' ) ) {
 				$price = $multi_currency->get_price( $price, 'product' );
+				return $price;
 			}
 		}
 
@@ -528,8 +531,8 @@ class Functions {
 	 */
 	public function get_currency_converted_data() {
 		$custom_array              = array();
-		$_extra                    = $this->get_currency_converted_price( 0 );
-		$_rate                     = $this->get_currency_converted_price( 1 ) - $_extra;
+		$_extra                    = BaseCurrency::convert( 0 );
+		$_rate                     = BaseCurrency::convert( 1 ) - $_extra;
 		$custom_array['cr_active'] = floatval( 1 ) !== floatval( $_rate ) ? true : false;
 		$custom_array['cr_rate']   = $_rate;
 		$custom_array['cr_extra']  = $_extra;

@@ -8,6 +8,7 @@
 namespace PRAD\Includes\Order;
 
 use PRAD\Includes\Common\SafeMathEvaluator;
+use PRAD\Includes\Compatibility\BaseCurrency;
 use PRAD\Includes\Xpo;
 
 defined( 'ABSPATH' ) || exit;
@@ -104,13 +105,15 @@ class CartPage {
 					$product_price = $cart_item['phive_booked_price'];
 				}
 
+				// Support for Fancy Product Designer plugin.
+				if ( class_exists( 'Fancy_Product_Designer' ) && isset( $cart_item['fpd_data']['fpd_product_price'] ) ) {
+					$product_price = $cart_item['fpd_data']['fpd_product_price'];
+				}
+
 				$option_price = $option_price + floatval( $product_price );
 
-				// As Aelia does not modify price in cart item. And prad_cart_checkout_page_price reverts currency price before return
-				if ( class_exists( 'WC_Aelia_CurrencySwitcher' ) ) {
-					$base_currency   = apply_filters( 'wc_aelia_cs_base_currency', '' );
-					$active_currency = get_woocommerce_currency();
-					$option_price    = apply_filters( 'wc_aelia_cs_convert', $option_price, $base_currency, $active_currency );
+				if ( ( function_exists( 'wcml_is_multi_currency_on' ) && wcml_is_multi_currency_on() ) || class_exists( 'WC_Product_Price_Based_Country' ) || class_exists( 'WC_Aelia_CurrencySwitcher' ) ) {
+					$option_price = BaseCurrency::convert( $option_price );
 				}
 
 				$product->set_price( $option_price );
@@ -177,6 +180,7 @@ class CartPage {
 			if ( isset( $data['extra_data'] ) ) {
 				wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
 				wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
+				wp_set_script_translations( 'prad-cart-script', 'product-addons', PRAD_PATH . 'languages/' );
 
 				$addon_data = $data['extra_data'] ?? array();
 
@@ -381,8 +385,26 @@ class CartPage {
 									'product_price' => $price_product,
 								);
 								foreach ( $prad_cart_item_selection as $f_key => $f_value ) {
-									if ( isset( $f_value['type'] ) && ( 'number' === $f_value['type'] || 'range' === $f_value['type'] ) ) {
-										$dynamic_variables[ $f_key ] = isset( $f_value['value'] ) ? floatval( $f_value['value'] ) : 0;
+									if ( isset( $f_value['type'] ) ) {
+										if ( 'number' === $f_value['type'] || 'range' === $f_value['type'] ) {
+											$dynamic_variables[ $f_key ] = isset( $f_value['value'] ) ? floatval( $f_value['value'] ) : 0;
+										} elseif ( ( 'select' === $f_value['type'] || 'dropdown' === $f_value['type'] ) && isset( $f_value['_vDatas'][0] ) ) {
+											// $dynamic_variables[ $f_key ] = isset( $f_value['cost'][0] ) ? floatval( $f_value['cost'][0] ) : 0;
+											$selected_option_index = $f_value['_vDatas'][0];
+											if ( $selected_option_index !== '' ) {
+												$select_block_data   = $this->get_options_by_blockid( $merged_content, $f_key );
+												$select_block_cost   = ( isset( $select_block_data[ $selected_option_index ]->sale ) && $select_block_data[ $selected_option_index ]->sale && $pro_active ) ? $select_block_data[ $selected_option_index ]->sale : $select_block_data[ $selected_option_index ]->regular;
+												$select_block_p_type = $select_block_data[ $selected_option_index ]->type;
+
+												$calculated_cost = floatval( $select_block_cost );
+												if ( 'percentage' === $select_block_p_type ) {
+													$calculated_cost = ( floatval( $price_product ) * floatval( $select_block_cost ) ) / 100;
+												} elseif ( 'no_cost' === $select_block_p_type ) {
+													$calculated_cost = 0;
+												}
+												$dynamic_variables[ $f_key ] = $calculated_cost;
+											}
+										}
 									}
 								}
 								$formula_price = $this->evaluate_expression( $expression, $dynamic_variables );
@@ -428,6 +450,7 @@ class CartPage {
 							}
 							$price_data[ $field['optionid'] ] += $opt_price;
 						}
+
 						$extra_data[] = array(
 							'prad_additional' => array(
 								'type'                => $field['type'] ? $field['type'] : '',

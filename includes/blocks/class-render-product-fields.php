@@ -10,7 +10,6 @@ namespace PRAD\Includes\Blocks;
 
 use PRAD\Includes\Blocks\Renderers\Block_Renderer;
 use PRAD\Includes\Services\Product_Blocks_Service;
-use PRAD\Includes\Services\Block_Assets;
 use PRAD\Includes\Xpo;
 
 defined( 'ABSPATH' ) || exit;
@@ -35,19 +34,11 @@ class Render_Product_Fields {
 	private Product_Blocks_Service $blocks_service;
 
 	/**
-	 * Assets service
-	 *
-	 * @var Block_Assets
-	 */
-	private Block_Assets $assets;
-
-	/**
 	 * Constructor
 	 */
 	public function __construct() {
 		$this->renderer       = new Block_Renderer();
 		$this->blocks_service = new Product_Blocks_Service();
-		$this->assets         = new Block_Assets();
 
 		$this->init_hooks();
 	}
@@ -77,11 +68,9 @@ class Render_Product_Fields {
 			return;
 		}
 
-		// Enqueue necessary assets.
-		// $this->assets->enqueue_frontend_assets();.
 		do_action( 'prad_enqueue_block_css' );
 		do_action( 'prad_enqueue_block_js' );
-		if ( wp_doing_ajax() ) {
+		if ( wp_doing_ajax() || wp_is_serving_rest_request() ) {
 			do_action( 'prad_load_script_on_ajax' );
 		}
 

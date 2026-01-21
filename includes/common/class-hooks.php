@@ -7,6 +7,8 @@
 
 namespace PRAD\Includes\Common;
 
+use PRAD\Includes\Compatibility\BaseCurrency;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
@@ -439,7 +441,7 @@ class Hooks {
 	 */
 	public function handle_prad_raw_tax_currency_compitable_price( $args ) {
 		$price = $this->prad_get_price_including_tax( $args );
-		return $price ? product_addons()->get_currency_converted_price( $price ) : 0;
+		return $price ? BaseCurrency::convert( floatval( $price ) ) : 0;
 	}
 
 	/**
@@ -473,25 +475,14 @@ class Hooks {
 			return $price ? $price : 0;
 		}
 
-		if ( 'product_page' === $source ) {
-			if ( ! $this->tax_display_shop ) {
-				$this->tax_display_shop = get_option( 'woocommerce_tax_display_shop' );
-			}
-			if ( 'excl' === $this->tax_display_shop ) {
-				return $price ? $price : 0;
-			}
-		} elseif ( 'cart' === $source ) {
-			return $price ? $price : 0;
-		}
-
-		$tax_applied_price = wc_get_price_including_tax(
+		return wc_get_price_to_display(
 			$this->prad_product,
 			array(
-				'qty'   => 1,
-				'price' => $price,
+				'qty'             => 1,
+				'price'           => $price,
+				'display_context' => $source,
 			)
 		);
-		return $tax_applied_price ? $tax_applied_price : 0;
 	}
 
 	public function get_prad_option_front_data() {

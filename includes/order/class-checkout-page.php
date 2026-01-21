@@ -116,6 +116,7 @@ class CheckoutPage {
 		if ( ! empty( $custom_note ) ) {
 			wp_enqueue_style( 'prad-cart-style', PRAD_URL . 'assets/css/wowcart.css', array(), PRAD_VER );
 			wp_enqueue_script( 'prad-cart-script', PRAD_URL . 'assets/js/wowcart.js', array( 'jquery' ), PRAD_VER, true );
+			wp_set_script_translations( 'prad-cart-script', 'product-addons', PRAD_PATH . 'languages/' );
 		}
 	}
 
