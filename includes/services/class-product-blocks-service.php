@@ -167,7 +167,7 @@ class Product_Blocks_Service {
 	 * @param int $addon_id
 	 */
 	private function maybe_render_addon_css( int $addon_id ): void {
-		$print_styles = wp_doing_ajax() ? 'print' : '';
+		$print_styles = wp_doing_ajax() || wp_is_serving_rest_request() ? 'print' : '';
 
 		if ( function_exists( 'product_addons' ) ) {
 			product_addons()->render_addon_css( $addon_id, $print_styles );

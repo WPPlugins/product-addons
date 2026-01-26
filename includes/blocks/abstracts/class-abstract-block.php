@@ -152,6 +152,11 @@ abstract class Abstract_Block implements Block_Interface {
 		$container_width = $this->get_property( 'blockWidth', '_100' );
 		$classes         = $this->get_property( 'class', '' );
 
+		$field_conditions = $this->get_field_conditions();
+		if ( ! empty( $field_conditions['rules'] ) ) {
+			$classes .= ' prad-field-none';
+		}
+
 		return $classes . ' prad-cw' . $container_width;
 	}
 
