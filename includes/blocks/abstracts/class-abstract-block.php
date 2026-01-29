@@ -153,7 +153,7 @@ abstract class Abstract_Block implements Block_Interface {
 		$classes         = $this->get_property( 'class', '' );
 
 		$field_conditions = $this->get_field_conditions();
-		if ( ! empty( $field_conditions['rules'] ) ) {
+		if ( $this->is_logic_enabled() && ! empty( $field_conditions['rules'] ) ) {
 			$classes .= ' prad-field-none';
 		}
 
