@@ -9,6 +9,7 @@
 namespace PRAD\Includes\Restapi;
 
 use PRAD\Includes\Analytics;
+use PRAD\Includes\Common\Hooks;
 use PRAD\Includes\Xpo;
 use WP_REST_Response;
 use WC_Data_Store;
@@ -21,9 +22,6 @@ defined( 'ABSPATH' ) || exit;
  */
 class RequestApi {
 
-
-	private $extra_upload_field_mimes = array();
-
 	/**
 	 * Initialize the RequestAPI class
 	 *
@@ -31,6 +29,7 @@ class RequestApi {
 	 */
 	public function __construct() {
 		add_action( 'rest_api_init', array( $this, 'register_route' ) );
+		Request_Guard::register_route_filter();
 	}
 
 	/**
@@ -118,18 +117,6 @@ class RequestApi {
 				'callback'            => array( $this, 'assign_search_callback' ),
 				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
 			),
-			array(
-				'endpoint'            => 'product_search',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'get_product_search_callback' ),
-				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
-			),
-			array(
-				'endpoint'            => 'products_details',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'get_products_details_callback' ),
-				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
-			),
 			// Get Assign Data.
 			array(
 				'endpoint'            => 'get_assign',
@@ -173,74 +160,11 @@ class RequestApi {
 				'callback'            => array( $this, 'set_settings_callback' ),
 				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
-			// Set Global Settings.
-			array(
-				'endpoint'            => 'install_plugin',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'install_plugin_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
-			),
-			// Product Image Compatibility.
-			array(
-				'endpoint'            => 'product_image',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'product_image_callback' ),
-				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
-			),
-			// Sideload External Image to Media Library.
-			array(
-				'endpoint'            => 'sideload_image',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'sideload_image_callback' ),
-				'permission_callback' => function () {
-					return current_user_can( 'manage_options' );
-				},
-			),
-
-			// Font Upload.
-			array(
-				'endpoint'            => 'upload_font',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'upload_font_callback' ),
-				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
-			),
-			// Get Fonts List.
-			array(
-				'endpoint'            => 'get_fonts',
-				'methods'             => 'GET',
-				'callback'            => array( $this, 'get_fonts_callback' ),
-				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
-			),
-			// Delete Font.
-			array(
-				'endpoint'            => 'delete_font',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'delete_font_callback' ),
-				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
-			),
-			// Update Font.
-			array(
-				'endpoint'            => 'update_font',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'update_font_callback' ),
-				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
-			),
-
 			array(
 				'endpoint'            => 'product_link',
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'get_product_link_callback' ),
 				'permission_callback' => array( $this, 'prad_get_view_only_permissions' ),
-			),
-
-			// Dismiss the builder onboarding tour.
-			array(
-				'endpoint'            => 'dismiss_tour',
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'dismiss_tour_callback' ),
-				'permission_callback' => array( $this, 'prad_get_admin_permissions' ),
 			),
 		);
 
@@ -277,6 +201,20 @@ class RequestApi {
 	}
 
 	/**
+	 * Returns the ID as an integer when it belongs to an option set, or 0 otherwise.
+	 *
+	 * Every endpoint that reads or writes a post by ID checks it here first, so a
+	 * request can't reach a page, product or any other post type.
+	 *
+	 * @param mixed $id The requested ID.
+	 * @return int The option set ID, or 0 when it isn't one.
+	 */
+	private function get_option_set_id( $id ) {
+		$id = absint( $id );
+		return ( $id && 'prad_option' === get_post_type( $id ) ) ? $id : 0;
+	}
+
+	/**
 	 * Retrieves option data for a given post ID.
 	 *
 	 * @since 1.0.0
@@ -286,8 +224,8 @@ class RequestApi {
 	 */
 	public function get_option_callback( \WP_REST_Request $request ) {
 		$params = $request->get_params();
-		$id     = isset( $params['id'] ) ? sanitize_text_field( $params['id'] ) : 0;
-		$post   = get_post( $id );
+		$id     = $this->get_option_set_id( isset( $params['id'] ) ? sanitize_text_field( $params['id'] ) : 0 );
+		$post   = $id ? get_post( $id ) : null;
 
 		if ( ! $post ) {
 			return new WP_REST_Response(
@@ -304,7 +242,7 @@ class RequestApi {
 			'id'      => $post->ID,
 			'title'   => $post->post_title,
 			'status'  => $post->post_status,
-			'content' => get_post_meta( $id, 'prad_addons_blocks', true ),
+			'content' => $this->get_option_set_blocks( $id ),
 			'error'   => json_last_error_msg(),
 		);
 
@@ -319,6 +257,42 @@ class RequestApi {
 	}
 
 	/**
+	 * Returns the saved blocks of an option set.
+	 *
+	 * When the stored value can't be unserialized (a string length no longer matches after a
+	 * migration or an emoji change), the lengths are recalculated and the blocks are read again.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $id The option set ID.
+	 * @return mixed The blocks, or false when they can't be read.
+	 */
+	private function get_option_set_blocks( $id ) {
+		$content = get_post_meta( $id, 'prad_addons_blocks', true );
+
+		if ( false !== $content || ! metadata_exists( 'post', $id, 'prad_addons_blocks' ) ) {
+			return $content;
+		}
+
+		global $wpdb;
+		$raw = $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = 'prad_addons_blocks' LIMIT 1", $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		if ( ! is_string( $raw ) || ! is_serialized( $raw ) ) {
+			return false;
+		}
+
+		$fixed = preg_replace_callback(
+			'/s:\d+:"(.*?)";(?=[a-z]:|\})/s',
+			function ( $m ) {
+				return 's:' . strlen( $m[1] ) . ':"' . $m[1] . '";';
+			},
+			$raw
+		);
+
+		$blocks = is_string( $fixed ) ? @unserialize( $fixed, array( 'allowed_classes' => false ) ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
+		return is_array( $blocks ) ? Hooks::decode_emoji( $blocks ) : false;
+	}
+	/**
 	 * Updates or creates option data.
 	 *
 	 * @since 1.0.0
@@ -331,11 +305,11 @@ class RequestApi {
 		$params          = $request->get_params();
 		$id              = isset( $params['id'] ) ? sanitize_text_field( $params['id'] ) : '';
 		$title           = isset( $params['title'] ) ? sanitize_text_field( $params['title'] ) : 'Untitled';
-		$status          = isset( $params['status'] ) ? sanitize_text_field( $params['status'] ) : 'draft';
+		$status          = isset( $params['status'] ) && 'publish' === $params['status'] ? 'publish' : 'draft';
 		$content         = isset( $params['content'] ) && is_array( $params['content'] ) ? product_addons()->sanitize_rest_params( $params['content'] ) : '';
 		$required_fields = isset( $params['required_fields'] ) && is_array( $params['required_fields'] ) ? product_addons()->sanitize_rest_params( $params['required_fields'] ) : '';
-		$css             = isset( $params['css'] ) ? product_addons()->sanitize_rest_params( $params['css'] ) : '';
-		$nonce           = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
+		// A 'css' parameter sent by older builders is ignored. Styles are generated on the server from the saved settings.
+		$nonce = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
 
 		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
 			return new WP_REST_Response(
@@ -348,13 +322,15 @@ class RequestApi {
 		}
 
 		// Prepare the attributes for the post.
-		$attr = array(
+		$attr    = array(
 			'post_title'   => $title,
 			'post_status'  => $status,
 			'post_content' => $title,
 			'post_type'    => 'prad_option',
 		);
-
+		$message = 'publish' === $status
+				? __( 'Option set updated & published.', 'product-addons' )
+				: __( 'Option set updated & saved as a draft.', 'product-addons' );
 		if ( 'new' === $id ) {
 			$id = wp_insert_post( $attr );
 			if ( is_wp_error( $id ) ) {
@@ -371,20 +347,28 @@ class RequestApi {
 			update_post_meta( $id, 'prad_addons_blocks', $content );
 			$required_options = $required_fields ? $required_fields : array();
 			update_post_meta( $id, 'prad_required_options', $required_options );
-			if ( $css ) {
-				update_post_meta( $id, 'prad_addons_css', $css );
-			}
 			do_action( 'prad_handle_cache_on_save' );
 
 			return new WP_REST_Response(
 				array(
 					'success' => true,
-					'message' => __( 'New option added.', 'product-addons' ),
+					'message' => $message,
 					'id'      => $id,
 				),
 				200
 			);
 		} else {
+			$id = $this->get_option_set_id( $id );
+			if ( ! $id ) {
+				return new WP_REST_Response(
+					array(
+						'success' => false,
+						'message' => __( 'Option set not found.', 'product-addons' ),
+					),
+					404
+				);
+			}
+
 			$attr['ID'] = $id;
 			$update     = wp_update_post( $attr, true );
 
@@ -398,10 +382,6 @@ class RequestApi {
 				);
 			}
 
-			if ( $css ) {
-				update_post_meta( $id, 'prad_addons_css', $css );
-			}
-
 			update_post_meta( $id, 'prad_addons_blocks', $content );
 			$required_options = $required_fields ? $required_fields : array();
 			update_post_meta( $id, 'prad_required_options', $required_options );
@@ -411,7 +391,7 @@ class RequestApi {
 				array(
 					'success' => true,
 					'content' => $content,
-					'message' => __( 'Option updated.', 'product-addons' ),
+					'message' => $message,
 				),
 				200
 			);
@@ -452,11 +432,21 @@ class RequestApi {
 			);
 		}
 
-		// Convert IDs to an array and update each post.
-		$ids_array = explode( ',', $ids );
+		// Convert IDs to an array and update each option set; other IDs are skipped.
+		$ids_array = array_filter( array_map( array( $this, 'get_option_set_id' ), explode( ',', $ids ) ) );
+		if ( empty( $ids_array ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'No option sets found for the given IDs.', 'product-addons' ),
+				),
+				404
+			);
+		}
+
 		foreach ( $ids_array as $id ) {
 			$attr = array(
-				'ID'          => (int) $id,
+				'ID'          => $id,
 				'post_status' => ( 'active' === $status ) ? 'publish' : 'draft',
 			);
 
@@ -524,16 +514,19 @@ class RequestApi {
 			);
 		}
 
-		// Convert IDs to an array and delete each post.
-		$gallery_image_data = get_option( 'prad_product_image_update_data', array() );
-		$ids_array          = explode( ',', $ids );
+		// Convert IDs to an array and delete each option set; other IDs are skipped.
+		$ids_array = array_filter( array_map( array( $this, 'get_option_set_id' ), explode( ',', $ids ) ) );
+		if ( empty( $ids_array ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'No option sets found for the given IDs.', 'product-addons' ),
+				),
+				404
+			);
+		}
+
 		foreach ( $ids_array as $id ) {
-			$id = (int) $id; // Ensure ID is an integer.
-
-			if ( isset( $gallery_image_data[ $id ] ) ) {
-				unset( $gallery_image_data[ $id ] );
-			}
-
 			/**
 			 * Fires before deleting a post with a specific ID.
 			 *
@@ -543,8 +536,6 @@ class RequestApi {
 
 			wp_delete_post( $id, true );
 		}
-
-		update_option( 'prad_product_image_update_data', $gallery_image_data );
 
 		return new WP_REST_Response(
 			array(
@@ -591,8 +582,9 @@ class RequestApi {
 			);
 		}
 
-		// Retrieve the post object and proceed with duplication.
-		$post = get_post( $id );
+		// Retrieve the option set and proceed with duplication.
+		$id   = $this->get_option_set_id( $id );
+		$post = $id ? get_post( $id ) : null;
 		if ( ! $post ) {
 			return new WP_REST_Response(
 				array(
@@ -634,6 +626,14 @@ class RequestApi {
 		update_option( 'prad_first_option_created', 'yes' );
 		$blocks = $content ? $content : get_post_meta( $id, 'prad_addons_blocks', true );
 		update_post_meta( $new_id, 'prad_addons_blocks', $blocks );
+
+		/**
+		 * Fires after an option set is duplicated, for data kept outside its blocks.
+		 *
+		 * @param int $new_id The copy's ID.
+		 * @param int $id     The original's ID.
+		 */
+		do_action( 'prad_option_set_duplicated', $new_id, $id );
 
 		// Return success response.
 		return new WP_REST_Response(
@@ -678,6 +678,14 @@ class RequestApi {
 		$new_id = wp_insert_post( $args );
 		update_option( 'prad_first_option_created', 'yes' );
 		update_post_meta( $new_id, 'prad_addons_blocks', $content );
+
+		/**
+		 * Fires after an option set is imported, for data kept outside its blocks.
+		 *
+		 * @param int   $new_id The new option set's ID.
+		 * @param array $extras What `prad_option_set_export_extras` added to the export file. Not sanitized here: each callback must sanitize the data it stores.
+		 */
+		do_action( 'prad_option_set_imported', $new_id, isset( $params['extras'] ) && is_array( $params['extras'] ) ? $params['extras'] : array() );
 
 		return new WP_REST_Response(
 			array(
@@ -733,7 +741,7 @@ class RequestApi {
 		$id_search_filter = null;
 
 		if ( ! empty( $search ) ) {
-			if ( ctype_digit( $search ) ) {
+			if ( 1 === preg_match( '/^[0-9]+$/', $search ) ) {
 				$id_search_filter = function ( $where ) use ( $search ) {
 					global $wpdb;
 					return $where . $wpdb->prepare( " AND {$wpdb->posts}.ID LIKE %s", '%' . $wpdb->esc_like( $search ) . '%' );
@@ -751,6 +759,7 @@ class RequestApi {
 		}
 		$data       = array();
 		$all_blocks = array();
+		$extras     = array();
 		$page_num   = 0;
 
 		if ( $query->have_posts() ) {
@@ -759,7 +768,15 @@ class RequestApi {
 				$id                = get_the_ID();
 				$blocks            = get_post_meta( $id, 'prad_addons_blocks', true );
 				$all_blocks[ $id ] = $blocks;
-				$data[]            = array(
+
+				/**
+				 * Filters the data kept outside an option set's blocks that its export file carries.
+				 *
+				 * @param array $data The data, keyed by name.
+				 * @param int   $id   The option set ID.
+				 */
+				$extras[ $id ] = apply_filters( 'prad_option_set_export_extras', array(), $id );
+				$data[]        = array(
 					'id'       => $id,
 					'title'    => get_the_title(),
 					'status'   => get_post_status() === 'publish',
@@ -778,6 +795,7 @@ class RequestApi {
 				'page'       => $page_num,
 				'posts'      => $data,
 				'all_blocks' => $all_blocks,
+				'extras'     => (object) $extras,
 			),
 			200
 		);
@@ -799,11 +817,7 @@ class RequestApi {
 		$tax_type         = isset( $params['tax_type'] ) ? sanitize_text_field( $params['tax_type'] ) : '';
 		$tax_term_ids_raw = isset( $params['tax_term_ids'] ) && is_array( $params['tax_term_ids'] ) ? $params['tax_term_ids'] : array();
 		$tax_term_ids     = array_map( 'absint', $tax_term_ids_raw );
-		$taxonomy_map     = array(
-			'cat'   => 'product_cat',
-			'tag'   => 'product_tag',
-			'brand' => 'product_brand',
-		);
+		$taxonomy_map     = product_addons()->get_assign_trigger_taxonomies();
 
 		$response_data = array();
 		switch ( $trigger_type ) {
@@ -817,19 +831,17 @@ class RequestApi {
 				}
 				$response_data = product_addons()->get_searched_products( $search_keyword, false, $limit, array(), $tax_filter );
 				break;
-			case 'cat':
-			case 'tag':
-			case 'brand':
-				$response_data = product_addons()->get_searched_categories(
-					array(
-						'term'         => $search_keyword,
-						'limit'        => $limit,
-						'includes'     => '',
-						'trigger_type' => $trigger_type,
-					)
-				);
-				break;
 			default:
+				if ( isset( $taxonomy_map[ $trigger_type ] ) ) {
+					$response_data = product_addons()->get_searched_categories(
+						array(
+							'term'         => $search_keyword,
+							'limit'        => $limit,
+							'includes'     => '',
+							'trigger_type' => $trigger_type,
+						)
+					);
+				}
 				break;
 		}
 
@@ -840,70 +852,6 @@ class RequestApi {
 			),
 			200
 		);
-	}
-
-	/**
-	 * Searches for products or categories based on the provided keyword and trigger type.
-	 *
-	 * @since 1.0.3
-	 *
-	 * @param \WP_REST_Request $request The REST API request object.
-	 * @return WP_REST_Response Response containing the search results.
-	 */
-	public function get_product_search_callback( \WP_REST_Request $request ) {
-		$params         = $request->get_params();
-		$search_keyword = isset( $params['term'] ) ? sanitize_text_field( $params['term'] ) : '';
-		$limit          = isset( $params['limit'] ) ? absint( $params['limit'] ) : 5;
-		$exclude_ids    = isset( $params['excludes'] ) ? $params['excludes'] : array();
-
-		// Load the product data store.
-		$data_store = WC_Data_Store::load( 'product' );
-
-		$include_ids = array();
-		$limit       = '5';
-		$ids         = $data_store->search_products( $search_keyword, '', false, false, $limit, $include_ids, $exclude_ids );
-		$products    = array();
-
-		foreach ( $ids as $product_id ) {
-			$product = wc_get_product( $product_id );
-
-			if ( $product ) {
-				$datas = array(
-					'id'         => $product_id,
-					'url'        => get_permalink( $product_id ),
-					'value'      => rawurldecode( wp_strip_all_tags( $product->get_name() ) ),
-					'img'        => wp_get_attachment_url( $product->get_image_id() ),
-					'isVariable' => $product->is_type( 'variable' ),
-				);
-
-				if ( $product->is_type( 'variable' ) ) {
-					$available_variations = $product->get_available_variations();
-					$variations_data      = array();
-
-					foreach ( $available_variations as $variation_data ) {
-						$variation_id = $variation_data['variation_id'];
-						$variation    = wc_get_product( $variation_id );
-
-						if ( $variation && $variation->is_purchasable() && $variation->is_in_stock() ) {
-							$variation_formatted = wc_get_formatted_variation( $variation, true, false, true );
-							$variations_data[]   = array(
-								'id'         => $variation_id,
-								'url'        => get_permalink( $variation_id ),
-								'value'      => rawurldecode( wp_strip_all_tags( $variation_formatted ? $variation->get_name() . ' - ' . $variation_formatted : $variation->get_name() ) ),
-								'img'        => wp_get_attachment_url( $variation->get_image_id() ),
-								'attributes' => wc_get_product_variation_attributes( $variation_id ),
-								'regular'    => $variation->get_regular_price( 'edit' ),
-								'sale'       => $variation->get_sale_price( 'edit' ),
-							);
-						}
-					}
-					$datas['variation'] = $variations_data;
-				}
-				$products[] = $datas;
-			}
-		}
-
-		return $products;
 	}
 
 	/**
@@ -928,10 +876,8 @@ class RequestApi {
 				400
 			);
 		}
-		$is_published = false;
-		if ( $option_id && 'new' !== $option_id ) {
-			$is_published = 'publish' === get_post_status( $option_id );
-		}
+		$option_id    = $this->get_option_set_id( $option_id );
+		$is_published = $option_id && 'publish' === get_post_status( $option_id );
 
 		$assign_type = $assigned_data['aType'];
 
@@ -962,13 +908,10 @@ class RequestApi {
 		switch ( $assigned_data['aType'] ) {
 			case 'all_product':
 				return $this->get_first_simple_product_link( $exclude_ids );
-			case 'specific_category':
-			case 'specific_tag':
-			case 'specific_brand':
-				return $this->get_first_taxonomy_product_link( $assigned_data, $exclude_ids );
-
 			default:
-				return '';
+				return isset( product_addons()->get_assign_taxonomies()[ $assigned_data['aType'] ] )
+					? $this->get_first_taxonomy_product_link( $assigned_data, $exclude_ids )
+					: '';
 		}
 	}
 
@@ -1029,13 +972,7 @@ class RequestApi {
 			return '';
 		}
 
-		$taxonomy_map = array(
-			'specific_category' => 'product_cat',
-			'specific_tag'      => 'product_tag',
-			'specific_brand'    => 'product_brand',
-		);
-
-		$taxonomy = $taxonomy_map[ $assigned_data['aType'] ] ?? '';
+		$taxonomy = product_addons()->get_assign_taxonomies()[ $assigned_data['aType'] ] ?? '';
 		if ( ! $taxonomy ) {
 			return '';
 		}
@@ -1076,77 +1013,6 @@ class RequestApi {
 	}
 
 	/**
-	 * Searches for products or categories based on the provided keyword and trigger type.
-	 *
-	 * @since 1.0.3
-	 *
-	 * @param \WP_REST_Request $request The REST API request object.
-	 * @return WP_REST_Response Response containing the search results.
-	 */
-	public function get_products_details_callback( \WP_REST_Request $request ) {
-		$params = $request->get_params();
-		$items  = isset( $params['items'] ) && is_array( $params['items'] ) ? $params['items'] : array();
-		$output = array();
-
-		foreach ( $items as $item ) {
-			$product_id = isset( $item['id'] ) ? absint( $item['id'] ) : 0;
-
-			if ( ! $product_id ) {
-				continue;
-			}
-
-			$product = wc_get_product( $product_id );
-
-			if ( ! $product ) {
-				continue;
-			}
-
-			$formatted_variation = $product->is_type( 'variable' ) ? '' : wc_get_formatted_variation( $product, true, false, true );
-			$product_value       = $product->get_name() . ( $formatted_variation ? ' - ' . $formatted_variation : '' );
-
-			$data = array(
-				'id'       => $product_id,
-				'editLink' => html_entity_decode( get_edit_post_link( $product_id ) ),
-				'url'      => get_permalink( $product_id ),
-				'value'    => rawurldecode( wp_strip_all_tags( $product_value ) ),
-				'img'      => wp_get_attachment_url( $product->get_image_id() ),
-				'regular'  => $product->get_regular_price( 'edit' ),
-				'sale'     => $product->get_sale_price( 'edit' ),
-			);
-
-			if ( $product->is_type( 'variable' ) ) {
-				$variation_ids_input  = isset( $item['variation'] ) && is_array( $item['variation'] ) ? array_map( 'absint', $item['variation'] ) : array();
-				$available_variations = $product->get_available_variations();
-				$variations_data      = array();
-
-				foreach ( $available_variations as $variation_data ) {
-					$variation_id = $variation_data['variation_id'];
-					$variation    = wc_get_product( $variation_id );
-
-					if ( $variation && $variation->is_purchasable() && $variation->is_in_stock() ) {
-						$variation_formatted = wc_get_formatted_variation( $variation, true, false, true );
-						$variations_data[]   = array(
-							'id'         => $variation_id,
-							'url'        => get_permalink( $variation_id ),
-							'value'      => rawurldecode( wp_strip_all_tags( $variation_formatted ? $variation->get_name() . ' - ' . $variation_formatted : $variation->get_name() ) ),
-							'img'        => wp_get_attachment_url( $variation->get_image_id() ),
-							'attributes' => wc_get_product_variation_attributes( $variation_id ),
-							'regular'    => $variation->get_regular_price( 'edit' ),
-							'sale'       => $variation->get_sale_price( 'edit' ),
-							'enable'     => in_array( $variation_id, $variation_ids_input ),
-						);
-					}
-				}
-				$data['variation'] = $variations_data;
-			}
-
-			$output[] = $data;
-		}
-
-		return $output;
-	}
-
-	/**
 	 * Retrieves assigned product data based on the provided option ID.
 	 *
 	 * @since 1.0.0
@@ -1157,7 +1023,7 @@ class RequestApi {
 	 */
 	public function get_assign_product_callback( \WP_REST_Request $request ) {
 		$request_params = $request->get_params();
-		$option_id      = ! empty( $request_params['option_id'] ) ? sanitize_text_field( $request_params['option_id'] ) : '';
+		$option_id      = $this->get_option_set_id( ! empty( $request_params['option_id'] ) ? sanitize_text_field( $request_params['option_id'] ) : 0 );
 
 		if ( $option_id ) {
 			return new WP_REST_Response(
@@ -1190,10 +1056,9 @@ class RequestApi {
 	 * @return \WP_REST_Response The REST response containing the success message or an error response.
 	 */
 	public function set_assign_product_callback( \WP_REST_Request $request ) {
-		$params        = $request->get_params();
-		$option_id     = ! empty( $params['option_id'] ) ? sanitize_text_field( $params['option_id'] ) : '';
-		$product_image = ! empty( $params['product_image'] ) ? product_addons()->sanitize_rest_params( $params['product_image'] ) : array();
-		$nonce         = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
+		$params    = $request->get_params();
+		$option_id = $this->get_option_set_id( ! empty( $params['option_id'] ) ? sanitize_text_field( $params['option_id'] ) : 0 );
+		$nonce     = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
 
 		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
 			return new WP_REST_Response(
@@ -1217,11 +1082,33 @@ class RequestApi {
 			);
 		}
 
-		$new_image_data               = get_option( 'prad_product_image_update_data', array() );
-		$new_image_data[ $option_id ] = $product_image;
-		update_option( 'prad_product_image_update_data', $new_image_data );
-
 		$raw_data = isset( $params['raw_data'] ) ? product_addons()->sanitize_rest_params( $params['raw_data'] ) : array();
+
+		// Only the assignment types this install supports are accepted; more are added through prad_assign_taxonomies.
+		$assign_taxonomies = product_addons()->get_assign_taxonomies();
+		$assign_type       = isset( $raw_data['aType'] ) ? $raw_data['aType'] : '';
+		if ( ! in_array( $assign_type, array( 'specific_product', 'all_product' ), true ) && ! isset( $assign_taxonomies[ $assign_type ] ) ) {
+			return new WP_REST_Response(
+				array(
+					'success'  => false,
+					'response' => array(
+						'message' => __( 'Invalid assignment type.', 'product-addons' ),
+					),
+				),
+				400
+			);
+		}
+
+		/**
+		 * Fires when an option set's assignment is being saved, with everything the builder sent,
+		 * so another plugin can save what its own fields need next to the assignment.
+		 *
+		 * @since 1.9.0
+		 *
+		 * @param int   $option_id The option set ID.
+		 * @param array $params    The request's parameters.
+		 */
+		do_action( 'prad_set_assign_request', $option_id, $params );
 
 		/* First Remove existing assign include / excludes meta */
 		$this->handle_existing_assign_meta( $option_id );
@@ -1233,19 +1120,19 @@ class RequestApi {
 					$meta_inc = json_decode( product_addons()->safe_stripslashes( get_post_meta( $include, 'prad_product_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( ! in_array( $option_id, $meta_inc, false ) ) {
+					if ( ! in_array( (string) $option_id, array_map( 'strval', $meta_inc ), true ) ) {
 						$meta_inc[] = $option_id;
 					}
 					update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
 				}
 			}
-		} elseif ( 'specific_category' === $raw_data['aType'] || 'specific_tag' === $raw_data['aType'] || 'specific_brand' === $raw_data['aType'] ) {  /* Update meta for Terms */
+		} elseif ( isset( $assign_taxonomies[ $raw_data['aType'] ] ) ) {  /* Update meta for Terms */
 			if ( is_array( $raw_data['includes'] ) && ! empty( $raw_data['includes'] ) ) {
 				foreach ( $raw_data['includes'] as $include ) {
 					$meta_inc = json_decode( product_addons()->safe_stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( ! in_array( $option_id, $meta_inc, false ) ) {
+					if ( ! in_array( (string) $option_id, array_map( 'strval', $meta_inc ), true ) ) {
 						$meta_inc[] = $option_id;
 					}
 					update_term_meta( $include, 'prad_term_assigned_meta_inc', wp_json_encode( $meta_inc ) );
@@ -1255,7 +1142,7 @@ class RequestApi {
 			$option_settings = json_decode( product_addons()->safe_stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
 			$option_settings = is_array( $option_settings ) ? $option_settings : array();
 
-			if ( ! in_array( $option_id, $option_settings, false ) ) {
+			if ( ! in_array( (string) $option_id, array_map( 'strval', $option_settings ), true ) ) {
 				$option_settings[] = $option_id;
 			}
 			update_option( 'prad_option_assign_all', wp_json_encode( $option_settings ) );
@@ -1267,37 +1154,34 @@ class RequestApi {
 				$meta_exc = json_decode( product_addons()->safe_stripslashes( get_post_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
 				$meta_exc = is_array( $meta_exc ) ? $meta_exc : array();
 
-				if ( ! in_array( $option_id, $meta_exc, false ) ) {
+				if ( ! in_array( (string) $option_id, array_map( 'strval', $meta_exc ), true ) ) {
 					$meta_exc[] = $option_id;
 				}
 				update_post_meta( $exclude, 'prad_product_assigned_meta_exc', wp_json_encode( $meta_exc ) );
 			}
 		}
 
-		// Update Meta for Exclude Categories.
-		if ( isset( $raw_data['excludeCategories'] ) && is_array( $raw_data['excludeCategories'] ) && count( $raw_data['excludeCategories'] ) > 0 ) {
-			foreach ( $raw_data['excludeCategories'] as $exclude_cat ) {
-				$meta_exc_cat = json_decode( product_addons()->safe_stripslashes( get_term_meta( $exclude_cat, 'prad_term_assigned_meta_exc', true ) ), true );
-				$meta_exc_cat = is_array( $meta_exc_cat ) ? $meta_exc_cat : array();
-
-				if ( ! in_array( $option_id, $meta_exc_cat, false ) ) {
-					$meta_exc_cat[] = $option_id;
-				}
-				update_term_meta( $exclude_cat, 'prad_term_assigned_meta_exc', wp_json_encode( $meta_exc_cat ) );
-			}
-		}
-
 		// Update the option meta with the assigned data.
 		update_post_meta( $option_id, 'prad_base_assigned_data', wp_json_encode( $raw_data ) );
+
+		/**
+		 * Fires after an option set's assignment is saved, so extensions can store their own
+		 * assignment settings.
+		 *
+		 * @since 1.8.3
+		 *
+		 * @param int   $option_id Option set ID.
+		 * @param array $raw_data  The saved assignment data.
+		 */
+		do_action( 'prad_option_assignment_saved', $option_id, $raw_data );
 
 		return new WP_REST_Response(
 			array(
 				'success'  => true,
 				'response' => array(
-					'product_image' => $product_image,
-					'option_id'     => $option_id,
-					'message'       => __( 'Option Assigned Updated successfully', 'product-addons' ),
-					'newData'       => json_decode( product_addons()->safe_stripslashes( get_post_meta( $option_id, 'prad_base_assigned_data', true ) ), true ),
+					'option_id' => $option_id,
+					'message'   => __( 'Option Assigned Updated successfully', 'product-addons' ),
+					'newData'   => json_decode( product_addons()->safe_stripslashes( get_post_meta( $option_id, 'prad_base_assigned_data', true ) ), true ),
 				),
 			),
 			200
@@ -1318,8 +1202,8 @@ class RequestApi {
 			$option_settings = json_decode( product_addons()->safe_stripslashes( get_option( 'prad_option_assign_all', '[]' ) ), true );
 			$option_settings = is_array( $option_settings ) ? $option_settings : array();
 
-			if ( in_array( $option_id, $option_settings, false ) ) {
-				$option_settings = array_diff( $option_settings, array( $option_id ) );
+			if ( in_array( (string) $option_id, array_map( 'strval', $option_settings ), true ) ) {
+				$option_settings = array_values( array_diff( $option_settings, array( $option_id ) ) );
 			}
 			update_option( 'prad_option_assign_all', wp_json_encode( $option_settings ) );
 		} elseif ( isset( $assigned_data['aType'] ) && 'specific_product' === $assigned_data['aType'] ) {
@@ -1328,20 +1212,25 @@ class RequestApi {
 					$meta_inc = json_decode( product_addons()->safe_stripslashes( get_post_meta( $include, 'prad_product_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( in_array( $option_id, $meta_inc, false ) ) {
-						$meta_inc = array_diff( $meta_inc, array( $option_id ) );
+					if ( in_array( (string) $option_id, array_map( 'strval', $meta_inc ), true ) ) {
+						$meta_inc = array_values( array_diff( $meta_inc, array( $option_id ) ) );
 					}
-					update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
+					if ( empty( $meta_inc ) ) {
+						delete_post_meta( $include, 'prad_product_assigned_meta_inc' );
+					} else {
+						update_post_meta( $include, 'prad_product_assigned_meta_inc', wp_json_encode( $meta_inc ) );
+					}
 				}
 			}
-		} elseif ( isset( $assigned_data['aType'] ) && ( 'specific_category' === $assigned_data['aType'] || 'specific_tag' === $assigned_data['aType'] || 'specific_brand' === $assigned_data['aType'] ) ) {
+		} elseif ( isset( $assigned_data['aType'] ) && 0 === strpos( (string) $assigned_data['aType'], 'specific_' ) ) {
+			// Clean up every term type ("specific_*", including ones no longer assignable), so no stale meta is left behind.
 			if ( is_array( $assigned_data['includes'] ) && ! empty( $assigned_data['includes'] ) ) {
 				foreach ( $assigned_data['includes'] as $include ) {
 					$meta_inc = json_decode( product_addons()->safe_stripslashes( get_term_meta( $include, 'prad_term_assigned_meta_inc', true ) ), true );
 					$meta_inc = is_array( $meta_inc ) ? $meta_inc : array();
 
-					if ( in_array( $option_id, $meta_inc, false ) ) {
-						$meta_inc = array_diff( $meta_inc, array( $option_id ) );
+					if ( in_array( (string) $option_id, array_map( 'strval', $meta_inc ), true ) ) {
+						$meta_inc = array_values( array_diff( $meta_inc, array( $option_id ) ) );
 					}
 					update_term_meta( $include, 'prad_term_assigned_meta_inc', wp_json_encode( $meta_inc ) );
 				}
@@ -1352,22 +1241,28 @@ class RequestApi {
 				$meta_exc = json_decode( product_addons()->safe_stripslashes( get_post_meta( $exclude, 'prad_product_assigned_meta_exc', true ) ), true );
 				$meta_exc = is_array( $meta_exc ) ? $meta_exc : array();
 
-				if ( in_array( $option_id, $meta_exc, false ) ) {
-					$meta_exc = array_diff( $meta_exc, array( $option_id ) );
+				if ( in_array( (string) $option_id, array_map( 'strval', $meta_exc ), true ) ) {
+					$meta_exc = array_values( array_diff( $meta_exc, array( $option_id ) ) );
 				}
-				update_post_meta( $exclude, 'prad_product_assigned_meta_exc', wp_json_encode( $meta_exc ) );
+				if ( empty( $meta_exc ) ) {
+					delete_post_meta( $exclude, 'prad_product_assigned_meta_exc' );
+				} else {
+					update_post_meta( $exclude, 'prad_product_assigned_meta_exc', wp_json_encode( $meta_exc ) );
+				}
 			}
 		}
-		if ( isset( $assigned_data['excludeCategories'] ) && is_array( $assigned_data['excludeCategories'] ) && count( $assigned_data['excludeCategories'] ) > 0 ) {
-			foreach ( $assigned_data['excludeCategories'] as $exclude_cat ) {
-				$meta_exc_cat = json_decode( product_addons()->safe_stripslashes( get_term_meta( $exclude_cat, 'prad_term_assigned_meta_exc', true ) ), true );
-				$meta_exc_cat = is_array( $meta_exc_cat ) ? $meta_exc_cat : array();
 
-				if ( in_array( $option_id, $meta_exc_cat, false ) ) {
-					$meta_exc_cat = array_diff( $meta_exc_cat, array( $option_id ) );
-				}
-				update_term_meta( $exclude_cat, 'prad_term_assigned_meta_exc', wp_json_encode( $meta_exc_cat ) );
-			}
+		if ( is_array( $assigned_data ) ) {
+			/**
+			 * Fires when an option set's assignment is removed (before it is saved again, or when the
+			 * option set is deleted), so extensions can remove their own assignment settings.
+			 *
+			 * @since 1.8.3
+			 *
+			 * @param int   $option_id     Option set ID.
+			 * @param array $assigned_data The assignment data being removed.
+			 */
+			do_action( 'prad_option_assignment_removed', $option_id, $assigned_data );
 		}
 	}
 
@@ -1401,10 +1296,10 @@ class RequestApi {
 	 */
 	public function set_global_callback( \WP_REST_Request $request ) {
 		$request_params = $request->get_params();
-		$style          = isset( $request_params['style'] ) ? product_addons()->sanitize_rest_params( $request_params['style'] ) : '';
-		$css            = isset( $request_params['css'] ) ? sanitize_textarea_field( $request_params['css'] ) : '';
-		$is_themetic    = isset( $request_params['isThemetic'] ) ? sanitize_textarea_field( $request_params['isThemetic'] ) : 'no';
-		$nonce          = isset( $request_params['wpnonce'] ) ? sanitize_text_field( $request_params['wpnonce'] ) : '';
+		// A 'css' parameter sent by older builders is ignored. The stylesheet is generated from the saved style.
+		$style       = isset( $request_params['style'] ) ? product_addons()->sanitize_rest_params( $request_params['style'] ) : '';
+		$is_themetic = isset( $request_params['isThemetic'] ) ? sanitize_textarea_field( $request_params['isThemetic'] ) : 'no';
+		$nonce       = isset( $request_params['wpnonce'] ) ? sanitize_text_field( $request_params['wpnonce'] ) : '';
 
 		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
 			return new WP_REST_Response(
@@ -1420,16 +1315,8 @@ class RequestApi {
 			if ( $style ) {
 				update_option( 'prad_global_style_thematic', $style );
 			}
-			if ( $css ) {
-				update_option( 'prad_global_style_thematic_css', $css );
-			}
-		} else {
-			if ( $style ) {
-				update_option( 'prad_global_style', $style );
-			}
-			if ( $css ) {
-				update_option( 'prad_global_style_css', $css );
-			}
+		} elseif ( $style ) {
+			update_option( 'prad_global_style', $style );
 		}
 
 		return new WP_REST_Response(
@@ -1495,131 +1382,32 @@ class RequestApi {
 	}
 
 	/**
-	 * Upload image from URL and sideload it to the media library.
+	 * The free plugin's hardcoded allowed upload types — jpg/jpeg/png only.
 	 *
-	 * @since 1.0.5
+	 * No filter, no extension points: this endpoint only ever needs to accept
+	 * these three image types, so the list is a fixed constant rather than a
+	 * pro-extensible one.
 	 *
-	 * @param \WP_REST_Request $request The request object containing the data.
-	 *
-	 * @return \WP_REST_Response The REST response with success or error message.
-	 */
-	public function sideload_image_callback( \WP_REST_Request $request ) {
-		$request_params = $request->get_params();
-		$nonce          = isset( $request_params['wpnonce'] ) ? sanitize_text_field( $request_params['wpnonce'] ) : '';
-
-		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Invalid or missing nonce.', 'product-addons' ),
-				),
-				403
-			);
-		}
-
-		$images = isset( $request_params['images'] ) && is_array( $request_params['images'] ) ? $request_params['images'] : array();
-
-		if ( empty( $images ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => 'No images provided.',
-				),
-				400
-			);
-		}
-
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-
-		$results = array();
-
-		foreach ( $images as $raw_url => $raw_desc ) {
-			$url = esc_url_raw( $raw_url );
-			if ( ! $url ) {
-				$results[ $raw_url ] = array( 'success' => false );
-				continue;
-			}
-
-			$desc          = sanitize_text_field( $raw_desc );
-			$attachment_id = media_sideload_image( $url, 0, $desc, 'id' );
-			if ( is_wp_error( $attachment_id ) ) {
-				$results[ $raw_url ] = array(
-					'success' => false,
-					'message' => $attachment_id->get_error_message(),
-				);
-			} else {
-				$results[ $raw_url ] = array(
-					'success'    => true,
-					'source_url' => wp_get_attachment_url( $attachment_id ),
-					'id'         => $attachment_id,
-				);
-			}
-		}
-
-		return new WP_REST_Response(
-			array(
-				'success' => true,
-				'results' => $results,
-			),
-			200
-		);
-	}
-
-	/**
-	 * Product Image Compability
-	 *
-	 * @since 1.0.5
-	 *
-	 * @param \WP_REST_Request $request The request object containing the data.
-	 *
-	 * @return \WP_REST_Response The REST response with success or error message.
-	 */
-	public function product_image_callback( \WP_REST_Request $request ) {
-		$request_params = $request->get_params();
-		$product_data   = isset( $request_params['productData'] ) && is_array( $request_params['productData'] ) ? product_addons()->sanitize_rest_params( $request_params['productData'] ) : array();
-
-		$to_return = array();
-		if ( ! empty( $product_data ) && is_array( $product_data ) ) {
-			foreach ( $product_data as $key => $value ) {
-				$id                = function_exists( 'attachment_url_to_postid' ) && $value['src'] ? attachment_url_to_postid( $value['src'] ) : '';
-				$to_return[ $key ] = $id;
-			}
-		}
-
-		return new WP_REST_Response(
-			array(
-				'success'   => true,
-				'message'   => $product_data,
-				'to_return' => $to_return,
-			),
-			200
-		);
-	}
-
-	/**
-	 * Allowed file extensions and MIME types.
-	 *
-	 * @param array $mimes Existing allowed MIME types.
 	 * @return array
 	 */
-	public function prad_handle_upload_field_mimes( $mimes ) {
-		$prad_mimes = product_addons()->prad_get_upload_allowed_file_types( $this->extra_upload_field_mimes );
-
-		return array_merge( $mimes, $prad_mimes );
+	private function get_allowed_upload_mime_types(): array {
+		return array(
+			'jpg'  => 'image/jpeg',
+			'jpeg' => 'image/jpeg',
+			'png'  => 'image/png',
+		);
 	}
 
 	/**
 	 * Retrieve and validate uploaded file.
 	 *
-	 * @return array|WP_Error
+	 * @param \WP_REST_Request $request The REST API request object.
+	 * @return array|\WP_Error
 	 */
-	protected function get_uploaded_file() {
+	protected function get_uploaded_file( \WP_REST_Request $request ) {
 
-		// Nonce verification before processing form data.
-		$nonce = isset( $_POST['pradnonce'] ) ? sanitize_key( wp_unslash( $_POST['pradnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		if ( ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
+		// Nonce verification before processing the file.
+		if ( ! wp_verify_nonce( $request->get_header( 'X-WP-Nonce' ), 'wp_rest' ) ) {
 			return new \WP_Error( 'invalid_nonce', __( 'Invalid nonce.', 'product-addons' ) );
 		}
 
@@ -1629,60 +1417,77 @@ class RequestApi {
 			return new \WP_Error( 'no_file', __( 'No file found.', 'product-addons' ) );
 		}
 
-		$file = $_FILES['prad_file']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		// Sanitize the uploaded file entry field by field.
+		$file = array(
+			'name'     => isset( $_FILES['prad_file']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['prad_file']['name'] ) ) : '',
+			'type'     => isset( $_FILES['prad_file']['type'] ) ? sanitize_mime_type( wp_unslash( $_FILES['prad_file']['type'] ) ) : '',
+			'tmp_name' => isset( $_FILES['prad_file']['tmp_name'] ) ? sanitize_text_field( $_FILES['prad_file']['tmp_name'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Server-generated temp path; unslashing would break Windows paths. Validated with is_uploaded_file() below.
+			'error'    => isset( $_FILES['prad_file']['error'] ) ? absint( $_FILES['prad_file']['error'] ) : UPLOAD_ERR_NO_FILE,
+			'size'     => isset( $_FILES['prad_file']['size'] ) ? absint( $_FILES['prad_file']['size'] ) : 0,
+		);
 
-		$max_file_size = 25 * 1024 * 1024; // 25MB
+		if ( UPLOAD_ERR_OK !== $file['error'] || '' === $file['name'] || empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
+			return new \WP_Error( 'upload_failed', __( 'File upload failed. Please try again.', 'product-addons' ) );
+		}
 
-		if ( (int) $file['size'] > $max_file_size ) {
+		$max_file_size = (int) apply_filters( 'prad_upload_max_file_size', 25 * 1024 * 1024 );
+
+		if ( $file['size'] > $max_file_size || filesize( $file['tmp_name'] ) > $max_file_size ) {
 			return new \WP_Error(
 				'file_size',
 				__( 'File size exceeds the maximum allowed limit (25MB).', 'product-addons' )
 			);
 		}
-		if ( 'cdr' === strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) ) ) {
-			$finfo = finfo_open( FILEINFO_MIME_TYPE );
-			$mime  = finfo_file( $finfo, $file['tmp_name'] );
-			finfo_close( $finfo );
 
-			if ( 'application/x-vnd.corel.zcf.draw.document+zip' === $mime ) {
-				$this->extra_upload_field_mimes = array(
-					'cdr' => 'application/x-vnd.corel.zcf.draw.document+zip',
-				);
-			}
-		}
+		$allowed_types = $this->get_allowed_upload_mime_types();
 
-		add_filter( 'upload_mimes', array( $this, 'prad_handle_upload_field_mimes' ) );
-
-		$allowed_types = product_addons()->prad_get_upload_allowed_file_types( $this->extra_upload_field_mimes );
-
+		// wp_check_filetype_and_ext() sniffs the file's real content (via the
+		// fileinfo extension) against $allowed_types, rejecting anything whose
+		// actual bytes don't match one of the three allowed image types —
+		// this catches a disallowed file simply renamed with a .jpg/.png
+		// extension.
 		$filetype = wp_check_filetype_and_ext(
 			$file['tmp_name'],
 			$file['name'],
 			$allowed_types
 		);
 
-		if ( empty( $filetype['ext'] ) || empty( $filetype['type'] ) ) {
+		if ( empty( $filetype['ext'] ) || empty( $filetype['type'] ) || ! isset( $allowed_types[ $filetype['ext'] ] ) ) {
 			return new \WP_Error(
 				'invalid_type',
-				__( 'Invalid file type.', 'product-addons' )
+				__( 'Invalid file type. Only JPG, JPEG and PNG files are allowed.', 'product-addons' )
+			);
+		}
+
+		// Defense in depth: confirm the file actually decodes as an image.
+		// wp_check_filetype_and_ext() only checks the declared MIME signature;
+		// a polyglot file can carry a valid image signature followed by
+		// unrelated (potentially executable) content. getimagesize() parses
+		// the real image structure and fails on anything that isn't one.
+		if ( ! @getimagesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			return new \WP_Error(
+				'invalid_image',
+				__( 'The uploaded file is not a valid image.', 'product-addons' )
 			);
 		}
 
 		return $file;
 	}
 
-
 	/**
 	 * Handles file uploads via REST API.
 	 *
 	 * @since 1.0.0
 	 *
+	 * @param \WP_REST_Request $request The REST API request object.
 	 * @return WP_REST_Response Response indicating success or failure of the upload.
 	 */
-	public function upload_files_callback() {
+	public function upload_files_callback( \WP_REST_Request $request ) {
 
-		$nonce = isset( $_POST['pradnonce'] ) ? sanitize_key( wp_unslash( $_POST['pradnonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-		if ( ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
+		// The REST nonce (wp_rest) comes in the X-WP-Nonce header that wp-api-fetch sends. A cached
+		// product page carries an expired one; core then answers rest_cookie_invalid_nonce and
+		// wp-api-fetch fetches a new one from admin-ajax.php (see Hooks::handle_nopriv_rest_nonce()).
+		if ( ! wp_verify_nonce( $request->get_header( 'X-WP-Nonce' ), 'wp_rest' ) ) {
 			return new WP_REST_Response(
 				array(
 					'success' => false,
@@ -1692,20 +1497,38 @@ class RequestApi {
 			);
 		}
 
-		if ( ! $this->prad_check_upload_rate_limit() ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Upload limit exceeded. Please try again later.', 'product-addons' ),
-				),
-				429
+		// Count the file parts before any file is read or stored. The product page sends one file per request.
+		$files_in_request = 0;
+		$multi_file       = false;
+		foreach ( $_FILES as $upload_part ) {
+			if ( is_array( $upload_part['name'] ?? null ) ) {
+				$multi_file        = true;
+				$files_in_request += count( $upload_part['name'] );
+			} else {
+				++$files_in_request;
+			}
+		}
+
+		if ( $multi_file ) {
+			return $this->upload_error_response(
+				new \WP_Error( 'prad_upload_too_many_files', __( 'Please upload only one file at a time.', 'product-addons' ), 400 )
 			);
 		}
 
-		$file = $this->get_uploaded_file();
+		// Option set and product, when the page sends them, must be a published option shown on that product.
+		$option_id  = isset( $_POST['optionId'] ) ? absint( wp_unslash( $_POST['optionId'] ) ) : 0;
+		$product_id = isset( $_POST['productId'] ) ? absint( wp_unslash( $_POST['productId'] ) ) : 0;
+
+		$guard  = new Request_Guard();
+		$access = $guard->check_upload_request( $files_in_request, $this->get_option_set_id( $option_id ), $product_id );
+
+		if ( is_wp_error( $access ) ) {
+			return $this->upload_error_response( $access );
+		}
+
+		$file = $this->get_uploaded_file( $request );
 
 		if ( is_wp_error( $file ) ) {
-			remove_filter( 'upload_mimes', array( $this, 'prad_handle_upload_field_mimes' ) );
 			return new WP_REST_Response(
 				array(
 					'success' => false,
@@ -1715,36 +1538,31 @@ class RequestApi {
 			);
 		}
 
+		$capacity = $guard->check_upload_capacity( (int) $file['size'] );
+
+		if ( is_wp_error( $capacity ) ) {
+			return $this->upload_error_response( $capacity );
+		}
+
 		if ( ! function_exists( 'wp_handle_upload' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
 
-		// Validate and sanitize SVG content on the temp file before uploading.
-		$filetype = wp_check_filetype( $file['name'] );
-		if ( 'image/svg+xml' === $filetype['type'] ) {
-			if ( ! $this->prad_sanitize_svg_file( $file['tmp_name'] ) ) {
-				remove_filter( 'upload_mimes', array( $this, 'prad_handle_upload_field_mimes' ) );
-				return new WP_REST_Response(
-					array(
-						'success' => false,
-						'message' => __( 'SVG file could not be processed. Please check the file and try again.', 'product-addons' ),
-					),
-					400
-				);
-			}
-		}
-
 		add_filter( 'upload_dir', array( $this, 'prad_handle_upload_dir' ) );
 
+		// Passing 'mimes' directly restricts wp_handle_upload()'s own internal
+		// filetype check to exactly these three types, without touching the
+		// site-wide 'upload_mimes' filter.
 		$uploaded = wp_handle_upload(
 			$file,
 			array(
-				'test_form' => false,
+				'test_form'                => false,
+				'mimes'                    => $this->get_allowed_upload_mime_types(),
+				'unique_filename_callback' => array( $this, 'prad_unique_upload_filename' ),
 			)
 		);
 
 		remove_filter( 'upload_dir', array( $this, 'prad_handle_upload_dir' ) );
-		remove_filter( 'upload_mimes', array( $this, 'prad_handle_upload_field_mimes' ) );
 
 		if ( isset( $uploaded['error'] ) ) {
 			return new WP_REST_Response(
@@ -1756,13 +1574,21 @@ class RequestApi {
 			);
 		}
 
-		$this->prad_ensure_upload_dir_security( dirname( $uploaded['file'] ) );
+		$guard->record_upload( (int) $file['size'] );
 
+		product_addons()->secure_upload_dir( dirname( $uploaded['file'] ) );
+		product_addons()->prevent_upload_dir_listing( dirname( $uploaded['file'] ) );
+
+		// Only what the product page needs. The server path in $uploaded['file'] stays private.
 		return new WP_REST_Response(
 			array(
 				'success' => true,
 				'data'    => array(
-					'file' => $uploaded,
+					'file' => array(
+						'url'  => $uploaded['url'],
+						'type' => $uploaded['type'],
+						'name' => wp_basename( $uploaded['file'] ),
+					),
 				),
 			),
 			200
@@ -1770,279 +1596,41 @@ class RequestApi {
 	}
 
 	/**
-	 * Enforce a per-IP upload rate limit using a fixed hourly window.
+	 * Turns a guard or validation error into the REST response the product page reads.
 	 *
-	 * @return bool True if the request is within the allowed limit, false otherwise.
+	 * The message is shown to the shopper as it is, so it must be safe to display.
+	 *
+	 * @param \WP_Error $error Error whose data is the HTTP status, or empty for 400.
+	 * @return WP_REST_Response
 	 */
-	private function prad_check_upload_rate_limit() {
-		$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		$hour = gmdate( 'YmdH' );
-		$key  = 'prad_upload_' . md5( $ip . $hour );
+	private function upload_error_response( \WP_Error $error ) {
+		$status = (int) $error->get_error_data();
 
-		$count = (int) get_transient( $key );
-		if ( $count >= 20 ) {
-			return false;
-		}
-
-		set_transient( $key, $count + 1, HOUR_IN_SECONDS );
-		return true;
+		return new WP_REST_Response(
+			array(
+				'success' => false,
+				'code'    => $error->get_error_code(),
+				'message' => $error->get_error_message(),
+			),
+			$status ? $status : 400
+		);
 	}
 
 	/**
-	 * Sanitize an uploaded SVG file in-place, removing all executable content.
+	 * Give an uploaded file a name nobody can guess.
 	 *
-	 * Parses the SVG as XML, strips dangerous elements (script, foreignObject, …),
-	 * event-handler attributes (on*), javascript:/vbscript: URIs, and inline CSS
-	 * expressions, then writes the cleaned document back to disk.
+	 * Customers' files are served from public URLs, so the name they chose is not enough to keep
+	 * the file private: a random prefix goes in front of it. The prefix is lowercase, so it
+	 * can't clash on case-insensitive file systems.
 	 *
-	 * @param string $file_path Absolute path to the uploaded SVG file.
-	 * @return bool True on success, false if the file could not be parsed or written.
+	 * @param string $dir  Upload directory path.
+	 * @param string $name File name without its extension.
+	 * @param string $ext  Extension, with its leading dot.
+	 * @return string The new file name.
 	 */
-	private function prad_sanitize_svg_file( $file_path ) {
-		$content = @file_get_contents( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-
-		if ( false === $content ) {
-			return false;
-		}
-
-		$dom                     = new \DOMDocument();
-		$dom->formatOutput       = false;
-		$dom->preserveWhiteSpace = true;
-
-		// Prevent XXE on PHP < 8.0 (libxml 2.9+ disables external entities by default).
-		$prev_loader = null;
-
-		if ( version_compare( PHP_VERSION, '8.0.0', '<' ) && function_exists( 'libxml_disable_entity_loader' ) ) {
-			$prev_loader = libxml_disable_entity_loader( true ); // phpcs:ignore PHPCompatibility.FunctionUse.RemovedFunctions
-		}
-
-		$loaded = @$dom->loadXML( $content, 2048 | 32 | 64 ); // LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING
-
-		if ( null !== $prev_loader && function_exists( 'libxml_disable_entity_loader' ) ) {
-			libxml_disable_entity_loader( $prev_loader ); // phpcs:ignore PHPCompatibility.FunctionUse.RemovedFunctions
-		}
-
-		if ( ! $loaded ) {
-			@unlink( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			return false;
-		}
-
-		// Reject files that are not SVGs.
-		$root = $dom->documentElement;
-		if ( ! $root || 'svg' !== strtolower( $root->localName ) ) {
-			@unlink( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			return false;
-		}
-
-		// Remove elements that can embed or execute code.
-		$blocked_tags = array(
-			'script',
-			'foreignObject',
-			'foreignobject',
-			'iframe',
-			'object',
-			'embed',
-			'video',
-			'audio',
-			'frame',
-			'frameset',
-			'applet',
-			'animate',
-			'animateMotion',
-			'animatemotion',
-			'animateTransform',
-			'animatetransform',
-			'set',
-		);
-
-		foreach ( $blocked_tags as $tag ) {
-			$nodes = $dom->getElementsByTagName( $tag );
-
-			for ( $i = $nodes->length - 1; $i >= 0; $i-- ) {
-				$node = $nodes->item( $i );
-
-				if ( $node && $node->parentNode ) {
-					$node->parentNode->removeChild( $node );
-				}
-			}
-		}
-
-		// Remove processing instructions (e.g. xml-stylesheet declarations).
-		$xpath = new \DOMXPath( $dom );
-		$pis   = $xpath->query( '//processing-instruction()' );
-
-		if ( $pis ) {
-			for ( $i = $pis->length - 1; $i >= 0; $i-- ) {
-				$pi = $pis->item( $i );
-
-				if ( $pi && $pi->parentNode ) {
-					$pi->parentNode->removeChild( $pi );
-				}
-			}
-		}
-
-		// URL-bearing attributes that may carry javascript: or external URLs.
-		$url_attrs = array(
-			'href',
-			'xlink:href',
-			'src',
-			'action',
-			'formaction',
-			'data',
-			'poster',
-			'dynsrc',
-			'lowsrc',
-		);
-
-		$all_nodes = $dom->getElementsByTagName( '*' );
-
-		for ( $i = 0; $i < $all_nodes->length; $i++ ) {
-			$el = $all_nodes->item( $i );
-
-			if ( ! ( $el instanceof \DOMElement ) ) {
-				continue;
-			}
-
-			$tag_name     = strtolower( $el->localName );
-			$remove_attrs = array();
-			$attributes   = array();
-
-			foreach ( $el->attributes as $attr ) {
-				$attributes[] = $attr;
-			}
-
-			foreach ( $attributes as $attr ) {
-				$node_local_name = $attr->localName; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-				$node_ns_uri     = $attr->namespaceURI; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-				$node_qname      = $attr->name;
-
-				// Use the local name (namespace prefix stripped) for matching so
-				// namespaced attributes like xlink:href are not missed, but keep
-				// the namespace URI so removal can target the correct node.
-				$attr_name  = strtolower( $node_local_name ? $node_local_name : $node_qname );
-				$attr_value = $attr->value;
-
-				$mark_for_removal = static function () use ( &$remove_attrs, $node_qname, $node_ns_uri, $attr_name ) {
-					$remove_attrs[] = array(
-						'name'  => $node_qname,
-						'ns'    => $node_ns_uri,
-						'local' => $attr_name,
-					);
-				};
-
-				// Remove all event-handler attributes (onclick, onload, onerror, etc.).
-				if ( 0 === strpos( $attr_name, 'on' ) ) {
-					$mark_for_removal();
-					continue;
-				}
-
-				if ( in_array( $attr_name, $url_attrs, true ) ) {
-					// Collapse whitespace to catch tab/newline encoded variants.
-					$normalized = strtolower(
-						preg_replace( '/[\x00-\x20]+/', '', $attr_value )
-					);
-
-					if ( preg_match( '/^(javascript|vbscript|data):/i', $normalized ) ) {
-						$mark_for_removal();
-						continue;
-					}
-
-					// <use> elements must only reference same-document fragments (#id).
-					if ( 'use' === $tag_name && '#' !== substr( ltrim( $attr_value ), 0, 1 ) ) {
-						$mark_for_removal();
-						continue;
-					}
-				}
-
-				// Remove style attributes containing javascript: or CSS expression().
-				if ( 'style' === $attr_name ) {
-					$clean = preg_replace( '/\/\*.*?\*\//s', '', $attr_value );
-
-					if (
-						preg_match( '/javascript:/i', $clean ) ||
-						preg_match( '/expression\s*\(/i', $clean )
-					) {
-						$mark_for_removal();
-						continue;
-					}
-				}
-
-				// xml:base can redirect relative references to an attacker-controlled URL.
-				if ( 'base' === $attr_name && 'http://www.w3.org/XML/1998/namespace' === $node_ns_uri ) {
-					$mark_for_removal();
-				}
-			}
-
-			foreach ( $remove_attrs as $target ) {
-				if ( $target['ns'] ) {
-					$el->removeAttributeNS( $target['ns'], $target['local'] );
-				}
-
-				// Also remove any non-namespaced attribute sharing the qualified name.
-				$el->removeAttribute( $target['name'] );
-			}
-		}
-
-		// Strip dangerous constructs from inline <style> blocks.
-		$style_nodes = $dom->getElementsByTagName( 'style' );
-
-		for ( $i = 0; $i < $style_nodes->length; $i++ ) {
-			$style_node = $style_nodes->item( $i );
-
-			if ( ! $style_node ) {
-				continue;
-			}
-
-			$css = $style_node->textContent;
-
-			$css = preg_replace( '/@import\b[^;]*;?/i', '', $css );
-			$css = preg_replace( '/url\s*\(\s*["\']?\s*javascript:[^)]*\)/i', 'url()', $css );
-			$css = preg_replace( '/expression\s*\([^)]*\)/i', 'none', $css );
-			$css = preg_replace( '/\bbehavior\s*:[^;]+;?/i', '', $css );
-
-			while ( $style_node->firstChild ) {
-				$style_node->removeChild( $style_node->firstChild );
-			}
-
-			$style_node->appendChild( $dom->createTextNode( $css ) );
-		}
-
-		$sanitized = $dom->saveXML( $dom->documentElement );
-
-		if ( false === $sanitized ) {
-			@unlink( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			return false;
-		}
-
-		$result = file_put_contents( $file_path, $sanitized ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-
-		return false !== $result;
-	}
-
-	/**
-	 * Write a .htaccess to the upload directory that forces SVGs to download
-	 * rather than render inline, preventing stored XSS via SVG files.
-	 *
-	 * Only creates the file if it does not already exist; safe to call on every upload.
-	 *
-	 * @param string $dir_path Absolute filesystem path to the upload directory.
-	 */
-	private function prad_ensure_upload_dir_security( $dir_path ) {
-		$htaccess = trailingslashit( $dir_path ) . '.htaccess';
-		if ( file_exists( $htaccess ) ) {
-			return;
-		}
-
-		$rules  = "<IfModule mod_headers.c>\n";
-		$rules .= "  <FilesMatch \"\\.svgz?$\">\n";
-		$rules .= "    Header set Content-Disposition \"attachment\"\n";
-		$rules .= "    Header set X-Content-Type-Options \"nosniff\"\n";
-		$rules .= "    Header set Content-Security-Policy \"default-src 'none'\"\n";
-		$rules .= "  </FilesMatch>\n";
-		$rules .= "  Header set X-Content-Type-Options \"nosniff\"\n";
-		$rules .= "</IfModule>\n";
-
-		file_put_contents( $htaccess, $rules ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	public function prad_unique_upload_filename( $dir, $name, $ext ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Signature set by wp_unique_filename().
+		$name = sanitize_file_name( $name );
+		return strtolower( wp_generate_password( 16, false, false ) ) . '-' . ( '' !== $name ? $name : 'file' ) . strtolower( $ext );
 	}
 
 	/**
@@ -2071,8 +1659,11 @@ class RequestApi {
 	 */
 	public function set_analytics_data_callback( \WP_REST_Request $request ) {
 		$request_params = $request->get_params();
-		$nonce          = isset( $request_params['nonce'] ) ? sanitize_key( $request_params['nonce'] ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
+
+		// The REST nonce (wp_rest) comes in the X-WP-Nonce header that wp-api-fetch sends. A cached
+		// product page carries an expired one; core then answers rest_cookie_invalid_nonce and
+		// wp-api-fetch fetches a new one from admin-ajax.php (see Hooks::handle_nopriv_rest_nonce()).
+		if ( ! wp_verify_nonce( $request->get_header( 'X-WP-Nonce' ), 'wp_rest' ) ) {
 			return new WP_REST_Response(
 				array(
 					'success' => false,
@@ -2081,27 +1672,67 @@ class RequestApi {
 				403
 			);
 		}
-		$option_id = isset( $request_params['optionId'] ) ? sanitize_text_field( $request_params['optionId'] ) : '';
-		$type      = isset( $request_params['type'] ) ? sanitize_text_field( $request_params['type'] ) : '';
+		$option_id  = isset( $request_params['optionId'] ) ? $this->get_option_set_id( sanitize_text_field( $request_params['optionId'] ) ) : 0;
+		$type       = isset( $request_params['type'] ) ? sanitize_text_field( $request_params['type'] ) : '';
+		$product_id = isset( $request_params['productId'] ) ? absint( $request_params['productId'] ) : 0;
 
-		if ( $option_id && $type ) {
-			do_action( 'prad_update_stats_table_data', $option_id, $type, '' );
+		// This route is public, so it takes only what the product page sends: a view or a click
+		// on a real option set. The other counters are written by the plugin itself.
+		if ( ! $option_id || ! in_array( $type, array( 'impression_count', 'click_count' ), true ) ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Invalid Analytics data.', 'product-addons' ),
+				),
+				400
+			);
+		}
+
+		// Rate limit, de-duplication and product eligibility are checked in Request_Guard.
+		$status = ( new Request_Guard() )->analytics_event( $option_id, $product_id, $type );
+
+		if ( 'limited' === $status ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'code'    => 'prad_analytics_rate_limited',
+					'message' => __( 'Too many requests. Please try again later.', 'product-addons' ),
+				),
+				429
+			);
+		}
+
+		if ( 'ineligible' === $status ) {
+			return new WP_REST_Response(
+				array(
+					'success' => false,
+					'message' => __( 'Invalid Analytics data.', 'product-addons' ),
+				),
+				400
+			);
+		}
+
+		if ( 'duplicate' === $status ) {
 			return new WP_REST_Response(
 				array(
 					'success'   => true,
 					'option_id' => $option_id,
 					'type'      => $type,
-					'message'   => __( 'Analytics data updated.', 'product-addons' ),
+					'message'   => __( 'Analytics data already recorded.', 'product-addons' ),
 				),
 				200
 			);
 		}
+
+		do_action( 'prad_update_stats_table_data', $option_id, $type, '' );
 		return new WP_REST_Response(
 			array(
-				'success' => false,
-				'message' => __( 'Invalid Analytics data.', 'product-addons' ),
+				'success'   => true,
+				'option_id' => $option_id,
+				'type'      => $type,
+				'message'   => __( 'Analytics data updated.', 'product-addons' ),
 			),
-			400
+			200
 		);
 	}
 
@@ -2113,16 +1744,13 @@ class RequestApi {
 	 * @param \WP_REST_Request $request The REST API request object.
 	 * @return WP_REST_Response Response containing the list of options and pagination info.
 	 */
-	public function get_analytics_data_callback( \WP_REST_Request $request ) {
-		$params = $request->get_params();
-		$search = isset( $params['search'] ) ? sanitize_text_field( $params['search'] ) : '';
-
+	public function get_analytics_data_callback( \WP_REST_Request $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- REST callback signature.
 		global $wpdb;
 
 		$table_name   = $wpdb->prefix . 'prad_stats_graph';
 		$table_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name ) ); // phpcs:ignore
 		if ( $table_exists ) {
-			$stats_graph = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM `%1$s` ORDER BY id ASC', $table_name ) ); // phpcs:ignore
+			$stats_graph = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id ASC', $table_name ) ); // phpcs:ignore
 		} else {
 			$wpdb->hide_errors();
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -2212,386 +1840,5 @@ class RequestApi {
 		}
 
 		return $data;
-	}
-
-	/**
-	 * Customize the upload directory path for font files.
-	 *
-	 * @param array $upload The existing upload directory data.
-	 * @return array The modified upload directory data.
-	 */
-	public function prad_handle_font_upload_dir( $upload ) {
-		$directory        = 'prad_font_files';
-		$upload['subdir'] = '/' . $directory;
-		$upload['path']   = $upload['basedir'] . $upload['subdir'];
-		$upload['url']    = $upload['baseurl'] . $upload['subdir'];
-		return $upload;
-	}
-
-	/**
-	 * Upload Font File Callback
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param \WP_REST_Request $request The REST API request object.
-	 * @return WP_REST_Response Response indicating success or failure.
-	 */
-	public function upload_font_callback( \WP_REST_Request $request ) {
-		// Verify nonce and file.
-		if (
-			empty( $_FILES['font_file'] ) ||
-			! isset( $_FILES['font_file']['name'] ) ||
-			( ! ( isset( $_POST['pradnonce'] ) && wp_verify_nonce( sanitize_key( wp_unslash( $_POST['pradnonce'] ) ), 'prad-nonce' ) ) )
-		) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'No file found or invalid nonce.', 'product-addons' ),
-				),
-				400
-			);
-		}
-
-		$params      = $request->get_params();
-		$font_title  = isset( $params['font_title'] ) ? sanitize_text_field( $params['font_title'] ) : '';
-		$font_family = isset( $params['font_family'] ) ? sanitize_text_field( $params['font_family'] ) : '';
-
-		if ( empty( $font_title ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Font title is required.', 'product-addons' ),
-				),
-				400
-			);
-		}
-
-		$uploaded_file = $_FILES['font_file']; // phpcs:ignore
-
-		// Check if the wp_handle_upload function exists.
-		if ( ! function_exists( 'wp_handle_upload' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-		}
-
-		// Allowed font file types.
-		$allowed_extensions = array( 'woff', 'woff2', 'ttf' );
-		$allowed_mime_types = array(
-			'font/woff',
-			'font/woff2',
-			'application/x-font-woff',
-			'application/font-woff',
-			'application/x-font-ttf',
-			'application/x-font-truetype',
-			'font/ttf',
-		);
-		$max_file_size      = 10 * 1024 * 1024; // 10MB
-		$file_error         = '';
-
-		// Validate file size.
-		if ( $uploaded_file['size'] > $max_file_size ) {
-			$file_error = __( 'File size exceeds the maximum allowed limit (10MB).', 'product-addons' );
-		}
-
-		// Validate file extension.
-		$file_extension = strtolower( pathinfo( $uploaded_file['name'], PATHINFO_EXTENSION ) );
-		if ( ! in_array( $file_extension, $allowed_extensions, true ) ) {
-			$file_error = __( 'Invalid file extension. Allowed types are: woff, woff2, ttf.', 'product-addons' );
-		}
-
-		// Return error response if validation fails.
-		if ( $file_error ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => $file_error,
-				),
-				400
-			);
-		}
-
-		// Add custom upload directory filter.
-		add_filter( 'upload_dir', array( $this, 'prad_handle_font_upload_dir' ) );
-
-		// Check if file with same name exists and rename if necessary.
-		$upload_dir = wp_upload_dir();
-		$target_dir = $upload_dir['basedir'] . '/prad_font_files';
-
-		if ( ! file_exists( $target_dir ) ) {
-			wp_mkdir_p( $target_dir );
-		}
-
-		$original_filename = $uploaded_file['name'];
-		$filename          = basename( $original_filename );
-		$target_file       = $target_dir . '/' . $filename;
-		$counter           = 1;
-
-		// Rename if file exists.
-		while ( file_exists( $target_file ) ) {
-			$file_info   = pathinfo( $original_filename );
-			$filename    = $file_info['filename'] . '-' . $counter . '.' . $file_info['extension'];
-			$target_file = $target_dir . '/' . $filename;
-			++$counter;
-		}
-
-		$uploaded_file['name'] = $filename;
-
-		$upload_overrides = array(
-			'test_form' => false,
-			'test_type' => false,
-			'mimes'     => array(
-				'woff'  => 'font/woff|application/font-woff|application/x-font-woff',
-				'woff2' => 'font/woff2',
-				'ttf'   => 'font/ttf|application/x-font-ttf|application/x-font-truetype',
-			),
-		);
-
-		// Handle the file upload.
-		$uploaded = wp_handle_upload( $uploaded_file, $upload_overrides );      // Remove the custom upload directory filter after processing.
-		remove_filter( 'upload_dir', array( $this, 'prad_handle_font_upload_dir' ) );
-
-		if ( isset( $uploaded['error'] ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => $uploaded['error'],
-				),
-				400
-			);
-		}
-
-		// Save font data to options.
-		$fonts = get_option( 'prad_custom_fonts', array() );
-
-		if ( ! is_array( $fonts ) ) {
-			$fonts = array();
-		}
-
-		// Generate font face name if not provided.
-		if ( empty( $font_family ) ) {
-			$font_family = sanitize_title( $font_title );
-		}
-
-		$font_data = array(
-			'id'        => uniqid( 'font_' ),
-			'title'     => $font_title,
-			'src'       => $uploaded['url'],
-			'family'    => $font_family,
-			'file_type' => $file_extension,
-		);
-
-		$fonts[] = $font_data;
-		update_option( 'prad_custom_fonts', $fonts );
-
-		return new WP_REST_Response(
-			array(
-				'success' => true,
-				'message' => __( 'Font uploaded successfully.', 'product-addons' ),
-				'data'    => $font_data,
-			),
-			200
-		);
-	}
-
-	/**
-	 * Get Fonts List Callback
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return WP_REST_Response Response containing the fonts list.
-	 */
-	public function get_fonts_callback() {
-		$fonts = get_option( 'prad_custom_fonts', array() );
-
-		if ( ! is_array( $fonts ) ) {
-			$fonts = array();
-		}
-
-		return new WP_REST_Response(
-			array(
-				'success' => true,
-				'data'    => $fonts,
-			),
-			200
-		);
-	}
-
-	/**
-	 * Delete Font Callback
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param \WP_REST_Request $request The REST API request object.
-	 * @return WP_REST_Response Response indicating success or failure.
-	 */
-	public function delete_font_callback( \WP_REST_Request $request ) {
-		$params  = $request->get_params();
-		$font_id = isset( $params['font_id'] ) ? sanitize_text_field( $params['font_id'] ) : '';
-		$nonce   = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
-
-		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Invalid or missing nonce.', 'product-addons' ),
-				),
-				403
-			);
-		}
-
-		if ( empty( $font_id ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Font ID is required.', 'product-addons' ),
-				),
-				400
-			);
-		}
-
-		$fonts      = get_option( 'prad_custom_fonts', array() );
-		$font_found = false;
-		$file_path  = '';
-
-		if ( is_array( $fonts ) ) {
-			foreach ( $fonts as $key => $font ) {
-				if ( $font['id'] === $font_id ) {
-					$font_found = true;
-					$file_path  = str_replace( wp_upload_dir()['baseurl'], wp_upload_dir()['basedir'], $font['src'] );
-
-					// Delete the physical file.
-					if ( file_exists( $file_path ) ) {
-						wp_delete_file( $file_path );
-					}
-
-					// Remove from array.
-					unset( $fonts[ $key ] );
-					break;
-				}
-			}
-
-			// Reindex array.
-			$fonts = array_values( $fonts );
-			update_option( 'prad_custom_fonts', $fonts );
-		}
-
-		if ( ! $font_found ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Font not found.', 'product-addons' ),
-				),
-				404
-			);
-		}
-
-		return new WP_REST_Response(
-			array(
-				'success' => true,
-				'message' => __( 'Font deleted successfully.', 'product-addons' ),
-			),
-			200
-		);
-	}
-
-	/**
-	 * Update Font Callback
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param \WP_REST_Request $request The REST API request object.
-	 * @return WP_REST_Response Response indicating success or failure.
-	 */
-	public function update_font_callback( \WP_REST_Request $request ) {
-		$params      = $request->get_params();
-		$font_id     = isset( $params['font_id'] ) ? sanitize_text_field( $params['font_id'] ) : '';
-		$font_title  = isset( $params['font_title'] ) ? sanitize_text_field( $params['font_title'] ) : '';
-		$font_family = isset( $params['font_family'] ) ? sanitize_text_field( $params['font_family'] ) : '';
-		$nonce       = isset( $params['wpnonce'] ) ? sanitize_text_field( $params['wpnonce'] ) : '';
-
-		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'prad-nonce' ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Invalid or missing nonce.', 'product-addons' ),
-				),
-				403
-			);
-		}
-
-		if ( empty( $font_id ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Font ID is required.', 'product-addons' ),
-				),
-				400
-			);
-		}
-
-		if ( empty( $font_title ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Font title is required.', 'product-addons' ),
-				),
-				400
-			);
-		}
-
-		$fonts      = get_option( 'prad_custom_fonts', array() );
-		$font_found = false;
-
-		if ( is_array( $fonts ) ) {
-			foreach ( $fonts as $key => $font ) {
-				if ( $font['id'] === $font_id ) {
-					$font_found              = true;
-					$fonts[ $key ]['title']  = $font_title;
-					$fonts[ $key ]['family'] = $font_family ? $font_family : $font_title;
-					break;
-				}
-			}
-
-			update_option( 'prad_custom_fonts', $fonts );
-		}
-
-		if ( ! $font_found ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'message' => __( 'Font not found.', 'product-addons' ),
-				),
-				404
-			);
-		}
-
-		return new WP_REST_Response(
-			array(
-				'success' => true,
-				'message' => __( 'Font updated successfully.', 'product-addons' ),
-			),
-			200
-		);
-	}
-
-	/**
-	 * Dismiss the builder onboarding tour.
-	 *
-	 * Sets the same flag that creating a first option list sets, so the site
-	 * stops counting as a fresh install. Skipping the tour never creates an
-	 * add-on, so without this the tour would reappear on every page load.
-	 *
-	 * @since v.1.6.17
-	 *
-	 * @return WP_REST_Response
-	 */
-	public function dismiss_tour_callback() {
-		update_option( 'prad_first_option_created', 'yes' );
-
-		return new WP_REST_Response(
-			array(
-				'success' => true,
-			),
-			200
-		);
 	}
 }

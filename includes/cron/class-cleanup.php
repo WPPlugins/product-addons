@@ -22,17 +22,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Cleanup {
 	/**
 	 * Constructor.
-	 * Adds the cleanup action and schedules the event if not already scheduled.
+	 * Adds the cleanup action. The cron event itself is scheduled on plugin
+	 * activation (see product-addons.php) rather than here, since this class
+	 * is only reachable via the plugins_loaded-deferred init chain.
 	 */
 	public function __construct() {
 		add_action( 'prad_cleanup_upload_files', array( $this, 'cleanup_old_files_callback' ) );
-		if ( ! wp_next_scheduled( 'prad_cleanup_upload_files' ) ) {
-			wp_schedule_event( time(), 'daily', 'prad_cleanup_upload_files' );
-		}
 	}
 
 	/**
-	 * Delete files older than 5 days from prad_option_files subfolders.
+	 * Days after which uploads that never reached an order are deleted, while the
+	 * "Files that are uploaded but not placed in order" setting has never been saved.
+	 */
+	const DEFAULT_TEMP_DAYS = 365;
+
+	/**
+	 * Delete files older than the configured number of days from prad_option_files subfolders.
+	 *
+	 * Order files are kept until the store owner sets a number of days. Uploads that never
+	 * reached an order are deleted after DEFAULT_TEMP_DAYS unless the setting says otherwise;
+	 * saving it as 0 keeps them.
 	 *
 	 * @return void
 	 */
@@ -42,6 +51,7 @@ class Cleanup {
 		$now        = time();
 
 		$temp_days_raw            = Xpo::get_prad_settings_item( 'uploadTempRemove', '' );
+		$temp_days_raw            = '' === $temp_days_raw || null === $temp_days_raw ? self::DEFAULT_TEMP_DAYS : $temp_days_raw;
 		$order_placed_days_raw    = Xpo::get_prad_settings_item( 'uploadOrderPlacedRemove', '' );
 		$order_completed_days_raw = Xpo::get_prad_settings_item( 'uploadOrderCompletedRemove', '' );
 
@@ -61,6 +71,9 @@ class Cleanup {
 				$files = glob( $dir . '/*' );
 				if ( ! empty( $files ) ) {
 					foreach ( $files as $file ) {
+						if ( 'index.php' === wp_basename( $file ) ) {
+							continue; // Keeps the folder from being listed; see Functions::prevent_upload_dir_listing().
+						}
 						if ( is_file( $file ) && ( $now - filemtime( $file ) ) > ( $days * DAY_IN_SECONDS ) ) {
 							wp_delete_file( $file );
 						}

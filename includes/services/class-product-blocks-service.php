@@ -16,11 +16,15 @@ defined( 'ABSPATH' ) || exit;
 class Product_Blocks_Service {
 
 	/**
-	 * Cache for blocks data
+	 * Cache for blocks data, shared by every instance for the request.
+	 *
+	 * Callers (and product-addons-pro) create their own instances, and
+	 * get_product_blocks_data() queues the option set's CSS on a cache miss, so a
+	 * per-instance cache let the same CSS be built and appended many times per page.
 	 *
 	 * @var array
 	 */
-	private array $blocks_cache = array();
+	private static array $blocks_cache = array();
 
 	/**
 	 * Cache for price data
@@ -37,8 +41,8 @@ class Product_Blocks_Service {
 	 */
 	public function get_product_blocks_data( int $product_id ): array {
 		// Check cache first.
-		if ( isset( $this->blocks_cache[ $product_id ] ) ) {
-			return $this->blocks_cache[ $product_id ];
+		if ( isset( self::$blocks_cache[ $product_id ] ) ) {
+			return self::$blocks_cache[ $product_id ];
 		}
 
 		$result = array(
@@ -75,7 +79,7 @@ class Product_Blocks_Service {
 		}
 
 		// Cache the result.
-		$this->blocks_cache[ $product_id ] = $result;
+		self::$blocks_cache[ $product_id ] = $result;
 
 		return $result;
 	}
@@ -89,8 +93,8 @@ class Product_Blocks_Service {
 	public function get_product_blocks( int $product_id ): array {
 		$cache_key = 'raw_' . $product_id;
 
-		if ( isset( $this->blocks_cache[ $cache_key ] ) ) {
-			return $this->blocks_cache[ $cache_key ];
+		if ( isset( self::$blocks_cache[ $cache_key ] ) ) {
+			return self::$blocks_cache[ $cache_key ];
 		}
 
 		$result = array(
@@ -121,7 +125,7 @@ class Product_Blocks_Service {
 		}
 
 		// Cache the result.
-		$this->blocks_cache[ $cache_key ] = $result;
+		self::$blocks_cache[ $cache_key ] = $result;
 
 		return $result;
 	}
@@ -241,117 +245,6 @@ class Product_Blocks_Service {
 
 		return (float) $price;
 	}
-
-	/**
-	 * Get blocks by product category
-	 *
-	 * @param int $category_id Category term ID to retrieve blocks for.
-	 * @return array
-	 */
-	public function get_blocks_by_category( int $category_id ): array {
-		return $this->get_json_term_meta( $category_id, 'prad_term_assigned_meta_inc', array() );
-	}
-
-	/**
-	 * Get blocks by product tag
-	 *
-	 * @param int $tag_id Tag term ID to retrieve blocks for.
-	 * @return array
-	 */
-	public function get_blocks_by_tag( int $tag_id ): array {
-		return $this->get_json_term_meta( $tag_id, 'prad_term_assigned_meta_inc', array() );
-	}
-
-	/**
-	 * Check if product has any addons
-	 *
-	 * @param int $product_id Product ID to check for addons.
-	 * @return bool
-	 */
-	public function product_has_addons( int $product_id ): bool {
-		$blocks_data = $this->get_product_blocks_data( $product_id );
-		return ! empty( $blocks_data['blocks'] );
-	}
-
-	/**
-	 * Get addon statistics for a product
-	 *
-	 * @param int $product_id Product ID to retrieve addon statistics for.
-	 * @return array
-	 */
-	public function get_product_addon_stats( int $product_id ): array {
-		$blocks_data = $this->get_product_blocks_data( $product_id );
-		$stats       = array(
-			'total_addons'       => $blocks_data['total_addons'],
-			'block_types'        => array(),
-			'total_blocks'       => 0,
-			'required_blocks'    => 0,
-			'conditional_blocks' => 0,
-		);
-
-		foreach ( $blocks_data['blocks'] as $addon_blocks ) {
-			$this->analyze_blocks_stats( $addon_blocks, $stats );
-		}
-
-		return $stats;
-	}
-
-	/**
-	 * Analyze blocks statistics
-	 *
-	 * @param array $blocks Array of block data to analyze.
-	 * @param array &$stats Reference to statistics array to update.
-	 */
-	private function analyze_blocks_stats( array $blocks, array &$stats ): void {
-		foreach ( $blocks as $block ) {
-			$type = $block['type'] ?? 'unknown';
-			++$stats['total_blocks'];
-
-			// Count by type.
-			if ( ! isset( $stats['block_types'][ $type ] ) ) {
-				$stats['block_types'][ $type ] = 0;
-			}
-			++$stats['block_types'][ $type ];
-
-			// Count required blocks.
-			if ( ! empty( $block['required'] ) ) {
-				++$stats['required_blocks'];
-			}
-
-			// Count conditional blocks.
-			if ( ! empty( $block['en_logic'] ) ) {
-				++$stats['conditional_blocks'];
-			}
-
-			// Recursively analyze inner blocks (for sections).
-			if ( isset( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
-				$this->analyze_blocks_stats( $block['innerBlocks'], $stats );
-			}
-		}
-	}
-
-	/**
-	 * Clear cache for a specific product
-	 *
-	 * @param int $product_id Product ID to clear cache for.
-	 */
-	public function clear_product_cache( int $product_id ): void {
-		unset( $this->blocks_cache[ $product_id ] );
-		unset( $this->price_cache[ $product_id ] );
-
-		do_action( 'prad_product_cache_cleared', $product_id );
-	}
-
-	/**
-	 * Clear all cache
-	 */
-	public function clear_all_cache(): void {
-		$this->blocks_cache = array();
-		$this->price_cache  = array();
-
-		do_action( 'prad_all_cache_cleared' );
-	}
-
 	/**
 	 * Get and decode JSON option
 	 *

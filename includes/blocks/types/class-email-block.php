@@ -67,6 +67,7 @@ class Email_Block extends Abstract_Block {
 	/**
 	 * Render email input section
 	 *
+	 * @param array $price_info Price information.
 	 * @return string
 	 */
 	private function render_email_input( array $price_info ): string {

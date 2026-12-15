@@ -19,14 +19,80 @@ class CheckoutPage {
 	public function __construct() {
 
 		add_action( 'woocommerce_checkout_create_order_line_item', array( $this, 'woocommerce_checkout_create_order_line_item' ), 10, 4 );
-		// if ( ! has_action( 'woocommerce_checkout_create_order_line_item', [ $this, 'woocommerce_checkout_create_order_line_item' ] ) ) {
-		// add_action( 'woocommerce_checkout_create_order_line_item', [ $this, 'woocommerce_checkout_create_order_line_item' ], 10, 4 );
-		// }.
 		add_action( 'woocommerce_checkout_order_processed', array( $this, 'woocommerce_checkout_create_order' ), 10 );
 		add_action( 'woocommerce_store_api_checkout_order_processed', array( $this, 'woocommerce_checkout_create_order' ), 10 );
 		add_action( 'woocommerce_view_order', array( $this, 'prad_custom_view_order_fields' ), 10, 1 );
 		add_action( 'woocommerce_thankyou', array( $this, 'prad_custom_view_order_fields' ), 10, 1 );
 		add_action( 'woocommerce_order_status_completed', array( $this, 'prad_woocommerce_order_status_completed' ), 10, 1 );
+		add_filter( 'woocommerce_order_item_display_meta_value', array( $this, 'safe_order_item_meta_value' ), 10, 3 );
+	}
+
+	/**
+	 * Show add-on values saved by earlier versions with customer text neutralized.
+	 *
+	 * Versions up to 1.9.2 stored text typed into an add-on field as order item meta exactly as typed,
+	 * and WooCommerce prints that meta as HTML. A value is rebuilt only when it still reads exactly as
+	 * the add-on data saved with the order: one changed since checkout, or not made by this plugin, is
+	 * shown as WooCommerce built it.
+	 *
+	 * @since 1.9.3
+	 *
+	 * @param string         $display_value Display value, already passed through wp_kses_post().
+	 * @param object         $meta          Meta entry, with `key` and `value`.
+	 * @param \WC_Order_Item $item          Order item.
+	 * @return string
+	 */
+	public function safe_order_item_meta_value( $display_value, $meta, $item = null ) {
+		$value = is_object( $meta ) && isset( $meta->value ) && is_scalar( $meta->value ) ? (string) $meta->value : '';
+
+		// Without a "<" in the stored value no tag could have been formed from it.
+		if ( false === strpos( $value, '<' ) || ! isset( $meta->key ) || ! is_object( $item ) || ! method_exists( $item, 'get_meta' ) ) {
+			return $display_value;
+		}
+
+		$selection = $item->get_meta( 'cart_item_prad_selection' );
+		if ( empty( $selection['extra_data'] ) || ! is_array( $selection['extra_data'] ) ) {
+			return $display_value;
+		}
+
+		$price_handler = null;
+		foreach ( $selection['extra_data'] as $entry ) {
+			$additional = is_array( $entry ) && isset( $entry['prad_additional'] ) && is_array( $entry['prad_additional'] ) ? $entry['prad_additional'] : array();
+			$type       = isset( $additional['type'] ) && is_string( $additional['type'] ) ? $additional['type'] : '';
+			$field      = isset( $additional['field_raw'] ) && is_array( $additional['field_raw'] ) ? $additional['field_raw'] : null;
+
+			// Uploads and sections build their HTML from escaped parts, and a price-only field shows just its price.
+			if ( null === $field || ! isset( $entry['name'] ) || ! is_scalar( $entry['name'] ) || in_array( $type, array( 'upload', 'section', 'custom_formula', 'advanced_formula' ), true ) || ! empty( $additional['price_only'] ) ) {
+				continue;
+			}
+			if ( rawurldecode( (string) $entry['name'] ) !== (string) $meta->key ) {
+				continue;
+			}
+
+			$price_html = isset( $additional['opt_price_with_html'] ) && is_string( $additional['opt_price_with_html'] ) ? $additional['opt_price_with_html'] : '';
+			$text       = $value;
+			$suffix     = '';
+			if ( '' !== $price_html && strlen( $value ) >= strlen( $price_html ) && substr( $value, -strlen( $price_html ) ) === $price_html ) {
+				$text   = substr( $value, 0, -strlen( $price_html ) );
+				$suffix = $price_html;
+			}
+
+			if ( null === $price_handler ) {
+				$price_handler = new PriceHandler();
+			}
+			$safe = $price_handler->get_safe_display_value( $field );
+			if ( ! is_scalar( $safe ) ) {
+				continue;
+			}
+			$safe = (string) $safe;
+
+			// The rebuilt value differs from the stored one only in "<" turned into "&lt;".
+			if ( str_replace( '&lt;', '<', $safe ) === str_replace( '&lt;', '<', $text ) ) {
+				return wp_kses_post( $safe . $suffix );
+			}
+		}
+
+		return $display_value;
 	}
 
 	/**
@@ -50,13 +116,7 @@ class CheckoutPage {
 
 		// Loop through each item in the order.
 		foreach ( $items as $item ) {
-			// Get the campaign ID from the item's meta data.
-			// $prad_option_uploads_path = $item->get_meta( '_prad_option_uploads_path' );
-			// if ( ! empty( $prad_option_uploads_path ) ) {
-			// $moved_data = product_addons()->prad_move_uploadblock_files( $prad_option_uploads_path, 'order_placed' );
-			// }.
-
-			// starts.
+			// Move the order's uploaded files out of the temporary folder.
 			$cart_item_prad_selection = $item->get_meta( 'cart_item_prad_selection' );
 			if ( ! empty( $cart_item_prad_selection['extra_data'] ) ) {
 
@@ -116,7 +176,7 @@ class CheckoutPage {
 	 * @param \WC_Order $order Order.
 	 * @return void
 	 */
-	public function woocommerce_checkout_create_order_line_item( $item, $cart_item_key, $cart_item, $order ) {
+	public function woocommerce_checkout_create_order_line_item( $item, $cart_item_key, $cart_item, $order ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $order required by the woocommerce_checkout_create_order_line_item hook signature.
 
 		// Add Option Ids applied.
 		if ( ! empty( $cart_item['prad_option_published_ids'] ) ) {
@@ -236,7 +296,6 @@ class CheckoutPage {
 			$order->save();
 			foreach ( $data as $campaign_id ) {
 				do_action( 'prad_update_stats_table_data', $campaign_id, 'order_count', '' );
-				// do_action( 'prad_update_stats_table_data', $campaign_id, 'sales', $order->get_total() );.
 			}
 		}
 	}
@@ -246,12 +305,14 @@ class CheckoutPage {
 	 *
 	 * @param array  $val        The extra_data entry for an upload field.
 	 * @param string $move_stage File move stage: 'temp' or 'order_placed'.
+	 * @param bool   $add_price  Whether to include this field's price contribution.
 	 * @return array { value: string, paths: string[] }
 	 */
 	private function process_upload_field_on_checkout( array $val, string $move_stage, bool $add_price = true ): array {
 		$is_order_placed = 'order_placed' === $move_stage;
 		$changed_value   = $val['value'];
 		$collected_paths = array();
+		$moved_urls      = array();
 
 		if ( isset( $val['prad_additional']['field_raw'] ) ) {
 			$field = $val['prad_additional']['field_raw'];
@@ -269,12 +330,28 @@ class CheckoutPage {
 							$collected_paths[] = $changed_path;
 						}
 					}
+					$moved_urls[] = $changed_path;
 					$res .= \wp_kses( '<a href="' . \esc_url( $changed_path ) . '">' . \esc_html( $changed_name ) . '</a>&nbsp;&nbsp;', \apply_filters( 'prad_allowed_html_tags', array() ) );// phpcs:ignore
 				}
 				$res .= '</span>';
 			}
 			$price_html    = $add_price && isset( $val['prad_additional']['opt_price_with_html'] ) ? $val['prad_additional']['opt_price_with_html'] : '';
 			$changed_value = $res . $price_html;
+
+			/**
+			 * Filters the value shown for an upload entry on the order, after its files were moved.
+			 *
+			 * Lets an extension that adds its own upload entry to a cart item show it differently,
+			 * e.g. as a thumbnail instead of a link. Returns the free default unchanged unless hooked.
+			 *
+			 * @since 1.8.6
+			 *
+			 * @param string   $changed_value The value built from the moved files.
+			 * @param array    $val           The extra_data entry.
+			 * @param string[] $moved_urls    The files' URLs at this stage.
+			 * @param string   $move_stage    File move stage: 'temp' or 'order_placed'.
+			 */
+			$changed_value = apply_filters( 'prad_upload_field_checkout_value', $changed_value, $val, $moved_urls, $move_stage );
 		}
 
 		return array(
@@ -299,7 +376,10 @@ class CheckoutPage {
 			: array();
 
 		if ( empty( $extra_data ) ) {
-			return array( 'value' => $changed_value, 'paths' => $collected_paths );
+			return array(
+				'value' => $changed_value,
+				'paths' => $collected_paths,
+			);
 		}
 
 		$has_upload = false;
@@ -311,7 +391,10 @@ class CheckoutPage {
 		}
 
 		if ( ! $has_upload ) {
-			return array( 'value' => $changed_value, 'paths' => $collected_paths );
+			return array(
+				'value' => $changed_value,
+				'paths' => $collected_paths,
+			);
 		}
 
 		$parts = array();
@@ -324,7 +407,7 @@ class CheckoutPage {
 				$result          = $this->process_upload_field_on_checkout( $entry, $move_stage, false );
 				$collected_paths = array_merge( $collected_paths, $result['paths'] );
 				$entry_value     = $result['value'];
-			} elseif ( 'custom_formula' === $entry_type || 'advanced_formula' === $entry_type ) {
+			} elseif ( 'custom_formula' === $entry_type || ! empty( $prad_additional['price_only'] ) ) {
 				$entry_value = isset( $prad_additional['opt_price_with_html'] ) ? $prad_additional['opt_price_with_html'] : '';
 			} else {
 				$entry_value = isset( $entry['value'] ) ? $entry['value'] : '';

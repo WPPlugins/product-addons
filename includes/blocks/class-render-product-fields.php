@@ -9,6 +9,7 @@
 namespace PRAD\Includes\Blocks;
 
 use PRAD\Includes\Blocks\Renderers\Block_Renderer;
+use PRAD\Includes\Common\CSS_Generator;
 use PRAD\Includes\Services\Product_Blocks_Service;
 use PRAD\Includes\Xpo;
 
@@ -48,7 +49,6 @@ class Render_Product_Fields {
 	 */
 	private function init_hooks(): void {
 		add_action( 'woocommerce_before_add_to_cart_button', array( $this, 'before_add_to_cart_button' ), 100 );
-		add_filter( 'woocommerce_product_get_gallery_image_ids', array( $this, 'prad_add_custom_gallery_image' ), 99, 2 );
 	}
 
 	/**
@@ -69,15 +69,19 @@ class Render_Product_Fields {
 		}
 
 		// Enqueue necessary assets.
-		// $this->assets->enqueue_frontend_assets();.
 		do_action( 'prad_enqueue_block_css' );
 		do_action( 'prad_enqueue_block_js' );
 		if ( wp_doing_ajax() || wp_is_serving_rest_request() ) {
 			do_action( 'prad_load_script_on_ajax' );
 		}
 
-		// Render the complete addon wrapper.
-		echo $this->render_addon_wrapper( $product, $blocks_data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// Render the complete addon wrapper. The pieces are escaped as they are built, but
+		// the HTML is run through the shared allow-list again at the point of output.
+		// Content fields keep their inline rgb() highlight colors.
+		$prad_functions = product_addons();
+		add_filter( 'safecss_filter_attr_allow_css', array( $prad_functions, 'allow_rgb_css' ), 10, 2 );
+		echo wp_kses( $this->render_addon_wrapper( $product, $blocks_data ), apply_filters( 'prad_allowed_html_tags', array() ) );
+		remove_filter( 'safecss_filter_attr_allow_css', array( $prad_functions, 'allow_rgb_css' ), 10 );
 	}
 
 	/**
@@ -89,7 +93,7 @@ class Render_Product_Fields {
 	 */
 	private function render_addon_wrapper( $product, array $blocks_data ): string {
 		$product_id             = $product->get_id();
-		$prad_new_style_enabled = get_option( 'prad_global_style_thematic_css', '' );
+		$prad_new_style_enabled = CSS_Generator::uses_thematic_style();
 		$html                   = '<div class="prad-addons-wrapper prad-loading' . ( $prad_new_style_enabled ? ' prad-thematic-style' : '' ) . '">';
 		$html                  .= '<div class="prad-loader"></div>';
 
@@ -116,6 +120,20 @@ class Render_Product_Fields {
 			// Render addon blocks.
 			$html .= $this->renderer->render_blocks( $addon_blocks, $product_id );
 
+			/**
+			 * Filters extra markup added after an option set's fields, e.g. data an extension's
+			 * script reads for that option set. Empty by default; runs through the same
+			 * wp_kses() allow-list as the fields.
+			 *
+			 * @since 1.8.6
+			 *
+			 * @param string      $html         Markup to add.
+			 * @param \WC_Product $product      The product.
+			 * @param int|string  $addon_id     Option set ID.
+			 * @param array       $addon_blocks The option set's fields.
+			 */
+			$html .= apply_filters( 'prad_after_blocks_html', '', $product, $addon_id, $addon_blocks );
+
 			$html .= '</div>';
 		}
 
@@ -135,8 +153,6 @@ class Render_Product_Fields {
 	 * @return string HTML output.
 	 */
 	private function render_hidden_fields( $product, array $blocks_data ): string {
-		$product_id = $product->get_id();
-
 		// Get price data.
 		$price_data = $this->blocks_service->get_product_price_data( $product );
 
@@ -196,19 +212,24 @@ class Render_Product_Fields {
 
 		// Hidden form fields.
 		$html .= '<input type="hidden" name="prad_selection" id="prad_selection" />';
-		$html .= '<input type="hidden" name="prad_products_selection" id="prad_products_selection" />';
 
-		$product_dynamic_data = array(
-			'product_weight' => $product->get_weight() ?? 0,
-			'product_length' => $product->get_length() ?? 0,
-			'product_width'  => $product->get_width() ?? 0,
-			'product_height' => $product->get_height() ?? 0,
-		);
-
-		$html .= sprintf(
-			'<input type="hidden" name="prad_product_shipping_dynamic" id="prad_product_shipping_dynamic" value="%s" />',
-			esc_attr( wp_json_encode( $product_dynamic_data ) )
-		);
+		/**
+		 * Filters extra hidden inputs added to the product form, e.g. data another plugin's
+		 * fields need on the product page.
+		 *
+		 * @since 1.8.3
+		 *
+		 * @param array       $inputs  Input id (also used as its name) => value.
+		 * @param \WC_Product $product The product.
+		 */
+		$hidden_inputs = apply_filters( 'prad_product_hidden_inputs', array(), $product );
+		foreach ( (array) $hidden_inputs as $input_id => $input_value ) {
+			$html .= sprintf(
+				'<input type="hidden" name="%1$s" id="%1$s" value="%2$s" />',
+				esc_attr( $input_id ),
+				esc_attr( $input_value )
+			);
+		}
 
 		$html .= sprintf(
 			'<input type="hidden" name="prad_option_published_ids" id="prad_option_published_ids" value="%s"/>',
@@ -275,49 +296,5 @@ class Render_Product_Fields {
 	 */
 	public function get_product_blocks( int $product_id ): array {
 		return $this->blocks_service->get_product_blocks_data( $product_id );
-	}
-
-	/**
-	 * Render blocks programmatically (for use in other contexts).
-	 *
-	 * @param array $blocks_data Blocks data array.
-	 * @param int   $product_id Product ID.
-	 * @return string HTML output.
-	 */
-	public function render_blocks_html( array $blocks_data, int $product_id ): string {
-		return $this->renderer->render_blocks( $blocks_data, $product_id );
-	}
-
-	/**
-	 * Add custom gallery images for product blocks.
-	 *
-	 * @param array       $gallery_image_ids Gallery image IDs.
-	 * @param \WC_Product $product Product object.
-	 * @return array Modified gallery image IDs.
-	 */
-	public function prad_add_custom_gallery_image( $gallery_image_ids, $product ) {
-		if ( is_product() ) {
-			$published_options = $this->blocks_service->get_product_blocks_data( $product->get_id() );
-			if ( empty( $published_options['published_ids'] ) ) {
-				return $gallery_image_ids;
-			}
-
-			$image_data = get_option( 'prad_product_image_update_data', array() );
-			if ( empty( $image_data ) ) {
-				return $gallery_image_ids;
-			}
-
-			$custom_image_id = array();
-			foreach ( $image_data as $k => $ids ) {
-				if ( in_array( $k, $published_options['published_ids'] ) ) {
-					$custom_image_id = array_merge( $custom_image_id, $ids );
-				}
-			}
-
-			$gallery_image_ids = array_values( array_unique( array_merge( $gallery_image_ids, $custom_image_id ) ) );
-
-		}
-
-		return $gallery_image_ids;
 	}
 }
